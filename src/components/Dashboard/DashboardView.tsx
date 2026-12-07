@@ -22,12 +22,10 @@ export const DashboardView: React.FC = () => {
     allTopics,
     dueWordsToday,
     masteredWordsCount,
-    learningWordsCount,
     streak,
     daysSinceStart,
     todayCardsReviewed,
     readingCompletedCount,
-    readingCompletionPercent,
     navigateTo,
   } = useApp();
 
@@ -52,18 +50,13 @@ export const DashboardView: React.FC = () => {
             key={topic.id}
             className="ui-card rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--accent)] transition-colors"
           >
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-sm text-[var(--text-primary)] truncate">
-                  {topic.titleVi}
-                </span>
-                <span className="font-mono text-xs text-[var(--text-muted)] shrink-0">
-                  {mastered}/{words.length}
-                </span>
-              </div>
-              <p className="text-xs text-[var(--text-secondary)] line-clamp-2">
-                {topic.description}
-              </p>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-sm text-[var(--text-primary)] truncate">
+                {topic.titleVi}
+              </span>
+              <span className="font-mono text-xs text-[var(--text-muted)] shrink-0">
+                {mastered}/{words.length}
+              </span>
             </div>
 
             <div className="space-y-2.5">
@@ -190,9 +183,6 @@ export const DashboardView: React.FC = () => {
                 /{allWords.length}
               </span>
             </div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1">
-              Đang học: <span className="font-mono">{learningWordsCount}</span> từ
-            </div>
           </div>
           <div className="ui-tile hue-green">
             <CheckCircle2 className="w-5 h-5" />
@@ -207,9 +197,6 @@ export const DashboardView: React.FC = () => {
               <span className="text-sm font-normal text-[var(--text-muted)]">
                 /{READING_PASSAGES.length}
               </span>
-            </div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1">
-              Tiến độ: <span className="font-mono">{readingCompletionPercent}%</span>
             </div>
           </div>
           <div className="ui-tile hue-blue">
