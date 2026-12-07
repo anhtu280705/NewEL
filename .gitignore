@@ -1,0 +1,17 @@
+# Dependencies & Build output
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+VSTEP-Coach-1File.html
+
+# Local & Editor files
+*.local
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

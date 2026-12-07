@@ -1,0 +1,92 @@
+import { AppState, VocabWord } from '../types';
+
+export function hasMeaningfulProgress(state: AppState): boolean {
+  return (
+    Object.keys(state.vocabProgress).length > 0 ||
+    state.customWords.length > 0 ||
+    Object.keys(state.readingProgress ?? {}).length > 0
+  );
+}
+
+function pickNewerTimestamp(a?: string, b?: string): string | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  const timeA = Date.parse(a);
+  const timeB = Date.parse(b);
+  if (Number.isNaN(timeA)) return b;
+  if (Number.isNaN(timeB)) return a;
+  return timeA >= timeB ? a : b;
+}
+
+/**
+ * Gộp thông minh tiến độ giữa máy cục bộ và dữ liệu đám mây
+ * để khi đăng nhập trên thiết bị mới hoặc đồng bộ PC ↔ Điện thoại
+ * không làm mất từ đã thuộc hay điểm bài đọc.
+ */
+export function mergeAppStates(local: AppState, cloud: AppState): AppState {
+  const mergedVocab = { ...cloud.vocabProgress };
+  for (const [wordId, locCard] of Object.entries(local.vocabProgress)) {
+    const clCard = mergedVocab[wordId];
+    if (!clCard) {
+      mergedVocab[wordId] = locCard;
+    } else {
+      const locTime = locCard.lastReviewedAt ? Date.parse(locCard.lastReviewedAt) : 0;
+      const clTime = clCard.lastReviewedAt ? Date.parse(clCard.lastReviewedAt) : 0;
+      const chosen = locTime >= clTime ? locCard : clCard;
+      mergedVocab[wordId] = {
+        ...chosen,
+        bookmarked: locCard.bookmarked || clCard.bookmarked,
+      };
+    }
+  }
+
+  const customMap = new Map<string, VocabWord>();
+  for (const w of cloud.customWords ?? []) customMap.set(w.id, w);
+  for (const w of local.customWords ?? []) customMap.set(w.id, w);
+
+  const mergedReading = { ...(cloud.readingProgress ?? {}) };
+  for (const [id, locR] of Object.entries(local.readingProgress ?? {})) {
+    const clR = mergedReading[id];
+    if (!clR) {
+      mergedReading[id] = locR;
+    } else {
+      mergedReading[id] = {
+        completed: locR.completed || clR.completed,
+        bestScore: Math.max(locR.bestScore, clR.bestScore),
+        lastScore: locR.lastScore ?? clR.lastScore,
+        attempts: Math.max(locR.attempts, clR.attempts),
+        lastReadAt: pickNewerTimestamp(locR.lastReadAt, clR.lastReadAt),
+      };
+    }
+  }
+
+  const mergedActivity = { ...cloud.activityLog };
+  for (const [day, locLog] of Object.entries(local.activityLog)) {
+    const clLog = mergedActivity[day];
+    if (!clLog) {
+      mergedActivity[day] = locLog;
+    } else {
+      mergedActivity[day] = {
+        cardsReviewed: Math.max(locLog.cardsReviewed, clLog.cardsReviewed),
+        quizzesCompleted: Math.max(locLog.quizzesCompleted, clLog.quizzesCompleted),
+        tasksCompleted: Math.max(locLog.tasksCompleted, clLog.tasksCompleted),
+      };
+    }
+  }
+
+  const localHasData = hasMeaningfulProgress(local);
+  const cloudHasData = hasMeaningfulProgress(cloud);
+  const mergedSettings =
+    !localHasData && cloudHasData
+      ? { ...local.settings, ...cloud.settings }
+      : { ...cloud.settings, ...local.settings };
+
+  return {
+    version: Math.max(local.version, cloud.version ?? 1),
+    settings: mergedSettings,
+    vocabProgress: mergedVocab,
+    customWords: Array.from(customMap.values()),
+    readingProgress: mergedReading,
+    activityLog: mergedActivity,
+  };
+}
