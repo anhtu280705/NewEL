@@ -1,338 +1,341 @@
-import { ReadingPassage } from "../../types";
+import { ReadingPassage } from '../../types';
 
 export const READING_PACK_3: ReadingPassage[] = [
   {
-    id: "news-r1",
-    topicId: "news",
-    title: "City Council Unveils Green Transport Plan as Fuel Costs Surge",
-    genre: "News article",
-    level: "B2",
+    id: "social-r1",
+    topicId: "social",
+    title: "Group Chat: Planning Mai's Surprise Dinner",
+    genre: "Tin nhắn / Chat",
+    level: "A2",
     minutes: 2,
     paragraphs: [
-      "Commuters across the region are feeling the strain of persistent inflation, with petrol and diesel prices continuing to surge over the past four months. According to a national survey published on Tuesday, nearly 64% of daily drivers say rising transport costs are forcing them to cut back on other household spending.",
-      "In response, the city council plans to propose a new subsidy for public transit operators next week. Under the draft scheme, municipal authorities will gradually phase out older diesel buses and replace them with electric vehicles powered by renewable energy sources. Officials estimate the shift could cut urban transport emissions by up to 30% within five years.",
-      "To keep ticket prices stable, the council intends to purchase buses from domestic manufacturers, avoiding costly import tariffs. Transport committee members say they will implement the first phase along three busy suburban routes in October, provided the funding package receives final approval at next month's budget vote.",
-      "Small business groups welcomed the announcement but urged officials to ensure rural towns are not left behind. A council spokesperson promised that outer districts would receive expanded shuttle connections once the main city corridors are operating smoothly."
+      "Lan: Hey everyone! Next Saturday is Mai's birthday, and I want to invite all of us to celebrate at a quiet noodle place near the park. Do you have any plans for 7 p.m.?",
+      "Huy: Count me in! I agree that a small dinner is much better than a noisy party. Remember last year when we couldn't even chat because the music was too loud?",
+      "Thao: That sounds lovely! I'd love to introduce my cousin Hoa too, if everyone is okay with that. She is very friendly and always helpful at parties. I can order a cake and share the cost with the group.",
+      "Lan: Of course, Hoa is very welcome! Please tell me your opinion about chocolate or mango cake by Friday morning. I promise to keep it a secret from Mai so we can make a happy new memory together."
     ],
     translationVi: [
-      "Người đi làm khắp khu vực đang cảm nhận rõ áp lực từ tình trạng lạm phát kéo dài, khi giá xăng và dầu diesel tiếp tục tăng vọt trong bốn tháng qua. Theo một cuộc khảo sát toàn quốc công bố hôm thứ Ba, gần 64% người lái xe hằng ngày cho biết chi phí đi lại tăng cao đang buộc họ phải cắt giảm các khoản chi tiêu khác trong gia đình.",
-      "Đáp lại, hội đồng thành phố dự kiến đề xuất một khoản trợ cấp mới cho các đơn vị vận tải công cộng vào tuần tới. Theo dự thảo kế hoạch, chính quyền thành phố sẽ loại bỏ dần các xe buýt chạy dầu cũ và thay thế bằng xe điện sử dụng nguồn năng lượng tái tạo. Giới chức ước tính sự chuyển đổi này có thể giảm tới 30% lượng khí thải giao thông đô thị trong vòng năm năm.",
-      "Để giữ giá vé ổn định, hội đồng dự định mua xe buýt từ các nhà sản xuất trong nước nhằm tránh thuế nhập khẩu đắt đỏ. Các thành viên ủy ban giao thông cho biết họ sẽ triển khai giai đoạn đầu trên ba tuyến ngoại ô đông đúc vào tháng Mười, với điều kiện gói ngân sách được phê duyệt chính thức trong cuộc bỏ phiếu tháng tới.",
-      "Các nhóm doanh nghiệp nhỏ hoan nghênh thông báo này nhưng kêu gọi giới chức bảo đảm các thị trấn nông thôn không bị bỏ lại phía sau. Một người phát ngôn của hội đồng cam kết các khu vực ngoại thành sẽ được mở rộng tuyến xe trung chuyển sau khi các trục chính trong thành phố vận hành ổn định."
+      "Lan: Chào mọi người! Thứ Bảy tới là sinh nhật Mai, và mình muốn mời cả nhóm cùng ăn mừng ở một quán mì yên tĩnh gần công viên. Mọi người có kế hoạch gì lúc 7 giờ tối chưa?",
+      "Huy: Cho mình một suất nhé! Mình đồng ý là một bữa tối nhỏ ấm cúng tốt hơn nhiều so với một bữa tiệc ồn ào. Nhớ năm ngoái tụi mình thậm chí không thể trò chuyện vì nhạc quá to không?",
+      "Thảo: Nghe thích quá! Mình cũng muốn giới thiệu em họ Hoa của mình nữa, nếu mọi người thấy ổn. Em ấy rất thân thiện và luôn nhiệt tình giúp đỡ ở các buổi tiệc. Mình có thể đặt bánh kem rồi chia đều chi phí với cả nhóm.",
+      "Lan: Tất nhiên rồi, rất hoan nghênh Hoa nhé! Nhớ cho mình biết ý kiến về bánh sô-cô-la hay bánh xoài trước sáng thứ Sáu nha. Mình hứa sẽ giữ bí mật với Mai để tụi mình cùng tạo một kỷ niệm thật vui."
     ],
     keywordIds: [
-      "news-1",
-      "news-2",
-      "news-4",
-      "news-6",
-      "news-7",
-      "news-9",
-      "news-10",
-      "news-11",
-      "news-14",
-      "news-16",
-      "news-18"
+      "social-1",
+      "social-2",
+      "social-5",
+      "social-9",
+      "social-11",
+      "social-13",
+      "social-14",
+      "social-16",
+      "social-17",
+      "social-18",
+      "social-19",
+      "social-20"
     ],
     questions: [
       {
-        id: "news-r1-q1",
-        question: "What is the main purpose of this news article?",
+        id: "social-r1-q1",
+        question: "Why did Lan start this group chat?",
         options: [
-          "To warn drivers about upcoming road closures in suburban areas.",
-          "To report on a local plan to shift toward electric public transport.",
-          "To explain why import tariffs on electric vehicles have increased.",
-          "To criticize rural businesses for opposing green energy projects."
+          "To ask for directions to a new park",
+          "To plan a birthday dinner for Mai",
+          "To invite people to a loud music concert",
+          "To order lunch for Friday morning"
         ],
         answerIndex: 1,
-        explanation: "Bài báo tập trung đưa tin về kế hoạch của hội đồng thành phố nhằm trợ cấp cho vận tải công cộng và chuyển sang xe buýt điện (đoạn 2 và 3)."
+        explanation: "Lan mở đầu cuộc trò chuyện bằng việc rủ mọi người tổ chức ăn mừng sinh nhật cho Mai tại một quán mì yên tĩnh vào tối thứ Bảy."
       },
       {
-        id: "news-r1-q2",
-        question: "According to Tuesday's survey, how are rising fuel prices affecting daily drivers?",
+        id: "social-r1-q2",
+        question: "Why does Huy prefer a small dinner this year?",
         options: [
-          "Most drivers have already sold their cars and switched to buses.",
-          "Over 70% of commuters have moved closer to their workplaces.",
-          "Many drivers are demanding lower taxes on domestic manufacturers.",
-          "Nearly two-thirds are reducing what they spend on other household items."
-        ],
-        answerIndex: 3,
-        explanation: "Đoạn 1 nêu rõ: 'nearly 64% of daily drivers say rising transport costs are forcing them to cut back on other household spending' (gần hai phần ba phải cắt giảm chi tiêu gia đình khác)."
-      },
-      {
-        id: "news-r1-q3",
-        question: "The phrasal verb \"phase out\" in paragraph 2 is closest in meaning to:",
-        options: [
-          "gradually stop using",
-          "repair and repaint",
-          "suddenly ban overnight",
-          "sell to private companies"
-        ],
-        answerIndex: 0,
-        explanation: "Trong câu 'gradually phase out older diesel buses and replace them with electric vehicles', cụm động từ 'phase out' có nghĩa là ngừng sử dụng dần dần để thay thế."
-      },
-      {
-        id: "news-r1-q4",
-        question: "What can be inferred about the October launch of the new bus routes?",
-        options: [
-          "It will immediately cover every rural district outside the city.",
-          "It will raise ticket prices by 30% for suburban passengers.",
-          "It still depends on the council approving the budget next month.",
-          "It will rely entirely on vehicles imported from overseas."
+          "He does not like eating noodles",
+          "He has to leave before seven o'clock",
+          "Last year's party was too loud for them to talk",
+          "He wants to stay at home alone"
         ],
         answerIndex: 2,
-        explanation: "Đoạn 3 viết rằng giai đoạn đầu sẽ triển khai vào tháng Mười 'provided the funding package receives final approval at next month's budget vote' — tức là vẫn phụ thuộc vào việc thông qua ngân sách tháng tới."
+        explanation: "Huy nhắc lại năm ngoái nhạc quá to khiến cả nhóm thậm chí không thể trò chuyện với nhau, nên bạn ấy thích một bữa tối nhỏ hơn."
+      },
+      {
+        id: "social-r1-q3",
+        question: "In Thao's message, what does the word \"share\" mean?",
+        options: [
+          "Divide and pay together",
+          "Send a photo online",
+          "Eat the whole cake alone",
+          "Hide something from friends"
+        ],
+        answerIndex: 0,
+        explanation: "Trong cụm \"share the cost with the group\", \"share\" có nghĩa là chia sẻ, chia đều chi phí tiền bánh với cả nhóm."
+      },
+      {
+        id: "social-r1-q4",
+        question: "What can we guess about Mai?",
+        options: [
+          "She is bringing her cousin Hoa",
+          "She asked Lan to buy a mango cake",
+          "She works at the noodle place",
+          "She does not know about the dinner yet"
+        ],
+        answerIndex: 3,
+        explanation: "Lan nói \"I promise to keep it a secret from Mai\" (hứa sẽ giữ bí mật với Mai), nên có thể suy ra Mai chưa biết về bữa tiệc tối này."
       }
     ]
   },
   {
-    id: "news-r2",
-    topicId: "news",
-    title: "Quarterly Economic and Climate Briefing: Risks and Policy Priorities",
-    genre: "Report excerpt",
-    level: "C1",
-    minutes: 3,
-    paragraphs: [
-      "The National Statistics Office has revised its annual economic forecast downward following weaker industrial output in the second quarter. Factory managers reported a 3.4% decline in export orders, while severe drought across southern farming provinces has pushed wholesale grain prices higher and reduced rural household incomes.",
-      "Labour market figures remain mixed. Although overall unemployment held steady at 4.1%, regional data shows that a growing proportion of younger workers are holding temporary contracts with limited job security. At the same time, slower tax revenues have widened the central government's budget deficit beyond earlier projections.",
-      "During a press briefing yesterday, a Treasury spokesperson acknowledged that short-term growth will stay modest. However, she noted that stable domestic consumption and recent interest rate adjustments are expected to curb price pressures by the end of the fourth quarter without triggering widespread job losses.",
-      "Meanwhile, parliamentary committees are drafting new legislation aimed at strengthening water conservation and lowering industrial carbon emissions. Economists warn that unless lawmakers implement clear transition rules soon, extreme weather events could pose an even greater threat to public finances over the next decade."
-    ],
-    translationVi: [
-      "Cơ quan Thống kê Quốc gia đã điều chỉnh giảm dự báo kinh tế cả năm sau khi sản lượng công nghiệp suy yếu trong quý hai. Các nhà quản lý nhà máy ghi nhận đơn hàng xuất khẩu giảm 3,4%, trong khi hạn hán nghiêm trọng tại các tỉnh nông nghiệp phía nam đẩy giá ngũ cốc bán buôn lên cao và làm giảm thu nhập hộ gia đình nông thôn.",
-      "Các số liệu thị trường lao động vẫn có sự đan xen. Dù tỷ lệ thất nghiệp chung giữ ổn định ở mức 4,1%, dữ liệu khu vực cho thấy tỷ lệ ngày càng tăng lao động trẻ đang làm việc theo hợp đồng ngắn hạn với mức độ bảo đảm việc làm thấp. Đồng thời, nguồn thu thuế chậm lại đã nới rộng mức thâm hụt ngân sách của chính phủ trung ương vượt quá các dự tính trước đó.",
-      "Trong cuộc họp báo hôm qua, một người phát ngôn của Bộ Tài chính thừa nhận tăng trưởng ngắn hạn sẽ duy trì ở mức khiêm tốn. Tuy nhiên, bà lưu ý rằng tiêu dùng nội địa ổn định và các đợt điều chỉnh lãi suất gần đây được kỳ vọng sẽ kiềm chế áp lực giá cả vào cuối quý bốn mà không gây ra tình trạng mất việc làm diện rộng.",
-      "Trong khi đó, các ủy ban của quốc hội đang soạn thảo đạo luật mới nhằm tăng cường bảo tồn nguồn nước và giảm lượng khí thải carbon công nghiệp. Các nhà kinh tế cảnh báo rằng trừ phi giới lập pháp sớm triển khai quy định chuyển đổi rõ ràng, các hiện tượng thời tiết cực đoan có thể đe dọa nghiêm trọng hơn đến tài chính công trong thập kỷ tới."
-    ],
-    keywordIds: [
-      "news-3",
-      "news-4",
-      "news-5",
-      "news-8",
-      "news-9",
-      "news-11",
-      "news-12",
-      "news-13",
-      "news-15",
-      "news-16",
-      "news-17",
-      "news-19",
-      "news-20"
-    ],
-    questions: [
-      {
-        id: "news-r2-q1",
-        question: "What is the main focus of this report excerpt?",
-        options: [
-          "A detailed biography of the current Treasury spokesperson.",
-          "A guide for farmers on choosing drought-resistant crops.",
-          "An overview of current economic pressures, climate risks, and policy responses.",
-          "A comparison of industrial wages across neighbouring countries."
-        ],
-        answerIndex: 2,
-        explanation: "Đoạn trích báo cáo tóm tắt các áp lực kinh tế hiện tại (dự báo tăng trưởng, việc làm, thâm hụt), rủi ro khí hậu (hạn hán, thời tiết cực đoan) và phản ứng chính sách (lãi suất, dự luật khí thải và nguồn nước)."
-      },
-      {
-        id: "news-r2-q2",
-        question: "What problem did regional labour data reveal?",
-        options: [
-          "More young people are working on short-term contracts with less security.",
-          "The national unemployment rate jumped sharply above 10%.",
-          "Export factories could not find enough younger applicants.",
-          "Tax revenues increased faster than government projections."
-        ],
-        answerIndex: 0,
-        explanation: "Đoạn 2 chỉ ra: 'a growing proportion of younger workers are holding temporary contracts with limited job security' (ngày càng nhiều lao động trẻ làm hợp đồng tạm thời, ít ổn định)."
-      },
-      {
-        id: "news-r2-q3",
-        question: "Why do economists urge lawmakers to pass water and climate legislation quickly?",
-        options: [
-          "Because southern farms have already stopped producing grain.",
-          "Because interest rates cannot be changed without new laws.",
-          "Because domestic consumption has completely collapsed.",
-          "Because future extreme weather could further damage the government's budget."
-        ],
-        answerIndex: 3,
-        explanation: "Đoạn 4 cảnh báo rằng nếu không sớm có quy định chuyển đổi rõ ràng, 'extreme weather events could pose an even greater threat to public finances over the next decade' (thời tiết cực đoan có thể đe dọa nặng nề hơn tới ngân sách/tài chính công)."
-      },
-      {
-        id: "news-r2-q4",
-        question: "The word \"curb\" in paragraph 3 is closest in meaning to:",
-        options: [
-          "ignore",
-          "control",
-          "predict",
-          "double"
-        ],
-        answerIndex: 1,
-        explanation: "Trong cụm 'curb price pressures', động từ 'curb' mang nghĩa kiềm chế, kiểm soát ('control') áp lực tăng giá."
-      }
-    ]
-  },
-  {
-    id: "travel-r1",
-    topicId: "travel",
-    title: "Important Update: Your Flight Itinerary and Airport Check-In Guide",
-    genre: "Email",
+    id: "social-r2",
+    topicId: "social",
+    title: "Small Habits for Strong Relationships",
+    genre: "Blog ngắn",
     level: "B1",
-    minutes: 2,
+    minutes: 3,
     paragraphs: [
-      "Dear Passenger, please review your updated travel itinerary for Flight VN412 to Singapore on 18 May. Due to minor runway maintenance, your departure time has moved from 09:15 to 09:45. No other service disruption is expected, and your connecting flight remains unchanged.",
-      "To save time at the terminal, we recommend that you check in online at least 24 hours in advance. Once completed, save your digital boarding pass to your phone or print a paper copy. Economy passengers have a checked baggage allowance of 23 kg plus one cabin bag weighing up to 7 kg.",
-      "Please note that power banks and spare lithium batteries are prohibited in checked suitcases and must travel in hand luggage. While waiting in the terminal, never leave your bags unattended, as security staff will remove unmonitored items immediately. Ensure your passport is valid for at least six months after your return.",
-      "If you are in transit at Changi Airport, follow the green transfer signs rather than exiting to arrivals. Travellers carrying restricted food items or large amounts of cash must declare them at customs upon landing. We wish you a pleasant journey."
+      "When life gets busy, it is easy to forget the people we care about. However, keeping a warm relationship with family and close friends does not require grand gifts or long holidays. Often, small everyday actions show how much someone means to you.",
+      "First, try to be a patient listener. When a relative or friend comes to you for advice, put your phone away and hear their whole story before speaking. Being honest is also important, though you should always share your thoughts in a polite and gentle way.",
+      "Second, never wait too long to apologize when you make a mistake. Everyone forgets a call or says the wrong thing sometimes. Saying \"I am sorry\" quickly and clearly helps people feel respected and stops small problems from growing.",
+      "Finally, remember to support the people you love during both quiet weeks and big moments. Send a short text to ask how their day went, or help them with a small chore when they look tired. Kindness builds trust and creates memories that last for years."
     ],
     translationVi: [
-      "Kính gửi Quý hành khách, vui lòng xem lại lịch trình bay đã cập nhật cho chuyến bay VN412 đi Singapore vào ngày 18 tháng 5. Do bảo trì đường băng nhỏ, giờ khởi hành của Quý khách được chuyển từ 09:15 sang 09:45. Dự kiến không có sự gián đoạn dịch vụ nào khác và chuyến bay nối tiếp của Quý khách vẫn giữ nguyên.",
-      "Để tiết kiệm thời gian tại nhà ga, chúng tôi khuyên Quý khách làm thủ tục trực tuyến trước ít nhất 24 giờ. Sau khi hoàn tất, hãy lưu thẻ lên máy bay điện tử vào điện thoại hoặc in một bản giấy. Hành khách hạng phổ thông có hạn mức hành lý ký gửi là 23 kg cùng một kiện hành lý xách tay nặng tối đa 7 kg.",
-      "Xin lưu ý rằng sạc dự phòng và pin lithium rời bị cấm để trong vali ký gửi và phải mang theo trong hành lý xách tay. Khi chờ tại nhà ga, tuyệt đối không để túi xách không có người trông coi vì nhân viên an ninh sẽ thu giữ ngay các vật dụng vô chủ. Hãy bảo đảm hộ chiếu của Quý khách còn hiệu lực ít nhất sáu tháng sau ngày trở về.",
-      "Nếu Quý khách đang quá cảnh tại Sân bay Changi, hãy đi theo biển chỉ dẫn nối chuyến màu xanh lá thay vì đi ra khu vực nhập cảnh. Hành khách mang theo thực phẩm hạn chế hoặc lượng tiền mặt lớn phải khai báo tại hải quan khi hạ cánh. Chúc Quý khách có một chuyến đi tốt đẹp."
+      "Khi cuộc sống trở nên bận rộn, ta rất dễ quên mất những người mình quan tâm. Tuy nhiên, việc giữ gìn một mối quan hệ ấm áp với gia đình và bạn bè thân thiết không đòi hỏi những món quà lớn hay kỳ nghỉ dài. Thường thì những hành động nhỏ mỗi ngày mới cho thấy một người có ý nghĩa với bạn đến mức nào.",
+      "Đầu tiên, hãy cố gắng trở thành người biết lắng nghe kiên nhẫn. Khi một người thân hoặc bạn bè tìm đến bạn xin lời khuyên, hãy cất điện thoại đi và nghe hết câu chuyện của họ trước khi nói. Sự trung thực cũng rất quan trọng, dù bạn nên luôn chia sẻ suy nghĩ của mình một cách lịch sự và nhẹ nhàng.",
+      "Thứ hai, đừng bao giờ chờ quá lâu mới xin lỗi khi bạn mắc lỗi. Ai cũng có lúc quên gọi điện hoặc lỡ lời. Nói \"Tôi xin lỗi\" một cách nhanh chóng và rõ ràng giúp người khác cảm thấy được tôn trọng và ngăn những vấn đề nhỏ lớn dần.",
+      "Cuối cùng, hãy nhớ ủng hộ và động viên những người bạn thương yêu cả trong những tuần bình lặng lẫn các dịp trọng đại. Hãy gửi một tin nhắn ngắn hỏi thăm ngày hôm nay của họ thế nào, hoặc giúp họ một việc vặt nhỏ khi thấy họ mệt. Sự tử tế xây dựng niềm tin và tạo nên những kỷ niệm theo ta suốt nhiều năm."
     ],
     keywordIds: [
-      "travel-1",
-      "travel-2",
-      "travel-3",
-      "travel-4",
-      "travel-5",
-      "travel-6",
-      "travel-7",
-      "travel-8",
-      "travel-9",
-      "travel-13",
-      "travel-14",
-      "travel-15",
-      "travel-16"
+      "social-3",
+      "social-4",
+      "social-6",
+      "social-7",
+      "social-8",
+      "social-10",
+      "social-12",
+      "social-14",
+      "social-15",
+      "social-20"
     ],
     questions: [
       {
-        id: "travel-r1-q1",
-        question: "Why was this email sent to the passenger?",
+        id: "social-r2-q1",
+        question: "What is the main message of this blog post?",
         options: [
-          "To inform them of a slight schedule change and share airport check-in rules.",
-          "To cancel their connecting flight to Singapore due to bad weather.",
-          "To offer a paid upgrade to business class with extra baggage.",
-          "To ask them to arrive at the airport four hours after takeoff."
-        ],
-        answerIndex: 0,
-        explanation: "Email thông báo giờ khởi hành dời từ 09:15 sang 09:45 (đoạn 1) và hướng dẫn thủ tục làm check-in, hành lý, an ninh, quá cảnh và hải quan (đoạn 2–4)."
-      },
-      {
-        id: "travel-r1-q2",
-        question: "Where must spare lithium batteries be packed?",
-        options: [
-          "Inside a checked suitcase weighing up to 23 kg.",
-          "In a sealed envelope handed to the customs desk.",
-          "In the passenger's carry-on hand luggage.",
-          "In a separate box shipped ahead in advance."
+          "Expensive gifts are the best way to show love",
+          "Friends should talk on the phone every hour",
+          "Simple daily habits help keep relationships strong",
+          "Busy people do not have time for family"
         ],
         answerIndex: 2,
-        explanation: "Đoạn 3 nêu rõ: 'power banks and spare lithium batteries are prohibited in checked suitcases and must travel in hand luggage' (phải để trong hành lý xách tay)."
+        explanation: "Cả bài viết nhấn mạnh rằng không cần quà cáp lớn, chính những thói quen nhỏ hằng ngày (lắng nghe, xin lỗi kịp lúc, hỏi thăm) giúp mối quan hệ bền chặt."
       },
       {
-        id: "travel-r1-q3",
-        question: "The word \"disruption\" in paragraph 1 is closest in meaning to:",
+        id: "social-r2-q2",
+        question: "What should you do when someone asks you for advice?",
         options: [
-          "discount",
-          "interruption",
-          "destination",
-          "permission"
+          "Put away your phone and listen until they finish",
+          "Tell them what to do before they start speaking",
+          "Send them a short text message instead",
+          "Wait a few days before replying"
         ],
-        answerIndex: 1,
-        explanation: "'No other service disruption is expected' nghĩa là dự kiến không có sự gián đoạn ('interruption') dịch vụ nào khác."
+        answerIndex: 0,
+        explanation: "Đoạn 2 khuyên rằng khi người thân hay bạn bè tìm lời khuyên, bạn nên cất điện thoại và nghe hết câu chuyện của họ trước khi lên tiếng."
       },
       {
-        id: "travel-r1-q4",
-        question: "What should a passenger with a connecting flight in Singapore do after landing?",
+        id: "social-r2-q3",
+        question: "In paragraph 3, what does \"apologize\" mean?",
         options: [
-          "Leave their cabin bag at the gate while buying food.",
-          "Print a new passport copy at the arrivals hall.",
-          "Go directly through the exit doors to collect baggage.",
-          "Follow the green transfer signs instead of going to arrivals."
+          "Explain a new plan",
+          "Invite someone for coffee",
+          "Give helpful advice",
+          "Say sorry for doing something wrong"
         ],
         answerIndex: 3,
-        explanation: "Đoạn 4 hướng dẫn hành khách quá cảnh tại Changi: 'follow the green transfer signs rather than exiting to arrivals' (đi theo biển chỉ dẫn nối chuyến màu xanh lá thay vì đi ra khu vực đến)."
+        explanation: "Trong đoạn 3, tác giả viết về việc mắc lỗi và nói \"I am sorry\", nên \"apologize\" có nghĩa là nói lời xin lỗi khi làm sai."
+      },
+      {
+        id: "social-r2-q4",
+        question: "What does the writer think about honest comments?",
+        options: [
+          "They are only useful for close relatives",
+          "They should be said kindly rather than rudely",
+          "They often stop small problems from ending",
+          "They are less important than buying gifts"
+        ],
+        answerIndex: 1,
+        explanation: "Đoạn 2 nói rằng trung thực rất quan trọng, nhưng bạn nên chia sẻ suy nghĩ một cách lịch sự và nhẹ nhàng (\"in a polite and gentle way\")."
       }
     ]
   },
   {
-    id: "travel-r2",
-    topicId: "travel",
-    title: "Public Service Policy: Residence Permit Renewal and Consular Verification",
-    genre: "Policy",
-    level: "B2",
-    minutes: 3,
+    id: "work-r1",
+    topicId: "work",
+    title: "Monday Morning Update: New Client Project",
+    genre: "Email",
+    level: "A2",
+    minutes: 2,
     paragraphs: [
-      "Every foreign resident holding a long-term work or study visa must submit a renewal application at least 30 days before their current residence permit expires. Applicants are only eligible to renew locally if their passport remains valid for a minimum of six months and they have no unpaid municipal fines.",
-      "All applicants must book an appointment online in advance before visiting the Civic Immigration Office. Attending an in-person biometric scan is mandatory for everyone aged 14 and over, even if fingerprints were recorded during an earlier application. Walk-in visitors without a confirmed booking code will not be admitted to the service counters.",
-      "Supporting civil records issued abroad, such as marriage or birth certificates, must be certified by your home country's consulate and translated into the local language. Applicants must also declare any recent change of residential address on the registration form. Incomplete files will be placed on hold until missing documents are supplied.",
-      "Standard processing takes 15 working days. Travellers with urgent medical or business commitments may request to expedite review by paying an additional priority fee. Please note that the Civic Office will not reimburse priority fees if an application is delayed due to missing paperwork or cancelled by the applicant."
+      "Hi team, welcome back to the office after the weekend! I hope everyone had a good rest. I am writing to share our schedule for this week because we have a new website project starting today.",
+      "First, we will have a short meeting at 10 a.m. in Room 2 to divide the main tasks. Our manager, Mr. Nam, will join us for the first fifteen minutes to explain the client's main goal and answer any questions.",
+      "I know Monday mornings are usually busy, so please take a quick break after the call if you need coffee or water. Your first draft report is due on Thursday afternoon, and our final deadline is Friday at 4 p.m.",
+      "I have attached the project plan and design notes to this email. Please reply by noon today to let me know if any colleague needs extra help this week. Best regards, Linh."
     ],
     translationVi: [
-      "Mọi cư dân nước ngoài đang giữ thị thực làm việc hoặc học tập dài hạn phải nộp đơn gia hạn ít nhất 30 ngày trước khi giấy phép cư trú hiện tại hết hạn. Người nộp đơn chỉ đủ điều kiện gia hạn tại địa phương nếu hộ chiếu còn hiệu lực tối thiểu sáu tháng và không có khoản tiền phạt hành chính nào chưa thanh toán.",
-      "Tất cả người nộp đơn phải đặt lịch hẹn trực tuyến trước khi đến Văn phòng Xuất nhập cảnh Dân sự. Việc tham dự buổi lấy dữ liệu sinh trắc học trực tiếp là bắt buộc đối với mọi người từ 14 tuổi trở lên, ngay cả khi dấu vân tay đã được lưu trong hồ sơ trước đó. Khách đến trực tiếp mà không có mã đặt hẹn xác nhận sẽ không được vào quầy tiếp nhận.",
-      "Các giấy tờ hộ tịch bổ sung được cấp ở nước ngoài, như giấy đăng ký kết hôn hoặc giấy khai sinh, phải được lãnh sự quán nước bạn chứng thực và dịch sang ngôn ngữ địa phương. Người nộp đơn cũng phải khai báo mọi thay đổi địa chỉ cư trú gần đây trên mẫu đăng ký. Hồ sơ chưa đầy đủ sẽ bị tạm dừng xử lý cho đến khi nộp bổ sung giấy tờ còn thiếu.",
-      "Thời gian xử lý tiêu chuẩn là 15 ngày làm việc. Người có lịch trình y tế hoặc công tác khẩn cấp có thể yêu cầu đẩy nhanh xét duyệt bằng cách đóng thêm phí ưu tiên. Xin lưu ý Văn phòng Dân sự sẽ không hoàn trả phí ưu tiên nếu hồ sơ bị chậm do thiếu giấy tờ hoặc do người nộp đơn tự hủy."
+      "Chào cả nhóm, chào mừng mọi người quay lại văn phòng sau cuối tuần! Mình hy vọng ai cũng đã được nghỉ ngơi thoải mái. Mình viết email này để chia sẻ lịch trình tuần này vì hôm nay chúng ta bắt đầu một dự án trang web mới.",
+      "Đầu tiên, chúng ta sẽ có một cuộc họp ngắn lúc 10 giờ sáng tại Phòng 2 để chia các đầu việc chính. Quản lý của chúng ta, anh Nam, sẽ tham gia trong mười lăm phút đầu để giải thích mục tiêu chính của khách hàng và trả lời các câu hỏi.",
+      "Mình biết sáng thứ Hai thường rất bận rộn, nên mọi người cứ nghỉ giải lao một chút sau cuộc họp nếu cần lấy cà phê hay nước uống nhé. Bản báo cáo nháp đầu tiên cần nộp vào chiều thứ Năm, và hạn chót cuối cùng là 4 giờ chiều thứ Sáu.",
+      "Mình đã đính kèm kế hoạch dự án và ghi chú thiết kế vào email này. Vui lòng phản hồi trước trưa nay để cho mình biết nếu có đồng nghiệp nào cần hỗ trợ thêm trong tuần này nhé. Thân mến, Linh."
     ],
     keywordIds: [
-      "travel-7",
-      "travel-8",
-      "travel-10",
-      "travel-11",
-      "travel-12",
-      "travel-13",
-      "travel-17",
-      "travel-18",
-      "travel-19",
-      "travel-20"
+      "work-1",
+      "work-2",
+      "work-3",
+      "work-4",
+      "work-5",
+      "work-6",
+      "work-7",
+      "work-8",
+      "work-9",
+      "work-10",
+      "work-16",
+      "work-17",
+      "work-18",
+      "work-19",
+      "work-20"
     ],
     questions: [
       {
-        id: "travel-r2-q1",
-        question: "What does this policy document explain?",
+        id: "work-r1-q1",
+        question: "Why did Linh send this email?",
         options: [
-          "How citizens can open a bank account at a local post office.",
-          "How airlines calculate luggage fees for international students.",
-          "Why tourist visas have been replaced by airport arrival stamps.",
-          "The rules and procedures for renewing a long-term residence permit."
-        ],
-        answerIndex: 3,
-        explanation: "Toàn bộ văn bản quy định điều kiện, lịch hẹn, giấy tờ chứng thực và thời gian/phí xử lý khi gia hạn giấy phép cư trú dài hạn ('residence permit renewal')."
-      },
-      {
-        id: "travel-r2-q2",
-        question: "What happens to visitors who arrive at the Civic Immigration Office without an appointment?",
-        options: [
-          "They can pay a priority fee at the door to be seen immediately.",
-          "They will not be allowed to enter the service counters.",
-          "They are exempt from providing biometric fingerprints.",
-          "Their renewal is automatically extended for 15 working days."
-        ],
-        answerIndex: 1,
-        explanation: "Đoạn 2 quy định: 'Walk-in visitors without a confirmed booking code will not be admitted to the service counters' (khách vãng lai không có mã đặt hẹn sẽ không được vào quầy)."
-      },
-      {
-        id: "travel-r2-q3",
-        question: "What can be inferred about someone who pays the priority fee but forgets to include a translated certificate?",
-        options: [
-          "They will not get the extra priority fee back.",
-          "Their home consulate will send the translation free of charge.",
-          "They will still receive their permit within 24 hours.",
-          "They will be fined by customs officials at the airport."
+          "To update the team on this week's new project plan",
+          "To cancel the Monday morning meeting",
+          "To ask Mr. Nam for extra holiday days",
+          "To introduce a new colleague from another office"
         ],
         answerIndex: 0,
-        explanation: "Đoạn 3 nêu hồ sơ thiếu sẽ bị tạm dừng, và đoạn 4 nêu rõ văn phòng 'will not reimburse priority fees if an application is delayed due to missing paperwork' (không hoàn lại phí ưu tiên nếu chậm do thiếu giấy tờ)."
+        explanation: "Linh gửi email để thông báo lịch trình tuần này và thông tin cuộc họp cho dự án trang web mới bắt đầu từ hôm nay."
       },
       {
-        id: "travel-r2-q4",
-        question: "The word \"mandatory\" in paragraph 2 is closest in meaning to:",
+        id: "work-r1-q2",
+        question: "When is the final deadline for the project?",
         options: [
-          "optional",
-          "temporary",
-          "required",
-          "confidential"
+          "Monday at 10 a.m.",
+          "Today by noon",
+          "Thursday afternoon",
+          "Friday at 4 p.m."
+        ],
+        answerIndex: 3,
+        explanation: "Đoạn 3 nêu rõ bản nháp nộp vào chiều thứ Năm, còn hạn chót cuối cùng (final deadline) là 4 giờ chiều thứ Sáu."
+      },
+      {
+        id: "work-r1-q3",
+        question: "In paragraph 4, what does \"attached\" mean?",
+        options: [
+          "Printed on paper for Room 2",
+          "Deleted from the computer",
+          "Included files together with the email",
+          "Sent by regular post"
         ],
         answerIndex: 2,
-        explanation: "'Attending an in-person biometric scan is mandatory' có nghĩa là việc lấy sinh trắc học trực tiếp là bắt buộc ('required')."
+        explanation: "\"Attach\" trong ngữ cảnh email nghĩa là đính kèm tệp tài liệu (kế hoạch dự án và ghi chú thiết kế) cùng với thư gửi đi."
+      },
+      {
+        id: "work-r1-q4",
+        question: "What can we infer about Linh's attitude toward her team?",
+        options: [
+          "She expects everyone to work without any rest on Monday",
+          "She is supportive and mindful of a busy morning",
+          "She wants Mr. Nam to write the Thursday report alone",
+          "She thinks the project notes are too difficult to read"
+        ],
+        answerIndex: 1,
+        explanation: "Linh hiểu sáng thứ Hai thường bận nên nhắc mọi người nghỉ giải lao lấy nước/cà phê và hỏi xem ai cần hỗ trợ thêm, cho thấy cô ấy rất quan tâm và hỗ trợ nhóm."
+      }
+    ]
+  },
+  {
+    id: "work-r2",
+    topicId: "work",
+    title: "How to Prepare for Your First Office Job",
+    genre: "Hướng dẫn ngắn",
+    level: "B1",
+    minutes: 3,
+    paragraphs: [
+      "Looking for your first office job can feel exciting and a little scary. Before you apply for any position, read the job post carefully and check what skills the company needs. Do not worry if you have little work experience; volunteering or school group projects still count.",
+      "When you send your email, remember to attach a clean, one-page CV with no spelling mistakes. Write a polite message explaining why you want to join the team. It is also smart to ask about the work schedule and starting salary only after the company shows interest.",
+      "If you get invited to an interview, arrive ten minutes early and dress neatly. Prepare two short stories about a time you finished a hard task or solved a problem with a colleague. Employers like people who stay calm and communicate clearly.",
+      "Finally, keep a positive goal in mind: every application teaches you something useful. Even if you do not hear back right away, stay confident and keep improving your CV."
+    ],
+    translationVi: [
+      "Tìm kiếm công việc văn phòng đầu tiên có thể mang lại cảm giác vừa hào hứng vừa hơi hồi hộp. Trước khi nộp đơn ứng tuyển bất kỳ vị trí nào, hãy đọc kỹ tin tuyển dụng và xem công ty cần những kỹ năng gì. Đừng lo lắng nếu bạn chưa có nhiều kinh nghiệm làm việc; hoạt động tình nguyện hoặc các dự án nhóm ở trường vẫn được tính.",
+      "Khi gửi email, hãy nhớ đính kèm một bản CV gọn gàng dài một trang và không có lỗi chính tả. Hãy viết một lời nhắn lịch sự giải thích lý do bạn muốn gia nhập đội ngũ của họ. Ngoài ra, chỉ nên hỏi về lịch làm việc và mức lương khởi điểm sau khi công ty bày tỏ sự quan tâm.",
+      "Nếu bạn được mời đi phỏng vấn, hãy đến sớm mười phút và ăn mặc gọn gàng. Hãy chuẩn bị hai câu chuyện ngắn về lần bạn hoàn thành một nhiệm vụ khó hoặc cùng đồng nghiệp giải quyết một vấn đề. Nhà tuyển dụng thích những người giữ được bình tĩnh và giao tiếp rõ ràng.",
+      "Cuối cùng, hãy giữ một mục tiêu tích cực trong đầu: mỗi lần nộp hồ sơ đều dạy cho bạn điều gì đó hữu ích. Ngay cả khi chưa nhận được phản hồi ngay, hãy giữ sự tự tin và tiếp tục hoàn thiện CV của mình."
+    ],
+    keywordIds: [
+      "work-1",
+      "work-3",
+      "work-5",
+      "work-6",
+      "work-9",
+      "work-11",
+      "work-12",
+      "work-13",
+      "work-14",
+      "work-15",
+      "work-16",
+      "work-17",
+      "work-20"
+    ],
+    questions: [
+      {
+        id: "work-r2-q1",
+        question: "Who is this short guide written for?",
+        options: [
+          "Managers hiring new staff for their office",
+          "Workers who want to change their lunch break",
+          "Students organizing a school holiday",
+          "People preparing to apply for their first office job"
+        ],
+        answerIndex: 3,
+        explanation: "Ngay từ tiêu đề và câu đầu tiên, bài hướng dẫn nhắm đến những người đang chuẩn bị tìm và ứng tuyển công việc văn phòng đầu tiên."
+      },
+      {
+        id: "work-r2-q2",
+        question: "According to the guide, what can help if you do not have much work experience?",
+        options: [
+          "Sending a three-page CV",
+          "Volunteering or school group projects",
+          "Arriving thirty minutes late",
+          "Asking about salary in the first email"
+        ],
+        answerIndex: 1,
+        explanation: "Đoạn 1 nêu rõ nếu ít kinh nghiệm đi làm, hoạt động tình nguyện (volunteering) hoặc dự án nhóm ở trường (school group projects) vẫn có giá trị."
+      },
+      {
+        id: "work-r2-q3",
+        question: "In paragraph 1, what does \"apply\" mean?",
+        options: [
+          "Officially ask to be considered for a job",
+          "Leave an office at the end of the day",
+          "Teach a new skill to a colleague",
+          "Pay money for a training course"
+        ],
+        answerIndex: 0,
+        explanation: "Trong cụm \"apply for any position\", \"apply\" có nghĩa là nộp đơn ứng tuyển, chính thức đề nghị được xem xét cho một vị trí công việc."
+      },
+      {
+        id: "work-r2-q4",
+        question: "What does the writer suggest about asking about salary?",
+        options: [
+          "Never talk about money at any company",
+          "Put your desired salary at the top of your CV",
+          "Wait until the employer wants to talk further",
+          "Ask about it before reading the job post"
+        ],
+        answerIndex: 2,
+        explanation: "Đoạn 2 khuyên chỉ nên hỏi về lịch làm việc và mức lương khởi điểm sau khi công ty thể hiện sự quan tâm (\"only after the company shows interest\")."
       }
     ]
   }

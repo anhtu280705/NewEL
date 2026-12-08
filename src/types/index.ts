@@ -1,6 +1,6 @@
 export type TabId = 'dashboard' | 'vocab' | 'reading' | 'settings';
 
-export type VocabLevel = 'B1' | 'B2' | 'C1';
+export type VocabLevel = 'A2' | 'B1' | 'B2';
 export type VocabStatus = 'new' | 'learning' | 'mastered';
 export type VocabEase = 'again' | 'hard' | 'good';
 export type TopicGroup = 'life' | 'work' | 'custom';

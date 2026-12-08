@@ -13,7 +13,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
   onImport,
 }) => {
   const [topicId, setTopicId] = useState('custom');
-  const [level, setLevel] = useState<VocabLevel>('B2');
+  const [level, setLevel] = useState<VocabLevel>('B1');
   const [rawText, setRawText] = useState('');
   const [error, setError] = useState('');
 
@@ -127,9 +127,9 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                 onChange={(e) => setLevel(e.target.value as VocabLevel)}
                 className="ui-input w-full h-9 px-3 text-sm"
               >
+                <option value="A2">A2</option>
                 <option value="B1">B1</option>
                 <option value="B2">B2</option>
-                <option value="C1">C1</option>
               </select>
             </div>
           </div>

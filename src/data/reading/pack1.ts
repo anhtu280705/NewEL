@@ -2,341 +2,330 @@ import { ReadingPassage } from '../../types';
 
 export const READING_PACK_1: ReadingPassage[] = [
   {
-    id: "health-r1",
-    topicId: "health",
-    title: "ClearRelief Nasal Spray: Patient Information Leaflet",
-    genre: "Leaflet",
-    level: "B2",
+    id: "daily-r1",
+    topicId: "daily",
+    title: "Building Notice: Water & Electricity Check",
+    genre: "Notice",
+    level: "A2",
+    minutes: 2,
+    paragraphs: [
+      "Dear residents, please read this important notice about our building maintenance this Thursday morning. Our team needs to repair the main power line on the second floor, so the electricity will be off from 9:00 a.m. to 11:30 a.m.",
+      "We want to remind everyone to charge your phones and laptops before 9:00 a.m. During this time, the lift will not work, and the repair work may be a little noisy for people living on the lower floors. Please let your neighbours know if they are away.",
+      "In addition, our garbage collection schedule will change slightly this week. Trucks will come at 7:00 a.m. on Friday instead of Thursday afternoon. Please keep your rubbish bags tied and leave the shared hallway tidy and clear.",
+      "A building manager will be available at the ground-floor office from 8:00 a.m. if you need help or a spare lift card for the stairs door. Thank you for your patience and cooperation."
+    ],
+    translationVi: [
+      "Thân gửi cư dân, vui lòng đọc thông báo quan trọng này về việc bảo trì tòa nhà vào sáng thứ Năm tuần này. Đội ngũ của chúng tôi cần sửa chữa đường dây điện chính ở tầng hai, vì vậy điện sẽ bị cắt từ 9:00 sáng đến 11:30 trưa.",
+      "Chúng tôi muốn nhắc mọi người sạc điện thoại và máy tính xách tay trước 9:00 sáng. Trong thời gian này, thang máy sẽ không hoạt động và việc sửa chữa có thể hơi ồn ào đối với những người sống ở các tầng thấp. Vui lòng báo cho hàng xóm của bạn biết nếu họ đang đi vắng.",
+      "Ngoài ra, lịch trình thu gom rác tuần này sẽ thay đổi một chút. Xe rác sẽ đến lúc 7:00 sáng thứ Sáu thay vì chiều thứ Năm. Vui lòng buộc kín túi rác và giữ cho hành lang chung gọn gàng, thông thoáng.",
+      "Quản lý tòa nhà sẽ có mặt tại văn phòng tầng trệt từ 8:00 sáng nếu bạn cần hỗ trợ hoặc cần thẻ dự phòng để mở cửa cầu thang bộ. Cảm ơn sự kiên nhẫn và hợp tác của quý vị."
+    ],
+    keywordIds: [
+      "daily-1",
+      "daily-5",
+      "daily-6",
+      "daily-9",
+      "daily-10",
+      "daily-11",
+      "daily-12",
+      "daily-13",
+      "daily-14",
+      "daily-18",
+      "daily-20"
+    ],
+    questions: [
+      {
+        id: "daily-r1-q1",
+        question: "What is the main purpose of this notice?",
+        options: [
+          "To tell residents about a power repair and a new garbage pickup time",
+          "To invite residents to a building meeting on Friday afternoon",
+          "To announce higher monthly rent for apartments on the second floor",
+          "To explain how to use the new lift card in the hallway"
+        ],
+        answerIndex: 0,
+        explanation: "Đáp án A đúng vì thông báo báo cho cư dân biết về việc cắt điện để sửa đường dây vào sáng thứ Năm và sự thay đổi giờ thu gom rác tuần này."
+      },
+      {
+        id: "daily-r1-q2",
+        question: "When will the garbage trucks arrive this week?",
+        options: [
+          "At 9:00 a.m. on Thursday",
+          "At 11:30 a.m. on Thursday",
+          "At 7:00 a.m. on Friday",
+          "At 8:00 a.m. on Friday"
+        ],
+        answerIndex: 2,
+        explanation: "Đáp án C đúng vì đoạn 3 nêu rõ: 'Trucks will come at 7:00 a.m. on Friday instead of Thursday afternoon.'"
+      },
+      {
+        id: "daily-r1-q3",
+        question: "In paragraph 3, the word 'tidy' is closest in meaning to:",
+        options: [
+          "dark",
+          "clean and neat",
+          "crowded",
+          "locked"
+        ],
+        answerIndex: 1,
+        explanation: "Đáp án B đúng vì 'tidy' nghĩa là gọn gàng, sạch sẽ, ngăn nắp, phù hợp với ngữ cảnh giữ hành lang chung thông thoáng."
+      },
+      {
+        id: "daily-r1-q4",
+        question: "What can we guess about people living on the fourth floor during the repair?",
+        options: [
+          "They will have to use the stairs between 9:00 a.m. and 11:30 a.m.",
+          "They will not hear any noise at all during the morning.",
+          "Their electricity will stay on because the repair is on the second floor.",
+          "They must move their rubbish bags to the ground-floor office."
+        ],
+        answerIndex: 0,
+        explanation: "Đáp án A đúng vì đoạn 2 cho biết thang máy sẽ không hoạt động ('the lift will not work') trong thời gian mất điện, nên cư dân tầng cao sẽ phải đi cầu thang bộ."
+      }
+    ]
+  },
+  {
+    id: "daily-r2",
+    topicId: "daily",
+    title: "My New Routine in a Shared Flat",
+    genre: "Blog ngắn",
+    level: "B1",
     minutes: 3,
     paragraphs: [
-      "ClearRelief Nasal Spray is an over-the-counter remedy designed to alleviate congestion, sneezing, and sinus pressure caused by seasonal allergies or mild colds. Unlike oral antihistamines, this fast-acting spray works directly inside the nasal passages, providing targeted relief within minutes without affecting your entire body. It is intended for short-term use rather than chronic respiratory conditions.",
-      "Adults and children over twelve should administer one spray into each nostril up to twice daily. Before each dosage, gently blow your nose and shake the bottle well. Do not exceed four sprays per nostril in twenty-four hours. If symptoms persist beyond seven consecutive days, consult a pharmacist or physician, as you may require a medical prescription.",
-      "As a standard precaution, read all safety warnings before use. Although uncommon, mild drowsiness or temporary nasal dryness may occur after application. Discontinue use immediately and seek prompt medical advice if you experience nosebleeds, vision changes, or any other adverse reaction such as severe facial swelling or difficulty breathing.",
-      "Store the bottle upright at room temperature below 25°C and keep it out of reach of children. Do not use the spray past the expiry date printed on the carton, and discard any remaining solution six months after first opening."
+      "Last month, I moved into a small two-bedroom flat with my friend Minh. At first, everything felt strange, and our old furniture barely fit in the living room. However, after one week of unpacking, the place started to feel warm and comfortable.",
+      "The flat is very convenient because the bus stop and a mini-mart are just downstairs. The main street outside gets quite crowded in the evening, so we usually keep the balcony door closed while cooking dinner or studying.",
+      "To avoid stress, we agreed on a simple weekly routine for our household chores. I take care of the kitchen and sweep the floor, while Minh does the laundry on Sunday mornings. Sharing tasks helps keep our home clean without taking too much time.",
+      "We also share a phone note to track the monthly rent and utility bills, including water and internet. Splitting expenses clearly from the start has made living together easy, calm, and much cheaper than renting alone."
     ],
     translationVi: [
-      "Thuốc xịt mũi ClearRelief là thuốc không kê đơn được thiết kế để làm giảm nghẹt mũi, hắt hơi và áp lực xoang do dị ứng theo mùa hoặc cảm lạnh nhẹ. Không giống thuốc kháng histamin đường uống, loại xịt tác dụng nhanh này hoạt động trực tiếp bên trong khoang mũi, giúp giảm triệu chứng tại chỗ trong vài phút mà không ảnh hưởng toàn thân. Sản phẩm dành cho việc sử dụng ngắn hạn chứ không phải cho các bệnh hô hấp mãn tính.",
-      "Người lớn và trẻ em trên mười hai tuổi nên xịt một lần vào mỗi bên mũi tối đa hai lần mỗi ngày. Trước mỗi liều dùng, hãy xì mũi nhẹ nhàng và lắc kỹ chai thuốc. Không dùng vượt quá bốn lần xịt cho mỗi bên mũi trong hai mươi bốn giờ. Nếu các triệu chứng kéo dài quá bảy ngày liên tiếp, hãy tham khảo ý kiến dược sĩ hoặc bác sĩ vì bạn có thể cần một đơn thuốc y tế.",
-      "Như một biện pháp phòng ngừa tiêu chuẩn, hãy đọc kỹ mọi cảnh báo an toàn trước khi dùng. Dù ít gặp, tình trạng buồn ngủ nhẹ hoặc khô mũi tạm thời có thể xảy ra sau khi xịt. Ngừng sử dụng ngay lập tức và tìm tư vấn y tế kịp thời nếu bạn bị chảy máu cam, thay đổi thị lực hoặc bất kỳ phản ứng bất lợi nào khác như sưng mặt nghiêm trọng hay khó thở.",
-      "Bảo quản chai thẳng đứng ở nhiệt độ phòng dưới 25°C và để xa tầm tay trẻ em. Không sử dụng thuốc xịt sau hạn sử dụng in trên vỏ hộp, và vứt bỏ phần dung dịch còn lại sau sáu tháng kể từ lần mở nắp đầu tiên."
+      "Tháng trước, tôi chuyển vào một căn hộ hai phòng ngủ nhỏ cùng người bạn tên Minh. Ban đầu mọi thứ có vẻ lạ lẫm, và đồ đạc cũ của chúng tôi vừa khít trong phòng khách. Tuy nhiên, sau một tuần dỡ đồ, căn nhà bắt đầu mang lại cảm giác ấm áp và thoải mái.",
+      "Căn hộ rất thuận tiện vì trạm xe buýt và cửa hàng tiện lợi nằm ngay dưới nhà. Con đường lớn bên ngoài khá đông đúc vào buổi tối, nên chúng tôi thường đóng cửa ban công khi nấu bữa tối hoặc học bài.",
+      "Để tránh căng thẳng, chúng tôi thống nhất một lịch sinh hoạt hằng tuần đơn giản cho các việc nhà. Tôi phụ trách nhà bếp và quét sàn, còn Minh giặt giũ vào các sáng Chủ nhật. Chia sẻ công việc giúp giữ nhà cửa sạch sẽ mà không tốn quá nhiều thời gian.",
+      "Chúng tôi cũng dùng chung một ghi chú trên điện thoại để theo dõi tiền thuê nhà hằng tháng và các hóa đơn điện nước, internet. Việc chia rõ chi phí ngay từ đầu giúp cuộc sống chung trở nên nhẹ nhàng, thoải mái và tiết kiệm hơn nhiều so với thuê nhà một mình."
     ],
     keywordIds: [
-      "health-1",
-      "health-2",
-      "health-3",
-      "health-4",
-      "health-5",
-      "health-6",
-      "health-7",
-      "health-8",
-      "health-9",
-      "health-10",
-      "health-11",
-      "health-18",
-      "health-19",
-      "health-20"
+      "daily-2",
+      "daily-3",
+      "daily-4",
+      "daily-7",
+      "daily-8",
+      "daily-15",
+      "daily-16",
+      "daily-17",
+      "daily-19"
     ],
     questions: [
       {
-        id: "health-r1-q1",
-        question: "What is the main purpose of this leaflet?",
+        id: "daily-r2-q1",
+        question: "What is the blog post mainly about?",
         options: [
-          "To compare oral antihistamines with prescription antibiotics",
-          "To explain the safe use, dosage, and warnings for a nasal spray",
-          "To announce a hospital recall of expired allergy medicine",
-          "To instruct doctors on treating chronic respiratory diseases"
-        ],
-        answerIndex: 1,
-        explanation: "Đáp án B đúng vì cả tờ hướng dẫn cung cấp công dụng (đoạn 1), liều lượng và cách dùng (đoạn 2), biện pháp phòng ngừa/tác dụng phụ (đoạn 3) và cách bảo quản (đoạn 4) cho thuốc xịt mũi ClearRelief."
-      },
-      {
-        id: "health-r1-q2",
-        question: "According to the leaflet, what should a patient do if nosebleeds or vision changes occur?",
-        options: [
-          "Reduce the dosage to once a day",
-          "Wait seven days to see if the symptoms disappear",
-          "Shake the bottle well before the next spray",
-          "Stop using the product right away and seek medical help"
-        ],
-        answerIndex: 3,
-        explanation: "Đáp án D đúng. Đoạn 3 nêu rõ: \"Discontinue use immediately and seek prompt medical advice if you experience nosebleeds, vision changes, or any other adverse reaction...\" (Ngừng sử dụng ngay lập tức và tìm tư vấn y tế kịp thời)."
-      },
-      {
-        id: "health-r1-q3",
-        question: "The word \"exceed\" in paragraph 2 is closest in meaning to:",
-        options: [
-          "go beyond",
-          "write down",
-          "divide up",
-          "leave out"
+          "How two friends manage daily life and costs in a shared flat",
+          "Why renting an apartment alone is better than sharing",
+          "Problems with buying second-hand furniture online",
+          "A bad experience with noisy street traffic at night"
         ],
         answerIndex: 0,
-        explanation: "Đáp án A đúng. Trong câu \"Do not exceed four sprays per nostril in twenty-four hours\", \"exceed\" có nghĩa là vượt quá (go beyond) giới hạn bốn lần xịt."
+        explanation: "Đáp án A đúng vì bài blog kể về việc tác giả chuyển vào ở ghép với bạn, chia việc nhà và quản lý tiền thuê nhà, hóa đơn."
       },
       {
-        id: "health-r1-q4",
-        question: "What can be inferred about using ClearRelief for long-term breathing problems?",
+        id: "daily-r2-q2",
+        question: "Which chore is Minh responsible for?",
         options: [
-          "It works better than all prescription medications",
-          "It can safely be used past the printed expiry date",
-          "A doctor or pharmacist should be consulted instead of relying on this spray alone",
-          "Children under twelve need double the adult dosage"
+          "Cleaning the kitchen",
+          "Sweeping the living room floor",
+          "Doing the laundry on Sundays",
+          "Paying the bus fare"
         ],
         answerIndex: 2,
-        explanation: "Đáp án C đúng. Đoạn 1 ghi sản phẩm dành cho \"short-term use rather than chronic respiratory conditions\", và đoạn 2 khuyên nếu triệu chứng kéo dài quá 7 ngày thì phải \"consult a pharmacist or physician\"."
+        explanation: "Đáp án C đúng vì đoạn 3 viết: 'while Minh does the laundry on Sunday mornings.'"
+      },
+      {
+        id: "daily-r2-q3",
+        question: "In paragraph 2, why does the writer say the flat is 'convenient'?",
+        options: [
+          "It has two large bedrooms and a big balcony.",
+          "Public transport and a small shop are very close by.",
+          "The street outside is always quiet and empty.",
+          "The furniture was already inside the flat."
+        ],
+        answerIndex: 1,
+        explanation: "Đáp án B đúng vì đoạn 2 giải thích căn hộ 'convenient' (thuận tiện) là do trạm xe buýt và cửa hàng mini nằm ngay tầng dưới."
+      },
+      {
+        id: "daily-r2-q4",
+        question: "Why do the roommates use a shared phone note?",
+        options: [
+          "To write down shopping lists for dinner",
+          "To remind each other to close the balcony door",
+          "To keep a clear record of rent and monthly bills",
+          "To check when the bus arrives downstairs"
+        ],
+        answerIndex: 2,
+        explanation: "Đáp án C đúng vì đoạn 4 nêu rõ họ dùng ghi chú chung trên điện thoại để theo dõi tiền thuê nhà và các hóa đơn hằng tháng."
       }
     ]
   },
   {
-    id: "health-r2",
-    topicId: "health",
-    title: "Updated Outpatient Referral and Insurance Reimbursement Policy",
-    genre: "Policy",
-    level: "B2",
-    minutes: 4,
+    id: "food-shop-r1",
+    topicId: "food-shop",
+    title: "Weekend Market Chat",
+    genre: "Tin nhắn / Chat",
+    level: "A2",
+    minutes: 2,
     paragraphs: [
-      "Effective 1 May, Greenfield Medical Centre is updating its administrative rules for outpatient visits and specialist consultations. Patients seeking care from cardiology, dermatology, or orthopaedics must now submit a valid referral letter from a general practitioner before booking an appointment, unless they are returning for an approved follow-up check.",
-      "Upon arrival at reception, please present both photo identification and your current health insurance card so staff can verify your policy coverage. Our system connects directly with major insurers; however, incomplete paperwork may delay registration. Patients whose plans do not include specialist visits should consult our billing desk before undergoing diagnostic tests.",
-      "Policyholders enrolled in partner networks are eligible for cashless direct billing for standard consultations and laboratory work. If your insurer is outside our partner list, you will be asked to settle the invoice at the clinic and request your provider to reimburse eligible expenses afterwards. Note that patients managing chronic illnesses must renew their specialist referrals annually.",
-      "When collecting medication from our on-site pharmacy, please double-check your prescription details and ask the pharmacist about any possible adverse interactions with existing treatments. Further assistance regarding claims or coverage limits is available from Patient Services Monday through Friday, 8:00 a.m. to 5:00 p.m."
+      "Lan: Hey Nam, I'm at the grocery shop near our street right now. Do you still want to cook noodle soup tonight? I've already picked up some fresh herbs, tomatoes, and chicken.",
+      "Nam: Yes, please! Could you check if they have coconut milk and garlic? Those are the last two ingredients we need. Also, grab a light snack for tomorrow morning if you see anything nice.",
+      "Lan: Bad news—the small cans of coconut milk are out of stock today. Only the big bottles are left, and the price tag says 45,000 dong. Wait, there's a 20% discount on fruit juice too!",
+      "Nam: That's fine, get the big bottle. Just a quick tip: the card machine was broken yesterday, so bring enough cash. Is there a long queue at the checkout? I can walk over and help you carry the bags."
     ],
     translationVi: [
-      "Từ ngày 1 tháng 5, Trung tâm Y tế Greenfield cập nhật quy định hành chính đối với các lượt khám ngoại trú và hội chẩn chuyên khoa. Bệnh nhân muốn khám tim mạch, da liễu hoặc chỉnh hình giờ đây phải nộp giấy giới thiệu hợp lệ từ bác sĩ đa khoa trước khi đặt lịch hẹn, trừ trường hợp tái khám theo lịch đã được duyệt.",
-      "Khi đến quầy lễ tân, vui lòng xuất trình cả giấy tờ tùy thân có ảnh và thẻ bảo hiểm y tế còn hiệu lực để nhân viên xác minh phạm vi bảo hiểm của bạn. Hệ thống của chúng tôi kết nối trực tiếp với các hãng bảo hiểm lớn; tuy nhiên, hồ sơ thiếu sót có thể làm chậm quá trình đăng ký. Bệnh nhân có gói bảo hiểm không bao gồm khám chuyên khoa nên hỏi quầy thu ngân trước khi thực hiện các xét nghiệm chẩn đoán.",
-      "Người tham gia bảo hiểm thuộc mạng lưới đối tác đủ điều kiện thanh toán trực tiếp không dùng tiền mặt cho các buổi khám tiêu chuẩn và xét nghiệm. Nếu hãng bảo hiểm của bạn không nằm trong danh sách đối tác, bạn sẽ được yêu cầu thanh toán hóa đơn tại phòng khám và sau đó đề nghị nhà cung cấp hoàn trả các chi phí hợp lệ. Lưu ý rằng bệnh nhân đang điều trị bệnh mãn tính phải gia hạn giấy giới thiệu chuyên khoa hằng năm.",
-      "Khi nhận thuốc tại nhà thuốc trong khuôn viên trung tâm, vui lòng kiểm tra kỹ thông tin đơn thuốc và hỏi dược sĩ về bất kỳ tương tác bất lợi nào có thể xảy ra với các phương pháp điều trị hiện tại. Hỗ trợ thêm về yêu cầu bồi thường hoặc hạn mức chi trả luôn sẵn sàng tại bộ phận Dịch vụ Bệnh nhân từ thứ Hai đến thứ Sáu, 8:00 sáng đến 5:00 chiều."
+      "Lan: Này Nam, mình đang ở cửa hàng tạp hóa gần phố mình đây. Tối nay bạn vẫn muốn nấu bún/phở chứ? Mình đã chọn ít rau thơm tươi, cà chua và thịt gà rồi.",
+      "Nam: Có chứ! Bạn xem giúp mình họ có nước cốt dừa với tỏi không nhé? Đó là hai nguyên liệu cuối cùng chúng ta cần. Với lại, lấy thêm ít đồ ăn nhẹ cho sáng mai nếu thấy món nào ngon nhé.",
+      "Lan: Tin buồn là lon nước cốt dừa nhỏ hôm nay hết hàng rồi. Chỉ còn chai lớn thôi, và nhãn giá ghi 45.000 đồng. À, nước ép trái cây cũng đang được giảm giá 20% đấy!",
+      "Nam: Không sao đâu, lấy chai lớn đi. Nhắc nhanh bạn là máy quẹt thẻ hôm qua bị hỏng nên nhớ mang đủ tiền mặt nhé. Ở quầy thanh toán có xếp hàng dài không? Mình có thể đi bộ sang phụ bạn xách túi đồ."
     ],
     keywordIds: [
-      "health-1",
-      "health-4",
-      "health-5",
-      "health-12",
-      "health-13",
-      "health-14",
-      "health-15",
-      "health-16",
-      "health-17",
-      "health-18"
+      "food-shop-1",
+      "food-shop-3",
+      "food-shop-6",
+      "food-shop-7",
+      "food-shop-12",
+      "food-shop-13",
+      "food-shop-15",
+      "food-shop-18",
+      "food-shop-20"
     ],
     questions: [
       {
-        id: "health-r2-q1",
-        question: "Why has Greenfield Medical Centre issued this policy update?",
+        id: "food-shop-r1-q1",
+        question: "Why are Lan and Nam messaging each other?",
         options: [
-          "To announce the closure of its on-site pharmacy",
-          "To introduce free vaccinations for all local residents",
-          "To clarify new referral, insurance verification, and billing procedures for outpatients",
-          "To cancel all existing specialist appointments after 1 May"
-        ],
-        answerIndex: 2,
-        explanation: "Đáp án C đúng. Chính sách nêu các quy định cập nhật về giấy giới thiệu khám ngoại trú (đoạn 1), xác minh thẻ bảo hiểm (đoạn 2) và thanh toán trực tiếp hoặc hoàn trả (đoạn 3)."
-      },
-      {
-        id: "health-r2-q2",
-        question: "Under what condition must a patient pay the invoice directly at the clinic?",
-        options: [
-          "When their insurance company is not on the centre's partner list",
-          "Whenever they visit for a scheduled follow-up appointment",
-          "If they arrive after 5:00 p.m. on a weekday",
-          "When they request medication from a general practitioner"
-        ],
-        answerIndex: 0,
-        explanation: "Đáp án A đúng. Đoạn 3 ghi: \"If your insurer is outside our partner list, you will be asked to settle the invoice at the clinic and request your provider to reimburse eligible expenses afterwards.\""
-      },
-      {
-        id: "health-r2-q3",
-        question: "The word \"eligible\" in paragraph 3 is closest in meaning to:",
-        options: [
-          "cancelled",
-          "temporary",
-          "optional",
-          "qualified"
-        ],
-        answerIndex: 3,
-        explanation: "Đáp án D đúng. Trong cụm \"eligible for cashless direct billing\" (đoạn 3), \"eligible\" có nghĩa là đủ điều kiện/đáp ứng tiêu chuẩn (qualified)."
-      },
-      {
-        id: "health-r2-q4",
-        question: "What is implied about patients managing long-term illnesses?",
-        options: [
-          "They do not need photo identification at reception",
-          "Their initial specialist referral does not remain valid indefinitely",
-          "They are excluded from all cashless billing programmes",
-          "They must consult the billing desk before every pharmacy pickup"
+          "To plan a restaurant dinner with friends",
+          "To coordinate buying items for tonight's meal and tomorrow morning",
+          "To complain about high prices at the supermarket",
+          "To ask for directions to a new fruit shop"
         ],
         answerIndex: 1,
-        explanation: "Đáp án B đúng. Đoạn 3 cho biết: \"patients managing chronic illnesses must renew their specialist referrals annually\", nghĩa là giấy giới thiệu ban đầu không có hiệu lực vĩnh viễn mà cần gia hạn mỗi năm."
+        explanation: "Đáp án B đúng vì Lan đang ở cửa hàng mua đồ nấu bữa tối và hỏi Nam xem cần mua thêm nguyên liệu và đồ ăn nhẹ nào nữa."
+      },
+      {
+        id: "food-shop-r1-q2",
+        question: "What problem does Lan find at the grocery shop?",
+        options: [
+          "All the fresh tomatoes are gone.",
+          "The fruit juice has expired.",
+          "The small cans of coconut milk are not available.",
+          "The shop does not accept cash."
+        ],
+        answerIndex: 2,
+        explanation: "Đáp án C đúng vì Lan nhắn: 'the small cans of coconut milk are out of stock today.'"
+      },
+      {
+        id: "food-shop-r1-q3",
+        question: "In the chat, what does 'out of stock' mean?",
+        options: [
+          "Sold out for now",
+          "On special sale",
+          "Hidden in the back",
+          "Too expensive to buy"
+        ],
+        answerIndex: 0,
+        explanation: "Đáp án A đúng vì 'out of stock' có nghĩa là tạm thời hết hàng để bán."
+      },
+      {
+        id: "food-shop-r1-q4",
+        question: "Why does Nam advise Lan to bring enough cash?",
+        options: [
+          "Because cash customers receive a 20% discount",
+          "Because the card machine may still not be working",
+          "Because big bottles cost more than 100,000 dong",
+          "Because the queue for card payment is too slow"
+        ],
+        answerIndex: 1,
+        explanation: "Đáp án B đúng vì Nam nói hôm qua máy quẹt thẻ bị hỏng ('the card machine was broken yesterday'), nên khuyên Lan mang đủ tiền mặt."
       }
     ]
   },
   {
-    id: "money-r1",
-    topicId: "money",
-    title: "Your Monthly Account Summary & Security Reminder",
-    genre: "Email",
-    level: "B2",
+    id: "food-shop-r2",
+    topicId: "food-shop",
+    title: "Café & Lunch Box Review: Sunny Kitchen",
+    genre: "Review",
+    level: "B1",
     minutes: 3,
     paragraphs: [
-      "Dear Valued Customer, your electronic bank statement for March is now ready in the mobile app. Please take a few minutes to review your closing balance and confirm that every listed transaction matches your personal receipts. Keeping track of regular spending helps you spot billing errors early.",
-      "This month, you may notice a small surcharge if you made an international cash withdrawal at a non-partner ATM. As a reminder, the £10 monthly account fee will continue to be waived as long as you maintain an average balance of £1,000 or keep at least two active direct debits linked to your current account.",
-      "We also encourage you to monitor your spending near month-end to avoid slipping into an unarranged overdraft. Spending beyond your available funds may incur daily interest and administration charges. Any negative balance that remains overdue for more than fourteen days could temporarily restrict your debit card privileges.",
-      "Finally, never share one-time security codes by phone or email. If you suspect any fraudulent activity on your account, freeze your card immediately in the app and contact our support team to dispute the unrecognised charge within sixty days of your statement date."
+      "I tried Sunny Kitchen for the first time this Tuesday after seeing their new lunch menu online. Their grilled chicken rice box and iced peach tea looked great, so I decided to order a meal through their app.",
+      "The delivery arrived in twenty minutes, and the food was still hot. I loved the light, sweet taste of the sauce and the overall quality of the vegetables. At 65,000 dong for both a main dish and a cold beverage, the lunch combo is a real bargain.",
+      "There was only one small mistake: they packed orange juice instead of peach tea. I checked my paper receipt and sent a quick photo to their support chat.",
+      "Their customer service team replied within five minutes. They offered to exchange the drink right away or give me a partial refund, and they even apologized politely. I will definitely eat there again."
     ],
     translationVi: [
-      "Kính gửi Quý khách, bản sao kê ngân hàng điện tử tháng Ba của Quý khách hiện đã sẵn sàng trên ứng dụng di động. Vui lòng dành ít phút kiểm tra số dư cuối kỳ và xác nhận rằng mọi giao dịch được liệt kê đều khớp với hóa đơn cá nhân của bạn. Theo dõi chi tiêu thường xuyên giúp bạn phát hiện sớm các sai sót thanh toán.",
-      "Trong tháng này, bạn có thể thấy một khoản phụ phí nhỏ nếu đã thực hiện rút tiền mặt quốc tế tại cây ATM ngoài hệ thống đối tác. Xin lưu ý rằng phí tài khoản 10 bảng mỗi tháng sẽ tiếp tục được miễn nếu bạn duy trì số dư trung bình từ 1.000 bảng trở lên hoặc giữ ít nhất hai ủy nhiệm chi tự động đang hoạt động liên kết với tài khoản thanh toán.",
-      "Chúng tôi cũng khuyến khích bạn theo dõi chi tiêu vào cuối tháng để tránh rơi vào tình trạng thấu chi không thỏa thuận trước. Chi tiêu vượt quá số tiền hiện có có thể phát sinh lãi suất và phí quản lý hằng ngày. Bất kỳ số dư âm nào quá hạn hơn mười bốn ngày có thể khiến quyền sử dụng thẻ ghi nợ của bạn bị hạn chế tạm thời.",
-      "Cuối cùng, tuyệt đối không chia sẻ mã bảo mật dùng một lần qua điện thoại hoặc email. Nếu bạn nghi ngờ có hoạt động gian lận nào trên tài khoản, hãy khóa thẻ ngay lập tức trên ứng dụng và liên hệ đội ngũ hỗ trợ của chúng tôi để khiếu nại khoản phí lạ trong vòng sáu mươi ngày kể từ ngày sao kê."
+      "Tôi đã thử quán Sunny Kitchen lần đầu tiên vào thứ Ba tuần này sau khi xem thực đơn bữa trưa mới của họ trên mạng. Phần cơm gà nướng và trà đào đá trông rất hấp dẫn, nên tôi quyết định đặt một suất qua ứng dụng của quán.",
+      "Đơn hàng được giao đến sau hai mươi phút và đồ ăn vẫn còn nóng hổi. Tôi rất thích vị ngọt nhẹ của nước sốt cũng như chất lượng rau ăn kèm. Với giá 65.000 đồng cho cả món chính lẫn đồ uống lạnh, phần cơm trưa này thực sự rất hời.",
+      "Chỉ có một lỗi nhỏ là quán đã đóng gói nước cam thay vì trà đào. Tôi kiểm tra lại hóa đơn giấy và gửi nhanh một tấm ảnh vào mục chat hỗ trợ của quán.",
+      "Đội ngũ chăm sóc khách hàng phản hồi chỉ trong năm phút. Họ đề nghị đổi lại đồ uống ngay lập tức hoặc hoàn lại một phần tiền, thậm chí còn xin lỗi rất lịch sự. Chắc chắn tôi sẽ ủng hộ quán lần nữa."
     ],
     keywordIds: [
-      "money-1",
-      "money-2",
-      "money-3",
-      "money-4",
-      "money-5",
-      "money-6",
-      "money-7",
-      "money-10",
-      "money-13",
-      "money-14",
-      "money-15",
-      "money-16",
-      "money-18"
+      "food-shop-2",
+      "food-shop-4",
+      "food-shop-5",
+      "food-shop-8",
+      "food-shop-9",
+      "food-shop-10",
+      "food-shop-11",
+      "food-shop-14",
+      "food-shop-16",
+      "food-shop-17",
+      "food-shop-19"
     ],
     questions: [
       {
-        id: "money-r1-q1",
-        question: "What is the primary purpose of this email?",
+        id: "food-shop-r2-q1",
+        question: "How does the reviewer feel about Sunny Kitchen overall?",
         options: [
-          "To notify the customer about their statement, fee rules, and account security",
-          "To offer a new fixed-rate mortgage with lower monthly instalments",
-          "To inform the customer that their debit card has already been cancelled",
-          "To announce the closure of all partner ATM locations abroad"
-        ],
-        answerIndex: 0,
-        explanation: "Đáp án A đúng vì email thông báo sao kê tháng Ba đã sẵn sàng (đoạn 1), nhắc về phụ phí và điều kiện miễn phí duy trì (đoạn 2), cảnh báo thấu chi (đoạn 3) và hướng dẫn bảo mật (đoạn 4)."
-      },
-      {
-        id: "money-r1-q2",
-        question: "How can an account holder avoid paying the £10 monthly account fee?",
-        options: [
-          "By withdrawing cash only from non-partner ATMs",
-          "By freezing their debit card at the end of every month",
-          "By keeping a £1,000 average balance or having two active direct debits",
-          "By disputing at least one transaction within sixty days"
-        ],
-        answerIndex: 2,
-        explanation: "Đáp án C đúng. Đoạn 2 nêu: \"the £10 monthly account fee will continue to be waived as long as you maintain an average balance of £1,000 or keep at least two active direct debits linked to your current account.\""
-      },
-      {
-        id: "money-r1-q3",
-        question: "The word \"dispute\" in paragraph 4 is closest in meaning to:",
-        options: [
-          "approve",
-          "challenge",
-          "transfer",
-          "calculate"
+          "Disappointed by the slow delivery time",
+          "Very satisfied with the food, price, and service",
+          "Unhappy because the vegetables were cold",
+          "Angry that the orange juice cost extra money"
         ],
         answerIndex: 1,
-        explanation: "Đáp án B đúng. Trong cụm \"dispute the unrecognised charge\", \"dispute\" có nghĩa là khiếu nại, phản đối hoặc tranh chấp (challenge) một khoản tiền đáng ngờ."
+        explanation: "Đáp án B đúng vì người viết khen đồ ăn giao nhanh còn nóng, hương vị ngon, giá hời và dịch vụ hỗ trợ rất tốt, đồng thời khẳng định sẽ quay lại."
       },
       {
-        id: "money-r1-q4",
-        question: "What will likely happen if a customer ignores a negative balance for three weeks?",
+        id: "food-shop-r2-q2",
+        question: "What mistake happened with the reviewer's order?",
         options: [
-          "The bank will automatically upgrade their account tier",
-          "Their monthly £10 maintenance fee will be waived",
-          "All direct debits will receive a cash reward",
-          "Their debit card access may be temporarily restricted"
-        ],
-        answerIndex: 3,
-        explanation: "Đáp án D đúng. Đoạn 3 viết rằng số dư âm quá hạn hơn 14 ngày (ba tuần là 21 ngày, tức lớn hơn 14 ngày) \"could temporarily restrict your debit card privileges\"."
-      }
-    ]
-  },
-  {
-    id: "money-r2",
-    topicId: "money",
-    title: "Standard Terms for Fixed and Variable Home Loans",
-    genre: "Contract clause",
-    level: "C1",
-    minutes: 4,
-    paragraphs: [
-      "Section 4.1 — Scheduled Repayments: Under this mortgage agreement, the borrower agrees to repay the principal and accrued charges in equal monthly instalments over the agreed loan term. Each scheduled repayment will be deducted automatically via direct debit from the nominated checking account on the fifth business day of every calendar month.",
-      "Section 4.2 — Interest Calculation: Interest accrues daily on the outstanding loan balance and is compounded at the end of each billing cycle. Borrowers on a fixed-rate option enjoy predictable payments for the initial three years, after which the loan automatically transitions to a variable rate linked to the central bank benchmark plus a 1.8% margin.",
-      "Section 4.3 — Early Settlement: Borrowers may make voluntary extra payments or pay off the remaining debt in full at any time. However, settling more than 10% of the principal in a single year during a fixed-rate period will incur an early-repayment surcharge equal to two months of standard interest.",
-      "Section 4.4 — Missed Payments: Should a scheduled collection fail due to insufficient funds, the missed instalment becomes overdue immediately. Unpaid balances continue to generate daily interest and may trigger a £25 late-administration fee, unless the lender agrees to waive the charge under documented financial hardship provisions."
-    ],
-    translationVi: [
-      "Mục 4.1 — Thanh toán theo lịch: Theo hợp đồng vay thế chấp mua nhà này, bên vay đồng ý hoàn trả tiền gốc và các khoản phí tích lũy thành các kỳ trả góp hằng tháng bằng nhau trong suốt thời hạn vay đã thỏa thuận. Mỗi khoản hoàn trả định kỳ sẽ được khấu trừ tự động qua ủy nhiệm chi từ tài khoản thanh toán chỉ định vào ngày làm việc thứ năm của mỗi tháng dương lịch.",
-      "Mục 4.2 — Cách tính lãi suất: Tiền lãi được tính tích lũy hằng ngày trên số dư nợ còn lại và được nhập gốc vào cuối mỗi chu kỳ thanh toán. Khách hàng chọn gói lãi suất cố định sẽ được hưởng mức trả góp ổn định trong ba năm đầu tiên, sau đó khoản vay tự động chuyển sang lãi suất thả nổi gắn với lãi suất tham chiếu của ngân hàng trung ương cộng biên độ 1,8%.",
-      "Mục 4.3 — Tất toán sớm: Bên vay có thể tự nguyện trả thêm hoặc trả hết toàn bộ khoản nợ còn lại bất cứ lúc nào. Tuy nhiên, việc thanh toán vượt quá 10% tiền gốc trong một năm trong giai đoạn lãi suất cố định sẽ phát sinh phụ phí trả nợ trước hạn tương đương hai tháng tiền lãi tiêu chuẩn.",
-      "Mục 4.4 — Thanh toán trễ hạn: Nếu một đợt thu nợ định kỳ thất bại do không đủ số dư, kỳ trả góp bị lỡ sẽ lập tức chuyển sang trạng thái quá hạn. Số dư chưa thanh toán tiếp tục phát sinh lãi hằng ngày và có thể kéo theo phí quản lý trễ hạn 25 bảng, trừ khi bên cho vay đồng ý miễn khoản phí này theo các quy định về khó khăn tài chính có chứng từ."
-    ],
-    keywordIds: [
-      "money-3",
-      "money-4",
-      "money-7",
-      "money-8",
-      "money-9",
-      "money-10",
-      "money-11",
-      "money-12",
-      "money-13",
-      "money-16",
-      "money-17",
-      "money-18",
-      "money-19",
-      "money-20"
-    ],
-    questions: [
-      {
-        id: "money-r2-q1",
-        question: "What do these contract clauses mainly outline?",
-        options: [
-          "Eligibility rules for opening a business checking account",
-          "Steps for disputing fraudulent credit card transactions",
-          "Tax exemptions available to first-time property buyers",
-          "Repayment, interest, early settlement, and late-fee rules for a home loan"
-        ],
-        answerIndex: 3,
-        explanation: "Đáp án D đúng vì bốn mục lần lượt quy định về lịch trả nợ (4.1), cách tính lãi cố định và thả nổi (4.2), phí tất toán sớm (4.3) và xử lý khi thanh toán trễ hạn (4.4) cho khoản vay thế chấp mua nhà."
-      },
-      {
-        id: "money-r2-q2",
-        question: "According to Section 4.2, how does interest accumulate on the loan?",
-        options: [
-          "It is charged only once at the end of the three-year fixed period",
-          "It builds up every day on the remaining balance and compounds each cycle",
-          "It stays fixed at 1.8% for the entire duration of the mortgage",
-          "It is waived whenever the central bank adjusts its benchmark"
-        ],
-        answerIndex: 1,
-        explanation: "Đáp án B đúng. Mục 4.2 nêu rõ: \"Interest accrues daily on the outstanding loan balance and is compounded at the end of each billing cycle.\""
-      },
-      {
-        id: "money-r2-q3",
-        question: "The word \"deducted\" in Section 4.1 is closest in meaning to:",
-        options: [
-          "postponed",
-          "borrowed",
-          "subtracted",
-          "refunded"
+          "The grilled chicken was missing from the box.",
+          "The delivery took more than forty minutes.",
+          "The wrong drink was sent with the meal.",
+          "The receipt showed the wrong price."
         ],
         answerIndex: 2,
-        explanation: "Đáp án C đúng. Trong câu \"Each scheduled repayment will be deducted automatically via direct debit from the nominated checking account\", \"deducted\" có nghĩa là được khấu trừ/trừ đi (subtracted) khỏi tài khoản."
+        explanation: "Đáp án C đúng vì đoạn 3 cho biết quán đã giao nhầm nước cam thay cho trà đào ('packed orange juice instead of peach tea')."
       },
       {
-        id: "money-r2-q4",
-        question: "What can be inferred about paying off a mortgage early during the first three years?",
+        id: "food-shop-r2-q3",
+        question: "In paragraph 2, calling the lunch combo 'a real bargain' means it is:",
         options: [
-          "Paying off the entire loan at once during the fixed period will trigger an extra fee",
-          "Borrowers are strictly prohibited from making any extra payments",
-          "No surcharge applies if the borrower settles 50% of the principal in one year",
-          "Early settlement automatically extends the direct debit date"
+          "too sweet to finish",
+          "only sold on Tuesdays",
+          "difficult to order online",
+          "very good value for the price"
+        ],
+        answerIndex: 3,
+        explanation: "Đáp án D đúng vì 'a real bargain' chỉ một món hàng/suất ăn có giá rất rẻ, rất đáng tiền so với chất lượng."
+      },
+      {
+        id: "food-shop-r2-q4",
+        question: "What can we infer about Sunny Kitchen's support team?",
+        options: [
+          "They handle customer problems quickly and politely.",
+          "They only answer messages by phone call.",
+          "They never give refunds for wrong drinks.",
+          "They ask customers to come to the shop to complain."
         ],
         answerIndex: 0,
-        explanation: "Đáp án A đúng. Theo mục 4.2, giai đoạn lãi suất cố định kéo dài 3 năm đầu; theo mục 4.3, trả vượt quá 10% tiền gốc trong một năm ở giai đoạn cố định (bao gồm trả hết toàn bộ) sẽ chịu phụ phí bằng 2 tháng tiền lãi."
+        explanation: "Đáp án A đúng vì đoạn 4 cho thấy đội ngũ hỗ trợ trả lời trong vòng 5 phút, đề xuất đổi đồ uống hoặc hoàn tiền và xin lỗi lịch sự."
       }
     ]
   }

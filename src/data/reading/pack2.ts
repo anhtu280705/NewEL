@@ -2,345 +2,333 @@ import { ReadingPassage } from "../../types";
 
 export const READING_PACK_2: ReadingPassage[] = [
   {
-    id: "housing-r1",
-    topicId: "housing",
-    title: "End-of-Tenancy Checklist for Flat 4B",
-    genre: "Email",
-    level: "B2",
+    id: "health-r1",
+    topicId: "health",
+    title: "Getting Better After a Long Week",
+    genre: "Tin nhắn / Chat",
+    level: "A2",
     minutes: 2,
     paragraphs: [
-      "Dear Priya, Thank you for confirming that you intend to move out of Flat 4B at the end of next month. As your tenancy officially ends on 30 June, please treat this email as a reminder that your one-month notice period began on 1 June. Before returning your keys to our office, we kindly ask you to complete a few practical steps so everything goes smoothly.",
-      "First, please check the move-in inventory you signed last year and make sure all items are clean and in their original places. Normal wear and tear, such as small marks on the walls or slightly faded curtains, will not affect your deposit. However, we may deduct cleaning or repair fees if any furniture is missing or damaged beyond ordinary use, or if rubbish is left in the communal hallway.",
-      "Second, remember to take a final meter reading for both electricity and gas on the morning you leave, and send us clear photos of the displays. Doing so ensures that your utilities providers send you an accurate final bill rather than an estimated charge.",
-      "Finally, please let your landlord or our maintenance team know immediately if you spot a dripping tap or a small leak under the sink before vacating. Prompt reporting helps us fix minor issues before the next resident arrives. Best regards, Sarah Jenkins, Property Manager."
+      "Hi Lan! Sorry I missed your call earlier. I woke up with a terrible headache and a mild fever this morning, so I stayed in bed. My throat is a bit sore too, and I have had a dry cough since yesterday evening.",
+      "I was quite worried at first because I have a busy week ahead, so I booked a morning appointment at the clinic near my house. Thankfully, the doctor said it is just a common cold. She checked my temperature and told me to take some medicine for three days.",
+      "On my way home, I stopped by the pharmacy to pick up cough syrup and vitamin C. The doctor also advised me to rest as much as possible, drink warm water, and get plenty of sleep tonight so my body can recover faster.",
+      "I am feeling a little better already, though I still feel tired. Could we move our coffee meetup to next Saturday? Once I get some rest, I will be ready to chat and catch up properly!"
     ],
     translationVi: [
-      "Priya thân mến, cảm ơn bạn đã xác nhận dự định chuyển khỏi căn hộ 4B vào cuối tháng tới. Vì thời hạn thuê nhà của bạn chính thức kết thúc vào ngày 30 tháng 6, vui lòng xem email này như một lời nhắc rằng thời hạn báo trước một tháng của bạn đã bắt đầu từ ngày 1 tháng 6. Trước khi trả chìa khóa cho văn phòng chúng tôi, chúng tôi mong bạn hoàn tất một vài bước thực tế để mọi việc diễn ra suôn sẻ.",
-      "Trước hết, vui lòng kiểm tra bản kê khai đồ đạc lúc nhận nhà mà bạn đã ký năm ngoái và đảm bảo mọi vật dụng đều sạch sẽ và ở đúng vị trí ban đầu. Hao mòn tự nhiên thông thường, chẳng hạn như các vết xước nhỏ trên tường hay rèm cửa hơi phai màu, sẽ không ảnh hưởng đến tiền đặt cọc của bạn. Tuy nhiên, chúng tôi có thể khấu trừ phí dọn dẹp hoặc sửa chữa nếu có đồ nội thất bị mất hoặc hư hỏng vượt quá mức sử dụng thông thường, hoặc nếu có rác bị bỏ lại ở hành lang dùng chung.",
-      "Thứ hai, hãy nhớ ghi lại chỉ số đồng hồ cuối cùng cho cả điện và ga vào buổi sáng bạn rời đi, và gửi cho chúng tôi ảnh chụp rõ màn hình hiển thị. Việc này giúp đảm bảo các nhà cung cấp dịch vụ tiện ích gửi cho bạn hóa đơn cuối cùng chính xác thay vì mức phí ước tính.",
-      "Cuối cùng, vui lòng báo ngay cho chủ nhà hoặc đội bảo trì của chúng tôi nếu bạn phát hiện vòi nước bị nhỏ giọt hoặc một chỗ rò rỉ nhỏ dưới bồn rửa trước khi dọn đi. Việc báo cáo kịp thời giúp chúng tôi khắc phục các sự cố nhỏ trước khi cư dân tiếp theo chuyển đến. Trân trọng, Sarah Jenkins, Quản lý bất động sản."
+      "Chào Lan! Xin lỗi vì lúc nãy mình lỡ cuộc gọi của bạn. Sáng nay mình thức dậy với cơn đau đầu dữ dội và sốt nhẹ nên đành nằm trên giường. Cổ họng mình cũng hơi rát và mình bị ho khan từ tối hôm qua.",
+      "Lúc đầu mình khá lo lắng vì tuần tới có nhiều việc bận, nên mình đã đặt lịch hẹn buổi sáng tại phòng khám gần nhà. May mắn là bác sĩ nói chỉ bị cảm lạnh thông thường thôi. Bác sĩ đo nhiệt độ và dặn mình uống thuốc trong ba ngày.",
+      "Trên đường về, mình ghé qua hiệu thuốc để mua siro ho và vitamin C. Bác sĩ cũng khuyên mình nghỉ ngơi nhiều nhất có thể, uống nước ấm và ngủ đủ giấc tối nay để cơ thể hồi phục nhanh hơn.",
+      "Mình đã thấy đỡ hơn một chút rồi, dù vẫn còn hơi mệt. Mình dời buổi hẹn uống cà phê sang thứ Bảy tuần sau được không? Khi nghỉ ngơi xong, mình sẽ sẵn sàng trò chuyện và hàn huyên thoải mái hơn!"
     ],
     keywordIds: [
-      "housing-1",
-      "housing-2",
-      "housing-4",
-      "housing-6",
-      "housing-7",
-      "housing-8",
-      "housing-13",
-      "housing-14",
-      "housing-16",
-      "housing-17",
-      "housing-18",
-      "housing-20"
+      "health-1",
+      "health-2",
+      "health-3",
+      "health-4",
+      "health-5",
+      "health-6",
+      "health-7",
+      "health-10",
+      "health-17",
+      "health-19"
     ],
     questions: [
       {
-        id: "housing-r1-q1",
-        question: "What is the main purpose of this email?",
+        id: "health-r1-q1",
+        question: "Why did the writer send this message to Lan?",
         options: [
-          "To inform a tenant that her monthly rent will increase soon",
-          "To explain what a tenant needs to do before moving out",
-          "To complain about furniture damaged inside Flat 4B",
-          "To invite a tenant to renew her contract for another year"
-        ],
-        answerIndex: 1,
-        explanation: "Trong đoạn 1, người quản lý cảm ơn Priya đã xác nhận chuyển đi vào cuối tháng tới và đề nghị cô hoàn tất một vài bước thực tế trước khi trả chìa khóa (\"complete a few practical steps\" trước khi kết thúc hợp đồng thuê)."
-      },
-      {
-        id: "housing-r1-q2",
-        question: "According to paragraph 2, when might money be taken from Priya's deposit?",
-        options: [
-          "If the curtains look slightly faded from sunlight",
-          "If there are small marks caused by everyday living",
-          "If furniture is missing or rubbish is left in shared spaces",
-          "If she returns the apartment keys before 30 June"
+          "To ask Lan to buy some medicine at the pharmacy",
+          "To invite Lan to visit a new clinic together",
+          "To explain why she missed the call and reschedule their meetup",
+          "To complain about the doctor at her local clinic"
         ],
         answerIndex: 2,
-        explanation: "Đoạn 2 nêu rõ: hao mòn thông thường không ảnh hưởng đến tiền cọc, nhưng công ty có thể khấu trừ phí nếu đồ nội thất bị mất/hỏng quá mức hoặc rác bị bỏ lại ở hành lang dùng chung (\"if any furniture is missing or damaged beyond ordinary use, or if rubbish is left in the communal hallway\")."
+        explanation: "Người viết nhắn tin để giải thích lý do lỡ cuộc gọi (bị ốm và đi khám bác sĩ) đồng thời xin dời buổi hẹn cà phê sang thứ Bảy tuần sau."
       },
       {
-        id: "housing-r1-q3",
-        question: "The word \"vacating\" in paragraph 4 is closest in meaning to:",
+        id: "health-r1-q2",
+        question: "What did the doctor tell the writer to do?",
         options: [
-          "leaving",
-          "cleaning",
-          "renting",
-          "redecorating"
+          "Take medicine for three days and get enough rest",
+          "Drink cold water and go to work as usual",
+          "Come back to the clinic next Saturday morning",
+          "Stop taking vitamin C until the cough goes away"
         ],
         answerIndex: 0,
-        explanation: "Trong đoạn 4, \"before vacating\" (trước khi rời đi/dọn ra khỏi căn hộ) nằm trong ngữ cảnh kiểm tra rò rỉ nước trước khi cư dân tiếp theo chuyển vào, nên \"vacating\" gần nghĩa nhất với \"leaving\"."
+        explanation: "Ở đoạn 2 và đoạn 3, bác sĩ dặn người viết uống thuốc trong ba ngày, nghỉ ngơi nhiều, uống nước ấm và ngủ đủ giấc."
       },
       {
-        id: "housing-r1-q4",
-        question: "Why does the property manager ask for photos of the gas and electricity meters?",
+        id: "health-r1-q3",
+        question: "What does the word 'recover' in paragraph 3 most likely mean?",
         options: [
-          "To prove that the kitchen appliances still work properly",
-          "To calculate how much cleaning fee should be charged",
-          "To check whether the landlord paid the previous bill",
-          "To prevent energy companies from charging an estimated amount"
+          "Wake up very early",
+          "Return to the pharmacy",
+          "Remember something important",
+          "Get healthy and strong again"
         ],
         answerIndex: 3,
-        explanation: "Đoạn 3 giải thích việc gửi ảnh chỉ số đồng hồ cuối cùng giúp các nhà cung cấp tiện ích gửi hóa đơn cuối cùng chính xác thay vì mức phí ước tính (\"an accurate final bill rather than an estimated charge\")."
+        explanation: "Trong câu 'so my body can recover faster', động từ 'recover' có nghĩa là hồi phục, khỏe lại nhanh hơn sau khi bị bệnh."
+      },
+      {
+        id: "health-r1-q4",
+        question: "What can we guess about the writer's plan for this weekend?",
+        options: [
+          "She plans to travel to another city with Lan.",
+          "She wants to stay home and take care of her health.",
+          "She will go out for coffee with Lan tomorrow.",
+          "She has to visit the dentist because of a toothache."
+        ],
+        answerIndex: 1,
+        explanation: "Người viết xin dời buổi hẹn sang tuần sau và nói mình vẫn còn mệt, nên có thể suy ra bạn ấy muốn ở nhà nghỉ ngơi để chăm sóc sức khỏe."
       }
     ]
   },
   {
-    id: "housing-r2",
-    topicId: "housing",
-    title: "Residential Lease Agreement: Key Obligations and Termination",
-    genre: "Contract clause",
-    level: "C1",
-    minutes: 3,
-    paragraphs: [
-      "Clause 4: Use of Premises and Subletting. This lease grants the tenant exclusive residential use of the furnished apartment described in Schedule A. The tenant shall keep the premises clean, avoid causing nuisance to neighbours in communal areas, and refrain from altering locks or internal fixtures without prior written consent. Under no circumstances may the tenant sublet the property, take in paying lodgers, or list any room on short-term holiday rental platforms.",
-      "Clause 5: Repairs and Utilities. The landlord remains responsible for structural repairs, heating equipment, and essential building maintenance, provided that any water leak or electrical fault is reported promptly. Unless stated otherwise in the tenancy summary, the tenant is responsible for setting up and paying all utilities, including water, electricity, internet, and local council charges, throughout the fixed term.",
-      "Clause 6: Rent Arrears and Termination. Rent is payable in advance on the first day of each calendar month. Should payments fall into arrears for more than fourteen days, the landlord will issue a formal written reminder outlining a repayment schedule. If the unpaid balance remains unresolved after twenty-eight days, the landlord reserves the right to terminate the agreement and begin legal eviction proceedings in accordance with local housing law.",
-      "Clause 7: Ending the Agreement Early. Either party wishing to end the contract after the initial six-month break point must serve a written notice period of at least two calendar months."
-    ],
-    translationVi: [
-      "Điều 4: Sử dụng khu nhà và cho thuê lại. Hợp đồng thuê này trao cho người thuê quyền cư trú riêng biệt đối với căn hộ có sẵn nội thất được mô tả trong Phụ lục A. Người thuê phải giữ gìn khu nhà sạch sẽ, tránh gây phiền hà cho hàng xóm ở các khu vực dùng chung, và không tự ý thay đổi ổ khóa hay thiết bị gắn cố định bên trong khi chưa có sự đồng ý bằng văn bản trước. Trong mọi trường hợp, người thuê không được cho thuê lại tài sản, nhận người ở trọ trả tiền, hay đăng bất kỳ phòng nào lên các nền tảng cho thuê nghỉ dưỡng ngắn hạn.",
-      "Điều 5: Sửa chữa và tiện ích. Chủ nhà vẫn chịu trách nhiệm sửa chữa kết cấu, thiết bị sưởi và bảo trì thiết yếu của tòa nhà, với điều kiện mọi chỗ rò rỉ nước hoặc sự cố điện đều được báo cáo kịp thời. Trừ khi có quy định khác trong bản tóm tắt hợp đồng thuê, người thuê có trách nhiệm đăng ký và thanh toán tất cả các dịch vụ tiện ích, bao gồm nước, điện, internet và các khoản phí hội đồng địa phương, trong suốt thời hạn cố định.",
-      "Điều 6: Nợ tiền thuê quá hạn và chấm dứt hợp đồng. Tiền thuê phải được thanh toán trước vào ngày đầu tiên của mỗi tháng dương lịch. Nếu việc thanh toán bị quá hạn hơn mười bốn ngày, chủ nhà sẽ gửi thông báo nhắc nhở chính thức bằng văn bản nêu rõ lịch trả nợ. Nếu khoản tiền chưa thanh toán vẫn chưa được giải quyết sau hai mươi tám ngày, chủ nhà bảo lưu quyền chấm dứt thỏa thuận và bắt đầu thủ tục pháp lý trục xuất khỏi nhà theo luật nhà ở địa phương.",
-      "Điều 7: Chấm dứt thỏa thuận sớm. Bất kỳ bên nào muốn kết thúc hợp đồng sau mốc sáu tháng đầu tiên đều phải gửi thông báo báo trước bằng văn bản ít nhất hai tháng dương lịch."
-    ],
-    keywordIds: [
-      "housing-1",
-      "housing-2",
-      "housing-3",
-      "housing-5",
-      "housing-6",
-      "housing-7",
-      "housing-9",
-      "housing-10",
-      "housing-11",
-      "housing-12",
-      "housing-15",
-      "housing-16",
-      "housing-17",
-      "housing-18",
-      "housing-19"
-    ],
-    questions: [
-      {
-        id: "housing-r2-q1",
-        question: "According to Clause 4, what is the tenant strictly forbidden to do?",
-        options: [
-          "Use the furniture listed in Schedule A",
-          "Ask the landlord for written permission to change locks",
-          "Rent out a room to visitors or sublet the flat",
-          "Walk through the communal areas of the building"
-        ],
-        answerIndex: 2,
-        explanation: "Điều 4 khẳng định rõ người thuê tuyệt đối không được cho thuê lại tài sản, nhận người ở trọ trả tiền hoặc đăng phòng lên nền tảng cho thuê nghỉ dưỡng ngắn hạn (\"Under no circumstances may the tenant sublet the property, take in paying lodgers, or list any room on short-term holiday rental platforms\")."
-      },
-      {
-        id: "housing-r2-q2",
-        question: "What can be inferred from Clause 5 about the landlord's repair duties?",
-        options: [
-          "They depend on the tenant reporting leaks or faults without delay",
-          "They only apply if the tenant pays extra maintenance fees",
-          "They include paying the tenant's monthly internet and water bills",
-          "They end automatically after the first six months of the lease"
-        ],
-        answerIndex: 0,
-        explanation: "Điều 5 dùng cụm \"provided that any water leak or electrical fault is reported promptly\" (với điều kiện mọi sự cố rò rỉ nước hay điện được báo kịp thời), cho thấy nghĩa vụ sửa chữa của chủ nhà gắn liền với việc người thuê báo cáo sớm."
-      },
-      {
-        id: "housing-r2-q3",
-        question: "The word \"refrain\" in paragraph 1 is closest in meaning to:",
-        options: [
-          "ask someone else to do something",
-          "pay an extra fee for something",
-          "complain politely about something",
-          "choose not to do something"
-        ],
-        answerIndex: 3,
-        explanation: "Cụm \"refrain from altering locks or internal fixtures\" có nghĩa là kiềm chế/không làm việc thay đổi ổ khóa hoặc thiết bị cố định, nên \"refrain\" gần nghĩa nhất với \"choose not to do something\"."
-      },
-      {
-        id: "housing-r2-q4",
-        question: "What is the main focus of Clause 6 and Clause 7?",
-        options: [
-          "How tenants can negotiate lower monthly utility charges",
-          "The procedures for unpaid rent and ending the contract",
-          "Which appliances are covered under Schedule A",
-          "How to register for local council charges after moving in"
-        ],
-        answerIndex: 1,
-        explanation: "Điều 6 quy định về nợ tiền thuê quá hạn và quyền chấm dứt/trục xuất, còn Điều 7 quy định thời hạn báo trước để chấm dứt hợp đồng sớm; cả hai điều đều nói về xử lý nợ tiền thuê và chấm dứt hợp đồng."
-      }
-    ]
-  },
-  {
-    id: "consumer-r1",
-    topicId: "consumer",
-    title: "NordicHome Store: Returns, Exchanges & Care Guide",
-    genre: "Leaflet",
+    id: "health-r2",
+    topicId: "health",
+    title: "Simple Habits for Busy Days",
+    genre: "Blog ngắn",
     level: "B1",
-    minutes: 2,
+    minutes: 3,
     paragraphs: [
-      "Thank you for shopping with NordicHome. If you change your mind about an item, we are happy to offer a full refund or an exchange within 30 days of delivery, provided the product is unused and in its original packaging. Please bring your paper receipt or show your digital order confirmation as proof of purchase at any branch.",
-      "Items bought with a seasonal discount or in our clearance section are also eligible for return within 14 days, although sale accessories can only be swapped for another size or a store voucher rather than cash. Gift cards and personalised mugs are excluded from standard returns, as set out in our full terms and conditions on our website.",
-      "If an appliance turns out to be faulty within the first year, please do not try to open or repair it yourself, as doing so will make your two-year warranty void. Instead, contact our customer care desk so we can arrange a free repair or replacement.",
-      "Need to alter a furniture delivery slot? You can make a free cancellation up to 48 hours before your scheduled time. If you have a complaint about our service, speak to a store manager first; if we cannot solve the issue, you may submit a formal claim online."
+      "Last month, I often felt exhausted by three o'clock every afternoon. Working long hours in front of a laptop left me stressed, and I started getting neck pain almost every evening. I knew I needed a small change, even though I did not have time for expensive gym classes.",
+      "First, I improved my daily diet by adding more fresh vegetables, fruit, and plain water instead of sweet snacks. I also checked with my doctor during a yearly check-up to make sure I did not have any hidden food allergy causing my low energy.",
+      "Second, I added twenty minutes of light exercise after work, such as brisk walking in the park or stretching at home. Moving my body helped me feel much more relaxed, and it quickly reduced the tension in my shoulders.",
+      "After just three weeks of following these healthy habits, I noticed a big difference. Now I wake up feeling energetic, fall asleep easily, and handle busy workdays with a clearer mind."
     ],
     translationVi: [
-      "Cảm ơn bạn đã mua sắm tại NordicHome. Nếu bạn đổi ý về một sản phẩm, chúng tôi sẵn lòng hoàn tiền đầy đủ hoặc đổi hàng trong vòng 30 ngày kể từ ngày giao hàng, với điều kiện sản phẩm chưa qua sử dụng và còn nguyên bao bì gốc. Vui lòng mang theo hóa đơn giấy hoặc xuất trình xác nhận đơn hàng điện tử làm bằng chứng mua hàng tại bất kỳ chi nhánh nào.",
-      "Các mặt hàng mua theo chương trình giảm giá theo mùa hoặc trong khu vực xả hàng cũng đủ điều kiện trả lại trong vòng 14 ngày, dù phụ kiện giảm giá chỉ có thể đổi sang kích cỡ khác hoặc phiếu mua hàng tại cửa hàng chứ không hoàn tiền mặt. Thẻ quà tặng và cốc khắc tên riêng không nằm trong chính sách trả hàng tiêu chuẩn, như được nêu trong các điều khoản và điều kiện đầy đủ trên trang web của chúng tôi.",
-      "Nếu một thiết bị gia dụng bị lỗi trong năm đầu tiên, xin vui lòng đừng tự mở hoặc tự sửa chữa vì làm vậy sẽ khiến giấy bảo hành hai năm của bạn bị vô hiệu. Thay vào đó, hãy liên hệ quầy chăm sóc khách hàng để chúng tôi sắp xếp sửa chữa hoặc thay thế miễn phí.",
-      "Bạn cần thay đổi khung giờ giao đồ nội thất? Bạn có thể hủy miễn phí tối đa 48 giờ trước thời gian đã hẹn. Nếu bạn có khiếu nại về dịch vụ của chúng tôi, hãy trao đổi với quản lý cửa hàng trước; nếu chúng tôi không thể giải quyết vấn đề, bạn có thể gửi yêu cầu chính thức trực tuyến."
+      "Tháng trước, tôi thường xuyên cảm thấy kiệt sức vào lúc ba giờ chiều mỗi ngày. Làm việc nhiều giờ trước máy tính xách tay khiến tôi căng thẳng, và tôi bắt đầu bị đau cổ gần như mỗi tối. Tôi biết mình cần một sự thay đổi nhỏ, dù không có thời gian cho các lớp tập gym đắt tiền.",
+      "Trước tiên, tôi cải thiện chế độ ăn uống hằng ngày bằng cách thêm nhiều rau tươi, trái cây và nước lọc thay cho đồ ăn vặt ngọt. Tôi cũng hỏi bác sĩ trong buổi khám sức khỏe định kỳ hằng năm để chắc chắn mình không bị dị ứng thực phẩm nào gây ra tình trạng thiếu năng lượng.",
+      "Thứ hai, tôi dành thêm hai mươi phút tập thể dục nhẹ sau giờ làm, như đi bộ nhanh trong công viên hoặc giãn cơ tại nhà. Việc vận động giúp tôi cảm thấy thư giãn hơn nhiều và nhanh chóng làm giảm căng cứng ở vùng vai.",
+      "Chỉ sau ba tuần duy trì những thói quen lành mạnh này, tôi đã nhận thấy sự khác biệt rõ rệt. Giờ đây tôi thức dậy tràn đầy năng lượng, dễ đi vào giấc ngủ và xử lý những ngày làm việc bận rộn với tinh thần minh mẫn hơn."
     ],
     keywordIds: [
-      "consumer-1",
-      "consumer-2",
-      "consumer-3",
-      "consumer-4",
-      "consumer-5",
-      "consumer-6",
-      "consumer-7",
-      "consumer-8",
-      "consumer-10",
-      "consumer-13",
-      "consumer-14",
-      "consumer-16",
-      "consumer-17",
-      "consumer-20"
+      "health-8",
+      "health-9",
+      "health-11",
+      "health-12",
+      "health-13",
+      "health-14",
+      "health-15",
+      "health-16",
+      "health-18",
+      "health-20"
     ],
     questions: [
       {
-        id: "consumer-r1-q1",
-        question: "What must a customer show when returning an item to a NordicHome branch?",
+        id: "health-r2-q1",
+        question: "What is the main topic of this short blog post?",
         options: [
-          "A paper receipt or digital order confirmation",
-          "A bank statement from the previous month",
-          "A signed note from the delivery driver",
-          "A photo of the unopened delivery box"
-        ],
-        answerIndex: 0,
-        explanation: "Đoạn 1 hướng dẫn rõ khách hàng cần mang theo hóa đơn giấy hoặc xuất trình xác nhận đơn hàng điện tử làm bằng chứng mua hàng (\"bring your paper receipt or show your digital order confirmation as proof of purchase\")."
-      },
-      {
-        id: "consumer-r1-q2",
-        question: "What happens if a customer returns a clearance sale accessory within two weeks?",
-        options: [
-          "They receive a full cash refund within 30 days",
-          "They are charged a fee for opening the packaging",
-          "They must wait 48 hours for a manager's approval",
-          "They can swap it for another size or get a store voucher"
-        ],
-        answerIndex: 3,
-        explanation: "Đoạn 2 cho biết hàng mua trong mục xả hàng được trả trong vòng 14 ngày (hai tuần), nhưng phụ kiện giảm giá chỉ có thể đổi sang kích cỡ khác hoặc nhận phiếu mua hàng thay vì tiền mặt (\"swapped for another size or a store voucher rather than cash\")."
-      },
-      {
-        id: "consumer-r1-q3",
-        question: "The word \"excluded\" in paragraph 2 is closest in meaning to:",
-        options: [
-          "checked carefully",
-          "left out",
-          "sold cheaply",
-          "wrapped separately"
+          "Why expensive gym memberships are worth the money",
+          "How simple daily habits helped the writer feel better",
+          "How to cure serious neck pain without a doctor",
+          "Why office workers should work fewer hours"
         ],
         answerIndex: 1,
-        explanation: "Câu \"Gift cards and personalised mugs are excluded from standard returns\" nghĩa là thẻ quà tặng và cốc cá nhân hóa bị loại trừ khỏi quy định trả hàng tiêu chuẩn, nên \"excluded\" gần nghĩa nhất với \"left out\"."
+        explanation: "Bài blog chia sẻ cách những thói quen đơn giản hằng ngày như ăn uống điều độ và tập thể dục nhẹ đã giúp tác giả bớt mệt mỏi và sống khỏe hơn."
       },
       {
-        id: "consumer-r1-q4",
-        question: "Why does the leaflet advise customers not to open a faulty appliance themselves?",
+        id: "health-r2-q2",
+        question: "Why did the writer talk to a doctor during a check-up?",
         options: [
-          "The internal parts are not stocked in local branches",
-          "The store charges an extra cancellation fee for repairs",
-          "Doing so cancels the two-year warranty protection",
-          "Only delivery drivers are allowed to inspect appliances"
+          "To ask for a new diet book",
+          "To get medicine for her shoulder",
+          "To check how fast she could walk",
+          "To find out if a food allergy caused her low energy"
+        ],
+        answerIndex: 3,
+        explanation: "Trong đoạn 2, tác giả cho biết mình đã trao đổi với bác sĩ lúc khám tổng quát để chắc chắn tình trạng thiếu năng lượng không phải do dị ứng thực phẩm."
+      },
+      {
+        id: "health-r2-q3",
+        question: "In paragraph 1, what does 'exhausted' mean?",
+        options: [
+          "Very tired with almost no energy",
+          "Hungry before lunchtime",
+          "Angry about extra work",
+          "Excited about going home"
+        ],
+        answerIndex: 0,
+        explanation: "Từ 'exhausted' trong đoạn 1 mô tả cảm giác kiệt sức, mệt nhoài và gần như cạn kiệt năng lượng vào buổi chiều."
+      },
+      {
+        id: "health-r2-q4",
+        question: "What does the writer think about improving your health?",
+        options: [
+          "You must join a gym to see real results.",
+          "Only young people can feel energetic at work.",
+          "Small, steady changes can make a big difference.",
+          "Eating sweet snacks helps you relax after work."
         ],
         answerIndex: 2,
-        explanation: "Đoạn 3 cảnh báo không tự mở hay sửa thiết bị bị lỗi vì làm vậy sẽ khiến bảo hành hai năm bị vô hiệu (\"doing so will make your two-year warranty void\")."
+        explanation: "Tác giả không cần đi phòng tập đắt tiền mà chỉ áp dụng các thay đổi nhỏ đều đặn trong ba tuần đã thấy khác biệt lớn."
       }
     ]
   },
   {
-    id: "consumer-r2",
-    topicId: "consumer",
-    title: "Watchdog Urges Online Shoppers to Know Their Refund Rights",
-    genre: "News article",
-    level: "B2",
-    minutes: 3,
+    id: "travel-r1",
+    topicId: "travel",
+    title: "Weekend Rail Service Update",
+    genre: "Notice",
+    level: "A2",
+    minutes: 2,
     paragraphs: [
-      "Consumer advocacy groups are warning shoppers not to give up when a retailer refuses to fix or replace a broken product. Under national consumer law, goods sold online or in shops must be of satisfactory quality and free from any hidden defect. When a newly bought phone or kitchen appliance stops working properly, customers are legally entitled to ask the seller—not just the manufacturer—for a repair, replacement, or refund.",
-      "A recent survey found that nearly a third of buyers abandon a warranty claim after receiving an automated rejection email. Legal adviser Claire Bennett notes that many shoppers mistakenly accept a store credit voucher when they actually qualify for their money back. She advises keeping screenshots of product descriptions, payment records, and all messages sent to customer service as evidence.",
-      "The report also highlights growing concern over counterfeit goods sold through third-party marketplace listings. Although platforms promise strict checks, some fake chargers and cosmetics still slip through. If an unsafe item causes damage or injury, buyers may be eligible for financial compensation in addition to a full reimbursement.",
-      "When a seller ignores a formal complaint for more than eight weeks, consumers should escalate the dispute to an independent retail ombudsman, whose service is free to use. Reading a seller's cancellation rules and terms and conditions before checkout can also prevent costly surprises."
+      "Attention all train passengers travelling between Central Station and Riverside Town this Saturday. Due to track repairs, morning trains will follow a different route from 6:00 a.m. until noon. Please allow an extra twenty minutes for your journey.",
+      "The 8:15 express service has been cancelled, and the 9:00 train may have a short delay of about ten minutes. All trains to Riverside Town will leave from platform 5 instead of platform 2. Please check the digital screens at the station before you walk to your train.",
+      "If you already bought a ticket for the 8:15 train, you can use the same ticket on any later train at no extra fare. Passengers who prefer to cancel their trip can ask for a full refund at the ticket desk.",
+      "Thank you for your patience. Our staff in yellow jackets are happy to help with luggage or give directions around the building. Have a safe trip and arrive smoothly at your destination."
     ],
     translationVi: [
-      "Các nhóm bảo vệ người tiêu dùng đang cảnh báo người mua sắm đừng bỏ cuộc khi một nhà bán lẻ từ chối sửa chữa hoặc thay thế sản phẩm bị hỏng. Theo luật tiêu dùng quốc gia, hàng hóa bán trực tuyến hay tại cửa hàng phải đạt chất lượng thỏa đáng và không có lỗi ẩn nào. Khi điện thoại hoặc thiết bị nhà bếp mới mua ngừng hoạt động bình thường, khách hàng có quyền hợp pháp yêu cầu người bán—chứ không chỉ nhà sản xuất—sửa chữa, đổi mới hoặc hoàn tiền.",
-      "Một khảo sát gần đây cho thấy gần một phần ba người mua từ bỏ yêu cầu bảo hành sau khi nhận được email từ chối tự động. Cố vấn pháp lý Claire Bennett lưu ý rằng nhiều người mua nhầm lẫn chấp nhận phiếu tín dụng cửa hàng trong khi họ thực chất đủ điều kiện nhận lại tiền mặt. Bà khuyên nên lưu ảnh chụp màn hình mô tả sản phẩm, hồ sơ thanh toán và toàn bộ tin nhắn gửi bộ phận chăm sóc khách hàng làm bằng chứng.",
-      "Báo cáo cũng nhấn mạnh mối lo ngại ngày càng tăng về hàng giả được bán qua các gian hàng bên thứ ba trên sàn thương mại điện tử. Dù các nền tảng cam kết kiểm tra nghiêm ngặt, một số bộ sạc và mỹ phẩm giả vẫn lọt qua. Nếu một món đồ không an toàn gây thiệt hại hoặc thương tích, người mua có thể đủ điều kiện nhận tiền bồi thường tài chính bên cạnh việc được hoàn lại toàn bộ tiền hàng.",
-      "Khi người bán phớt lờ đơn khiếu nại chính thức quá tám tuần, người tiêu dùng nên chuyển vụ tranh chấp lên cơ quan thanh tra bán lẻ độc lập với dịch vụ hoàn toàn miễn phí. Việc đọc quy định hủy bỏ cùng các điều khoản và điều kiện của người bán trước khi thanh toán cũng giúp tránh những bất ngờ tốn kém."
+      "Xin lưu ý tất cả hành khách đi tàu giữa Ga Trung Tâm và Thị trấn Riverside vào thứ Bảy tuần này. Do sửa chữa đường ray, các chuyến tàu buổi sáng sẽ chạy theo một lộ trình khác từ 6 giờ sáng đến trưa. Vui lòng dự trù thêm hai mươi phút cho hành trình của bạn.",
+      "Chuyến tàu nhanh lúc 8 giờ 15 đã bị hủy, và chuyến lúc 9 giờ có thể bị trễ nhẹ khoảng mười phút. Tất cả các chuyến tàu đi Thị trấn Riverside sẽ khởi hành từ sân ga số 5 thay vì sân ga số 2. Vui lòng kiểm tra bảng điện tử tại nhà ga trước khi di chuyển ra tàu.",
+      "Nếu bạn đã mua vé cho chuyến 8 giờ 15, bạn có thể dùng chính tấm vé đó cho bất kỳ chuyến tàu nào muộn hơn mà không phải trả thêm tiền vé. Những hành khách muốn hủy chuyến đi có thể yêu cầu hoàn tiền đầy đủ tại quầy bán vé.",
+      "Cảm ơn sự kiên nhẫn của quý khách. Nhân viên mặc áo khoác vàng của chúng tôi luôn sẵn lòng hỗ trợ mang hành lý hoặc chỉ đường quanh khu vực nhà ga. Chúc quý khách có một chuyến đi an toàn và đến nơi suôn sẻ."
     ],
     keywordIds: [
-      "consumer-1",
-      "consumer-2",
-      "consumer-6",
-      "consumer-7",
-      "consumer-9",
-      "consumer-10",
-      "consumer-11",
-      "consumer-12",
-      "consumer-13",
-      "consumer-15",
-      "consumer-17",
-      "consumer-18",
-      "consumer-19",
-      "consumer-20"
+      "travel-1",
+      "travel-3",
+      "travel-4",
+      "travel-5",
+      "travel-6",
+      "travel-7",
+      "travel-12",
+      "travel-13",
+      "travel-14",
+      "travel-15",
+      "travel-19"
     ],
     questions: [
       {
-        id: "consumer-r2-q1",
-        question: "What is the main message of this news article?",
+        id: "travel-r1-q1",
+        question: "What is the main purpose of this notice?",
         options: [
-          "Online marketplaces plan to ban all third-party sellers soon",
-          "Manufacturers are solely responsible for repairing broken electronics",
-          "Extended warranties are the only way to protect online purchases",
-          "Shoppers have clear legal rights and should pursue unresolved claims"
-        ],
-        answerIndex: 3,
-        explanation: "Xuyên suốt bài báo (từ đoạn 1 đến đoạn 4), các nhóm bảo vệ người tiêu dùng khuyên người mua không bỏ cuộc khi bị từ chối, nắm rõ quyền được sửa/đổi/hoàn tiền từ người bán, lưu bằng chứng và đưa khiếu nại lên cơ quan thanh tra nếu chưa được giải quyết."
-      },
-      {
-        id: "consumer-r2-q2",
-        question: "According to Claire Bennett in paragraph 2, what mistake do many shoppers make?",
-        options: [
-          "They delete their payment records immediately after delivery",
-          "They accept store credit even when they have a right to a cash refund",
-          "They fail to read automated emails within eight weeks",
-          "They contact the manufacturer instead of saving product photos"
-        ],
-        answerIndex: 1,
-        explanation: "Đoạn 2 dẫn lời Claire Bennett rằng nhiều người mua nhầm lẫn chấp nhận phiếu mua hàng/tín dụng của cửa hàng trong khi họ đủ điều kiện nhận lại tiền mặt (\"mistakenly accept a store credit voucher when they actually qualify for their money back\")."
-      },
-      {
-        id: "consumer-r2-q3",
-        question: "The word \"reimbursement\" in paragraph 3 is closest in meaning to:",
-        options: [
-          "paying back money spent",
-          "checking product safety",
-          "replacing a lost receipt",
-          "banning a dishonest seller"
+          "To inform passengers about train changes on Saturday morning",
+          "To advertise cheap train tickets to Riverside Town",
+          "To explain how to buy food inside Central Station",
+          "To announce a new Sunday timetable for buses"
         ],
         answerIndex: 0,
-        explanation: "Trong đoạn 3, \"financial compensation in addition to a full reimbursement\" chỉ việc bồi thường thiệt hại ngoài khoản hoàn trả toàn bộ số tiền đã mua hàng, nên \"reimbursement\" gần nghĩa nhất với \"paying back money spent\"."
+        explanation: "Thông báo này nhằm báo cho hành khách biết những thay đổi về lịch trình, sân ga và chính sách đổi trả vé tàu vào sáng thứ Bảy."
       },
       {
-        id: "consumer-r2-q4",
-        question: "What can be inferred about the retail ombudsman mentioned in paragraph 4?",
+        id: "travel-r1-q2",
+        question: "Where will Saturday morning trains to Riverside Town depart from?",
         options: [
-          "It charges consumers a small fee before reviewing complaints",
-          "It only investigates disputes involving counterfeit chargers",
-          "It steps in when a buyer and a seller cannot resolve a dispute directly",
-          "It writes the cancellation rules for major online retailers"
+          "Platform 1",
+          "Platform 2",
+          "Platform 5",
+          "The main bus station"
         ],
         answerIndex: 2,
-        explanation: "Đoạn 4 nêu rằng khi người bán phớt lờ khiếu nại quá 8 tuần, người tiêu dùng nên chuyển tranh chấp lên thanh tra bán lẻ độc lập (\"escalate the dispute to an independent retail ombudsman\"), cho thấy cơ quan này can thiệp khi hai bên không tự giải quyết được."
+        explanation: "Ở đoạn 2, thông báo nêu rõ tất cả các chuyến tàu đi Riverside Town sẽ xuất phát từ sân ga số 5 (platform 5) thay cho sân ga số 2."
+      },
+      {
+        id: "travel-r1-q3",
+        question: "What does the word 'fare' in paragraph 3 mean?",
+        options: [
+          "The weight limit for your bags",
+          "The money you pay for a trip",
+          "The seat number printed on a pass",
+          "The waiting time on the platform"
+        ],
+        answerIndex: 1,
+        explanation: "Trong cụm 'at no extra fare', danh từ 'fare' có nghĩa là tiền vé hay giá cước mà hành khách trả cho chuyến đi."
+      },
+      {
+        id: "travel-r1-q4",
+        question: "What should a passenger with an 8:15 ticket do if they still want to travel on Saturday morning?",
+        options: [
+          "Buy a brand-new ticket at the desk",
+          "Wait on platform 2 for the 8:15 train",
+          "Ask staff in yellow jackets for a taxi",
+          "Take a later train from platform 5 using the same ticket"
+        ],
+        answerIndex: 3,
+        explanation: "Vì chuyến 8:15 đã bị hủy, hành khách có thể giữ nguyên vé cũ để đi các chuyến tàu sau đó tại sân ga số 5 mà không mất thêm phí."
+      }
+    ]
+  },
+  {
+    id: "travel-r2",
+    topicId: "travel",
+    title: "Tips Before You Fly to Hoi An",
+    genre: "Email",
+    level: "B1",
+    minutes: 3,
+    paragraphs: [
+      "Hi Tom, I am so glad your flight is tomorrow! Just a quick reminder before you leave for the airport: make sure your passport is in your hand bag, and check in online tonight so you can download your boarding pass early.",
+      "Try to leave home before seven o'clock because there is often a long traffic jam near the airport bridge in the morning. When you arrive in Da Nang, my cousin Nam will meet you outside the terminal and help you with your luggage.",
+      "Our homestay reservation is already confirmed for four nights. Once you unpack, we can walk around the old town with a simple paper map and enjoy some sightseeing by the river before dinner.",
+      "On Sunday morning, we will meet a friendly local guide who knows the best street food spots. She will show us a quiet cycling route through the rice fields and tell us stories about the town. Text me when you land! Best, Linh"
+    ],
+    translationVi: [
+      "Chào Tom, mình rất vui vì ngày mai là đến chuyến bay của bạn rồi! Chỉ nhắc nhanh một chút trước khi bạn ra sân bay: nhớ để hộ chiếu trong túi xách tay và làm thủ tục trực tuyến tối nay để tải sẵn thẻ lên máy bay nhé.",
+      "Bạn cố gắng rời nhà trước bảy giờ sáng vì buổi sáng thường hay kẹt xe kéo dài ở khu vực gần cầu ra sân bay. Khi bạn đến Đà Nẵng, anh họ mình là Nam sẽ đón bạn bên ngoài nhà ga và phụ bạn mang hành lý.",
+      "Chỗ đặt phòng homestay của tụi mình đã được xác nhận cho bốn đêm rồi. Sau khi bạn dỡ đồ đạc xong, chúng ta có thể cầm một tấm bản đồ giấy đơn giản đi dạo quanh phố cổ và ngắm cảnh bên sông trước bữa tối.",
+      "Sáng Chủ nhật, chúng ta sẽ gặp một hướng dẫn viên địa phương rất thân thiện, người biết rõ những quán ăn đường phố ngon nhất. Chị ấy sẽ dẫn tụi mình đi theo một cung đường đạp xe yên tĩnh qua các cánh đồng lúa và kể chuyện về phố cổ. Nhắn tin cho mình khi bạn hạ cánh nhé! Thân, Linh"
+    ],
+    keywordIds: [
+      "travel-1",
+      "travel-2",
+      "travel-8",
+      "travel-9",
+      "travel-10",
+      "travel-11",
+      "travel-13",
+      "travel-16",
+      "travel-17",
+      "travel-18",
+      "travel-19",
+      "travel-20"
+    ],
+    questions: [
+      {
+        id: "travel-r2-q1",
+        question: "What is Linh mainly doing in this email?",
+        options: [
+          "Asking Tom to book a homestay room for her",
+          "Explaining how to ride a bicycle in the rain",
+          "Giving Tom travel reminders and sharing plans for his trip",
+          "Cancelling their Sunday tour around the old town"
+        ],
+        answerIndex: 2,
+        explanation: "Trong email, Linh vừa nhắc Tom chuẩn bị trước khi bay (hộ chiếu, check-in, giờ xuất phát) vừa chia sẻ các kế hoạch tham quan ở Hội An."
+      },
+      {
+        id: "travel-r2-q2",
+        question: "Why does Linh suggest leaving home before seven o'clock?",
+        options: [
+          "Because the online check-in closes at seven",
+          "Because traffic near the airport bridge is often heavy in the morning",
+          "Because Nam has to leave Da Nang airport early",
+          "Because the local guide only works in the morning"
+        ],
+        answerIndex: 1,
+        explanation: "Ở đoạn 2, Linh giải thích rằng buổi sáng thường hay xảy ra tắc đường kéo dài ở gần cầu dẫn ra sân bay nên cần đi sớm trước 7 giờ."
+      },
+      {
+        id: "travel-r2-q3",
+        question: "What does 'sightseeing' in paragraph 3 refer to?",
+        options: [
+          "Visiting and looking at interesting places",
+          "Checking flight times on a phone screen",
+          "Paying for hotel rooms and meals",
+          "Packing bags before going to the airport"
+        ],
+        answerIndex: 0,
+        explanation: "Trong ngữ cảnh đi dạo quanh phố cổ bên sông, danh từ 'sightseeing' chỉ hoạt động đi tham quan, ngắm cảnh các địa điểm đẹp."
+      },
+      {
+        id: "travel-r2-q4",
+        question: "What can we infer about Tom's arrival in Da Nang?",
+        options: [
+          "He will have to find a taxi on his own.",
+          "He does not have a place to stay yet.",
+          "He plans to stay in Hoi An for only one night.",
+          "Someone Linh knows will welcome him at the airport."
+        ],
+        answerIndex: 3,
+        explanation: "Ở đoạn 2, Linh viết rằng anh họ của cô là Nam sẽ đợi đón Tom bên ngoài nhà ga và hỗ trợ mang hành lý."
       }
     ]
   }

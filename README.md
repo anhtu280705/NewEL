@@ -6,14 +6,14 @@
 
 ## Tính năng chính
 
-- **14 chủ đề thực tế (Cuộc sống & Công việc) + Từ vựng cá nhân:**
-  - **Cuộc sống (7 chủ đề):** Sức khỏe & Y tế, Tài chính cá nhân & Ngân hàng, Nhà ở & Thuê nhà, Mua sắm & Quyền lợi tiêu dùng, Tin tức & Thời sự, Du lịch & Dịch vụ công, Đời sống số & An toàn trực tuyến.
-  - **Công việc (7 chủ đề):** Giao tiếp công sở, Họp & Quản lý dự án, Tuyển dụng & Hợp đồng, Kinh doanh & Marketing, Báo cáo & Tài chính DN, Chăm sóc khách hàng & Đàm phán, Chính sách & Pháp lý.
+- **8 chủ đề trọng điểm hằng ngày (A2–B1) + Từ vựng cá nhân:**
+  - **Cuộc sống hằng ngày (5 chủ đề):** Sinh hoạt & Nhà cửa, Ăn uống & Mua sắm, Sức khỏe & Cảm xúc, Đi lại & Du lịch, Gia đình, Bạn bè & Giao tiếp.
+  - **Công việc cơ bản (3 chủ đề):** Công việc & Văn phòng, Tiền bạc & Chi tiêu, Công nghệ & Đời sống số.
 - **Flashcard SRS & Quiz thông minh:**
-  - Flashcard lật 2 mặt (IPA, nghĩa tiếng Việt, ví dụ ngữ cảnh thực tế, collocations) + phát âm TTS (`en-US` / `en-GB`) + phím tắt (`Space`, `R`, `1`, `2`, `3`).
+  - 160 từ vựng quen thuộc, gặp hằng ngày (IPA, nghĩa tiếng Việt dễ hiểu, ví dụ ngắn gọn gần gũi) + phát âm TTS (`en-US` / `en-GB`) + phím tắt (`Space`, `R`, `1`, `2`, `3`).
   - Ôn tập xen kẽ sau mỗi 10 từ, Speed Review 20 từ, thêm/nhập hàng loạt từ cá nhân.
 - **Luyện Đọc hiểu gắn với từ vựng:**
-  - 28 bài đọc theo thể loại thực tế (*Email, Notice, News article, Contract clause, Memo, Report excerpt...*).
+  - 16 bài đọc ngắn, thực tế (*Tin nhắn, Email, Thông báo, Menu, Blog ngắn, Hướng dẫn...*).
   - Tự động tô sáng từ vựng trọng tâm ngay trong bài đọc — bấm vào từ để xem nhanh IPA, nghĩa tiếng Việt, nghe phát âm và lưu thẻ nhớ.
   - Bản dịch từng đoạn (bật/tắt) + câu hỏi trắc nghiệm 4 lựa chọn có giải thích chi tiết.
 - **Giao diện Graphite & Deep Cobalt (Sáng / Tối) & Đồng bộ Cloud:**
