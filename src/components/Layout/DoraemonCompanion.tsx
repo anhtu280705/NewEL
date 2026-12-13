@@ -31,10 +31,9 @@ function pickFlightWaypoint(curX: number, curY: number, vw: number, vh: number) 
 }
 
 /**
- * Movie-style Doraemon in an aviator helmet with goggles and a green flight jacket,
- * lifted by a spinning bamboo-copter. Flies around the whole viewport, blinks,
- * looks toward where he is heading / the cursor, swings his arms, kicks his legs,
- * wags his tail, flaps his helmet ear-flaps and opens his mouth when boosting.
+ * Classic cel-shaded Doraemon in his original blue body (#00a0e9), wearing only
+ * an aviator helmet with goggles and a spinning bamboo-copter.
+ * Uses crisp solid cel-shaded fills (no SVG <radialGradient>) so Chromium GPU layers never render black.
  */
 export const DoraemonCompanion: React.FC = () => {
   const { state } = useApp();
@@ -340,161 +339,143 @@ export const DoraemonCompanion: React.FC = () => {
         className="relative w-full h-full drop-shadow-[0_5px_8px_rgba(0,0,0,0.22)]"
       >
         <svg viewBox="0 0 120 140" className="w-full h-full overflow-visible">
-          <defs>
-            <radialGradient id="dora-head" cx="40%" cy="30%" r="80%">
-              <stop offset="0%" stopColor="#3db5f4" />
-              <stop offset="100%" stopColor="#0a78c2" />
-            </radialGradient>
-            <radialGradient id="dora-face" cx="45%" cy="35%" r="75%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#e9eef3" />
-            </radialGradient>
-            <linearGradient id="dora-helmet" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#e9a14a" />
-              <stop offset="100%" stopColor="#b86f2b" />
-            </linearGradient>
-            <linearGradient id="dora-jacket" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#5fae72" />
-              <stop offset="100%" stopColor="#3d8556" />
-            </linearGradient>
-            <linearGradient id="dora-lens" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#7be0cf" />
-              <stop offset="100%" stopColor="#2c9b8a" />
-            </linearGradient>
-            <radialGradient id="dora-nose" cx="35%" cy="30%" r="75%">
-              <stop offset="0%" stopColor="#ff8a80" />
-              <stop offset="100%" stopColor="#d6212b" />
-            </radialGradient>
-            <radialGradient id="dora-bell" cx="35%" cy="30%" r="75%">
-              <stop offset="0%" stopColor="#fff2a6" />
-              <stop offset="100%" stopColor="#e0a912" />
-            </radialGradient>
-            <radialGradient id="dora-eye" cx="50%" cy="40%" r="70%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#f1f4f7" />
-            </radialGradient>
-          </defs>
-
           {/* Bamboo-copter blur disc */}
           <ellipse ref={rotorBlurRef} cx="60" cy="6" rx="30" ry="5" fill="#fde68a" opacity="0.35" />
 
           {/* Tail (behind body) */}
           <g ref={tailRef}>
-            <circle cx="86" cy="116" r="5.2" fill="url(#dora-nose)" stroke={LINE} strokeWidth="1.3" />
+            <circle cx="84" cy="115" r="5" fill="#e62129" stroke={LINE} strokeWidth="1.4" />
+            <circle cx="82.8" cy="113.5" r="1.3" fill="#ffffff" opacity="0.7" />
           </g>
 
-          {/* Legs */}
+          {/* Legs (classic Doraemon blue + white feet) */}
           <g ref={legLRef}>
-            <rect x="44" y="114" width="12" height="11" rx="5" fill="#2468b0" stroke={LINE} strokeWidth="1.3" />
-            <ellipse cx="50" cy="128" rx="10.5" ry="5.6" fill="#d7dde3" stroke={LINE} strokeWidth="1.4" />
-            <path d="M42 126 Q50 122 58 126" fill="none" stroke="#9aa5b1" strokeWidth="1.2" strokeLinecap="round" />
+            <rect x="44" y="114" width="12" height="11" rx="5" fill="#00a0e9" stroke={LINE} strokeWidth="1.4" />
+            <ellipse cx="50" cy="128" rx="10.5" ry="5.6" fill="#ffffff" stroke={LINE} strokeWidth="1.4" />
           </g>
           <g ref={legRRef}>
-            <rect x="64" y="114" width="12" height="11" rx="5" fill="#2468b0" stroke={LINE} strokeWidth="1.3" />
-            <ellipse cx="70" cy="128" rx="10.5" ry="5.6" fill="#d7dde3" stroke={LINE} strokeWidth="1.4" />
-            <path d="M62 126 Q70 122 78 126" fill="none" stroke="#9aa5b1" strokeWidth="1.2" strokeLinecap="round" />
+            <rect x="64" y="114" width="12" height="11" rx="5" fill="#00a0e9" stroke={LINE} strokeWidth="1.4" />
+            <ellipse cx="70" cy="128" rx="10.5" ry="5.6" fill="#ffffff" stroke={LINE} strokeWidth="1.4" />
           </g>
 
-          {/* Torso + jacket + belly + collar */}
+          {/* Classic original blue torso + white belly + 4D pocket + red collar & golden bell */}
           <g ref={bodyRef}>
             <path
-              d="M40 88 C33 104 38 120 60 121 C82 120 87 104 80 88 Z"
-              fill="url(#dora-jacket)"
+              d="M40 87 C33 104 38 120 60 121 C82 120 87 104 80 87 Z"
+              fill="#00a0e9"
               stroke={LINE}
               strokeWidth="1.5"
             />
-            <ellipse cx="60" cy="104" rx="15.5" ry="14" fill="#ffffff" stroke={LINE} strokeWidth="1.3" />
-            <path d="M48.5 106 Q60 122 71.5 106 Z" fill="#f7f9fb" stroke={LINE} strokeWidth="1.3" />
-            {/* jacket straps */}
-            <path d="M46 90 L47 118" stroke="#d94a4a" strokeWidth="2.4" strokeLinecap="round" opacity="0.9" />
-            <path d="M74 90 L73 118" stroke="#d94a4a" strokeWidth="2.4" strokeLinecap="round" opacity="0.9" />
-            {/* collar */}
+            {/* Subtle cel-shaded highlight on body */}
             <path
-              d="M41 85 Q60 94 79 85 L79 90.5 Q60 99.5 41 90.5 Z"
-              fill="#e03b3b"
+              d="M41 90 C37 101 38 111 45 117"
+              fill="none"
+              stroke="#4dc4f7"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              opacity="0.5"
+            />
+            <ellipse cx="60" cy="104" rx="15.5" ry="14" fill="#ffffff" stroke={LINE} strokeWidth="1.4" />
+            <path d="M48.5 106 Q60 122 71.5 106 Z" fill="#ffffff" stroke={LINE} strokeWidth="1.4" />
+
+            {/* Red collar & golden bell */}
+            <path
+              d="M41 84.5 Q60 93.5 79 84.5 L79 90 Q60 99 41 90 Z"
+              fill="#e62129"
               stroke={LINE}
               strokeWidth="1.4"
               strokeLinejoin="round"
             />
-            <circle cx="60" cy="97.5" r="4.7" fill="url(#dora-bell)" stroke={LINE} strokeWidth="1.3" />
-            <path d="M55.8 97.2 H64.2" stroke={LINE} strokeWidth="1" />
-            <circle cx="60" cy="99.4" r="0.9" fill={LINE} />
+            <circle cx="60" cy="97.5" r="4.8" fill="#facc15" stroke={LINE} strokeWidth="1.4" />
+            <circle cx="58.6" cy="95.8" r="1.2" fill="#fef08a" />
+            <path d="M55.8 97.4 H64.2" stroke={LINE} strokeWidth="1.1" />
+            <circle cx="60" cy="99.6" r="0.95" fill={LINE} />
           </g>
 
-          {/* Arms with jacket sleeves, shoulder pads and round white hands */}
+          {/* Classic blue arms + round white hands */}
           <g ref={armLRef}>
             <path
               d="M43 89 C32 88 24 94 24 102 C25 107 31 108.5 36 104.5 C41 100.5 44 96 44 92 Z"
-              fill="url(#dora-jacket)"
+              fill="#00a0e9"
               stroke={LINE}
               strokeWidth="1.4"
             />
-            <ellipse cx="38" cy="90" rx="7" ry="5.4" fill="#f2c94c" stroke={LINE} strokeWidth="1.2" transform="rotate(-20 38 90)" />
             <circle cx="24" cy="107.5" r="7.2" fill="#ffffff" stroke={LINE} strokeWidth="1.4" />
           </g>
           <g ref={armRRef}>
             <path
               d="M77 89 C88 88 96 94 96 102 C95 107 89 108.5 84 104.5 C79 100.5 76 96 76 92 Z"
-              fill="url(#dora-jacket)"
+              fill="#00a0e9"
               stroke={LINE}
               strokeWidth="1.4"
             />
-            <ellipse cx="82" cy="90" rx="7" ry="5.4" fill="#f2c94c" stroke={LINE} strokeWidth="1.2" transform="rotate(20 82 90)" />
             <circle cx="96" cy="107.5" r="7.2" fill="#ffffff" stroke={LINE} strokeWidth="1.4" />
           </g>
 
-          {/* Head */}
-          <circle cx="60" cy="52" r="34" fill="url(#dora-head)" stroke={LINE} strokeWidth="1.6" />
-          <ellipse cx="60" cy="59" rx="27.5" ry="25.5" fill="url(#dora-face)" stroke={LINE} strokeWidth="1.4" />
+          {/* Classic blue head + white face */}
+          <circle cx="60" cy="52" r="34" fill="#00a0e9" stroke={LINE} strokeWidth="1.6" />
+          <ellipse cx="60" cy="59" rx="27.5" ry="25.5" fill="#ffffff" stroke={LINE} strokeWidth="1.4" />
 
-          {/* Helmet ear flaps */}
+          {/* Aviator helmet ear flaps (solid cel shading) */}
           <g ref={earLRef}>
             <path
               d="M32 46 C21 46 17 62 24 76 C31 76 35 66 35 52 Z"
-              fill="url(#dora-helmet)"
+              fill="#d98a3c"
               stroke="#5a3414"
               strokeWidth="1.4"
             />
-            <path d="M28 54 C26 62 27 68 30 72" fill="none" stroke="#8a4b1e" strokeWidth="1.2" strokeLinecap="round" />
+            <path
+              d="M28 53 C25 61 26 68 29 73"
+              fill="none"
+              stroke="#9e5a1d"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
           </g>
           <g ref={earRRef}>
             <path
               d="M88 46 C99 46 103 62 96 76 C89 76 85 66 85 52 Z"
-              fill="url(#dora-helmet)"
+              fill="#d98a3c"
               stroke="#5a3414"
               strokeWidth="1.4"
             />
-            <path d="M92 54 C94 62 93 68 90 72" fill="none" stroke="#8a4b1e" strokeWidth="1.2" strokeLinecap="round" />
+            <path
+              d="M92 53 C95 61 94 68 91 73"
+              fill="none"
+              stroke="#9e5a1d"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
           </g>
 
-          {/* Helmet dome */}
+          {/* Aviator helmet dome */}
           <path
             d="M27 56 C22 30 38 15 60 15 C82 15 98 30 93 56 C90 44 78 36 60 36 C42 36 30 44 27 56 Z"
-            fill="url(#dora-helmet)"
+            fill="#d98a3c"
             stroke="#5a3414"
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <path d="M34 30 C40 22 50 19 58 19" fill="none" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M34 30 C40 22 50 19 58 19" fill="none" stroke="#f7c88a" strokeWidth="2.2" strokeLinecap="round" />
 
-          {/* Goggle strap + lenses */}
+          {/* Goggle strap + teal lenses (solid cel shading) */}
           <path d="M30 33 C42 25 78 25 90 33" fill="none" stroke="#2e8f80" strokeWidth="5" strokeLinecap="round" />
           <path d="M30 33 C42 25 78 25 90 33" fill="none" stroke="#1d5f56" strokeWidth="1.1" strokeLinecap="round" />
           <g transform="rotate(-10 47 24)">
             <ellipse cx="47" cy="24" rx="12" ry="8.4" fill="#e2b23a" stroke="#6a4a0e" strokeWidth="1.3" />
-            <ellipse cx="47" cy="24" rx="9.6" ry="6.4" fill="url(#dora-lens)" stroke="#1d5f56" strokeWidth="0.9" />
-            <ellipse cx="43.5" cy="21.8" rx="3.4" ry="1.7" fill="#ffffff" opacity="0.65" />
+            <ellipse cx="47" cy="24" rx="9.6" ry="6.4" fill="#4fd1c5" stroke="#1d5f56" strokeWidth="0.9" />
+            <ellipse cx="43.5" cy="21.8" rx="3.4" ry="1.7" fill="#ffffff" opacity="0.7" />
           </g>
           <g transform="rotate(10 73 24)">
             <ellipse cx="73" cy="24" rx="12" ry="8.4" fill="#e2b23a" stroke="#6a4a0e" strokeWidth="1.3" />
-            <ellipse cx="73" cy="24" rx="9.6" ry="6.4" fill="url(#dora-lens)" stroke="#1d5f56" strokeWidth="0.9" />
-            <ellipse cx="69.5" cy="21.8" rx="3.4" ry="1.7" fill="#ffffff" opacity="0.65" />
+            <ellipse cx="73" cy="24" rx="9.6" ry="6.4" fill="#4fd1c5" stroke="#1d5f56" strokeWidth="0.9" />
+            <ellipse cx="69.5" cy="21.8" rx="3.4" ry="1.7" fill="#ffffff" opacity="0.7" />
           </g>
 
           {/* Eyes */}
           <g ref={eyesRef}>
-            <ellipse cx="51" cy="46" rx="9.3" ry="10" fill="url(#dora-eye)" stroke={LINE} strokeWidth="1.5" />
-            <ellipse cx="69" cy="46" rx="9.3" ry="10" fill="url(#dora-eye)" stroke={LINE} strokeWidth="1.5" />
+            <ellipse cx="51" cy="46" rx="9.3" ry="10" fill="#ffffff" stroke={LINE} strokeWidth="1.5" />
+            <ellipse cx="69" cy="46" rx="9.3" ry="10" fill="#ffffff" stroke={LINE} strokeWidth="1.5" />
             <g ref={pupilsRef}>
               <ellipse cx="55.2" cy="47.5" rx="2.5" ry="3.1" fill={LINE} />
               <ellipse cx="64.8" cy="47.5" rx="2.5" ry="3.1" fill={LINE} />
@@ -505,8 +486,8 @@ export const DoraemonCompanion: React.FC = () => {
 
           {/* Nose + philtrum */}
           <line x1="60" y1="60" x2="60" y2="73" stroke={LINE} strokeWidth="1.3" />
-          <circle cx="60" cy="56" r="4.6" fill="url(#dora-nose)" stroke={LINE} strokeWidth="1.3" />
-          <circle cx="58.4" cy="54.4" r="1.4" fill="#ffffff" opacity="0.9" />
+          <circle cx="60" cy="56" r="4.6" fill="#e62129" stroke={LINE} strokeWidth="1.3" />
+          <circle cx="58.4" cy="54.4" r="1.4" fill="#ffffff" opacity="0.95" />
 
           {/* Mouth (open version fades in when flying fast / boosting) */}
           <g ref={mouthOpenRef} opacity="0">
