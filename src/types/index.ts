@@ -80,6 +80,7 @@ export interface DeepLinkTarget {
 
 export type TtsAccent = 'en-GB' | 'en-US';
 export type TtsRate = 0.75 | 1 | 1.15;
+export type CompanionId = 'shin' | 'doraemon';
 
 export interface AppSettings {
   theme: 'light' | 'dark';
@@ -89,6 +90,7 @@ export interface AppSettings {
   startDate: string; // YYYY-MM-DD
   dailyVocabGoal: number;
   showDragon: boolean;
+  companionCharacter: CompanionId;
 }
 
 export interface ActivityDayLog {

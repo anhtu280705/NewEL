@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/Layout/Sidebar';
 import { ShinCompanion } from './components/Layout/ShinCompanion';
+import { DoraemonCompanion } from './components/Layout/DoraemonCompanion';
 import { FocusTimerWatcher } from './components/Layout/FocusTimerWatcher';
 import { QuickWordLookup } from './components/Layout/QuickWordLookup';
 import { DashboardView } from './components/Dashboard/DashboardView';
@@ -32,7 +33,12 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] flex flex-col lg:flex-row">
-      {state.settings.showDragon && <ShinCompanion />}
+      {state.settings.showDragon &&
+        (state.settings.companionCharacter === 'doraemon' ? (
+          <DoraemonCompanion />
+        ) : (
+          <ShinCompanion />
+        ))}
       <Sidebar />
       <FocusTimerWatcher />
       <QuickWordLookup />

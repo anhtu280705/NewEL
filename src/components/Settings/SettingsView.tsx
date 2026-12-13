@@ -199,26 +199,56 @@ export const SettingsView: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-4 pt-4 border-t border-[var(--border-hairline)]">
-          <div>
-            <div className="text-sm font-medium text-[var(--text-primary)] flex items-center gap-1.5">
-              <Wind className="w-4 h-4 text-[var(--text-muted)]" />
-              Nhân vật Shin đồng hành ở nền
+        <div className="space-y-3 pt-4 border-t border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="text-sm font-medium text-[var(--text-primary)] flex items-center gap-1.5">
+                <Wind className="w-4 h-4 text-[var(--text-muted)]" />
+                Nhân vật đồng hành ở nền
+              </div>
+              <div className="text-xs text-[var(--text-secondary)]">
+                Chọn Shin cầm gối đi dạo hoặc Doraemon đội chong chóng tre bay lượn quanh màn hình.
+              </div>
             </div>
-            <div className="text-xs text-[var(--text-secondary)]">
-              Shin 2D cầm gối buồn ngủ tự đi quanh màn hình và đi theo con trỏ chuột khi di chuyển.
-            </div>
+            <button
+              onClick={() => updateSettings({ showDragon: !state.settings.showDragon })}
+              className={`h-8 px-3.5 rounded-lg text-xs font-medium cursor-pointer border transition-colors shrink-0 ${
+                state.settings.showDragon
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-raised)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {state.settings.showDragon ? 'Đang bật' : 'Đang tắt'}
+            </button>
           </div>
-          <button
-            onClick={() => updateSettings({ showDragon: !state.settings.showDragon })}
-            className={`h-8 px-3.5 rounded-lg text-xs font-medium cursor-pointer border transition-colors shrink-0 ${
-              state.settings.showDragon
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-raised)] text-[var(--text-secondary)]'
-            }`}
-          >
-            {state.settings.showDragon ? 'Đang bật' : 'Đang tắt'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { id: 'shin', label: 'Shin cầm gối (đi bộ)' },
+                { id: 'doraemon', label: 'Doraemon chong chóng tre (bay)' },
+              ] as const
+            ).map((opt) => {
+              const selected = (state.settings.companionCharacter ?? 'shin') === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() =>
+                    updateSettings({ companionCharacter: opt.id, showDragon: true })
+                  }
+                  className={`h-8 px-3 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
+                    selected && state.settings.showDragon
+                      ? 'bg-[var(--accent)] text-[var(--accent-text)] border-transparent'
+                      : selected
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'ui-btn-secondary'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[var(--border-hairline)]">

@@ -16,6 +16,7 @@ export function buildDefaultState(): AppState {
       startDate: today,
       dailyVocabGoal: 15,
       showDragon: false,
+      companionCharacter: 'shin',
     },
     vocabProgress: {},
     customWords: [],
@@ -35,11 +36,16 @@ export function normalizeAppState(parsed: Partial<AppState> | null | undefined):
     return base;
   }
 
+  const rawSettings: Record<string, unknown> = isObj(parsed.settings) ? parsed.settings : {};
+  const companionCharacter =
+    rawSettings['companionCharacter'] === 'doraemon' ? 'doraemon' : 'shin';
+
   return {
     version: typeof parsed.version === 'number' ? parsed.version : base.version,
     settings: {
       ...base.settings,
-      ...(isObj(parsed.settings) ? parsed.settings : {}),
+      ...rawSettings,
+      companionCharacter,
     },
     vocabProgress: isObj(parsed.vocabProgress) ? parsed.vocabProgress : {},
     customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],

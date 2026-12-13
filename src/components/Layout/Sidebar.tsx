@@ -10,13 +10,13 @@ import {
   Moon,
   Settings,
   Sun,
-  Wind,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { TabId } from '../../types';
 import { FocusMusicControl } from './FocusMusicControl';
+import { CompanionControl } from './CompanionControl';
 
 const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
@@ -185,22 +185,7 @@ export const Sidebar: React.FC = () => {
           </span>
         </button>
 
-        <button
-          onClick={() => updateSettings({ showDragon: !state.settings.showDragon })}
-          className="w-full h-9 flex items-center justify-between px-3 rounded-lg text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-        >
-          <span className="flex items-center gap-2.5">
-            <Wind className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
-            <span>Shin đồng hành</span>
-          </span>
-          <span
-            className={`text-xs font-mono ${
-              state.settings.showDragon ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
-            }`}
-          >
-            {state.settings.showDragon ? 'Bật' : 'Tắt'}
-          </span>
-        </button>
+        <CompanionControl />
 
         <FocusMusicControl />
 
