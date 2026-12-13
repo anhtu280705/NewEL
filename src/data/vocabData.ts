@@ -3,6 +3,13 @@ import { VOCAB_PACK_1 } from './vocab/pack1';
 import { VOCAB_PACK_2 } from './vocab/pack2';
 import { VOCAB_PACK_3 } from './vocab/pack3';
 import { VOCAB_PACK_4 } from './vocab/pack4';
+import { B1_PACK_1 } from './vocab/b1Pack1';
+import { B1_PACK_2 } from './vocab/b1Pack2';
+import { B1_PACK_3 } from './vocab/b1Pack3';
+import { B1_PACK_4 } from './vocab/b1Pack4';
+import { B1_PACK_5 } from './vocab/b1Pack5';
+import { B1_PACK_6 } from './vocab/b1Pack6';
+import { B1_PACK_7 } from './vocab/b1Pack7';
 
 export const VOCAB_TOPICS: VocabTopic[] = [
   // ===== Cuộc sống hằng ngày (5 chủ đề ưu tiên) =====
@@ -79,6 +86,147 @@ export const VOCAB_TOPICS: VocabTopic[] = [
     color: 'sky',
     group: 'work',
   },
+  // ===== 14 Chủ đề B1 Trọng tâm (đã lọc trùng với 160 từ trên) =====
+  {
+    id: 'b1-city',
+    title: 'City',
+    titleVi: 'Thành phố & Đô thị',
+    description: 'Từ vựng B1 về khu dân cư, hạ tầng, công trình công cộng và đời sống đô thị.',
+    iconName: 'Building2',
+    color: 'indigo',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-countryside',
+    title: 'Countryside',
+    titleVi: 'Nông thôn & Thiên nhiên',
+    description: 'Từ vựng B1 về cảnh quan làng quê, nông nghiệp, không khí và cuộc sống yên bình.',
+    iconName: 'Trees',
+    color: 'emerald',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-education',
+    title: 'Education',
+    titleVi: 'Giáo dục & Học tập',
+    description: 'Từ vựng B1 về trường lớp, môn học, kỳ thi, bằng cấp và phương pháp học.',
+    iconName: 'GraduationCap',
+    color: 'blue',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-environment',
+    title: 'Environment',
+    titleVi: 'Môi trường & Khí hậu',
+    description: 'Từ vựng B1 về ô nhiễm, tái chế, năng lượng sạch và bảo vệ thiên nhiên.',
+    iconName: 'Globe',
+    color: 'teal',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-food',
+    title: 'Food & Nutrition',
+    titleVi: 'Ẩm thực & Dinh dưỡng',
+    description: 'Từ vựng B1 về dinh dưỡng, chế biến món ăn, thói quen ăn uống lành mạnh.',
+    iconName: 'Utensils',
+    color: 'orange',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-health',
+    title: 'Health',
+    titleVi: 'Sức khỏe & Y tế B1',
+    description: 'Từ vựng B1 mở rộng về khám chữa bệnh, thói quen sống khỏe và phòng bệnh.',
+    iconName: 'HeartPulse',
+    color: 'rose',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-hobby',
+    title: 'Hobby',
+    titleVi: 'Sở thích & Giải trí',
+    description: 'Từ vựng B1 về hoạt động giải trí, sưu tầm, nghệ thuật và thư giãn cuối tuần.',
+    iconName: 'Palette',
+    color: 'pink',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-holiday',
+    title: 'Holiday',
+    titleVi: 'Kỳ nghỉ & Lễ hội',
+    description: 'Từ vựng B1 về kỳ nghỉ, lễ hội truyền thống, nghỉ dưỡng và trải nghiệm văn hóa.',
+    iconName: 'Sun',
+    color: 'amber',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-house',
+    title: 'House',
+    titleVi: 'Nhà cửa & Không gian sống',
+    description: 'Từ vựng B1 về kiến trúc nhà ở, phòng ốc, thiết bị gia dụng và dọn dẹp.',
+    iconName: 'Home',
+    color: 'violet',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-job-study',
+    title: 'Job & Study',
+    titleVi: 'Nghề nghiệp & Học tập',
+    description: 'Từ vựng B1 về hướng nghiệp, thực tập, kỹ năng chuyên môn và phát triển bản thân.',
+    iconName: 'Briefcase',
+    color: 'indigo',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-languages',
+    title: 'Learning Foreign Languages',
+    titleVi: 'Học ngoại ngữ',
+    description: 'Từ vựng B1 về phát âm, ngữ pháp, giao tiếp và bí quyết nâng cao ngoại ngữ.',
+    iconName: 'Languages',
+    color: 'cyan',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-sports',
+    title: 'Sports & Fitness',
+    titleVi: 'Thể thao & Thể hình',
+    description: 'Từ vựng B1 về luyện tập thể chất, giải đấu, tinh thần đồng đội và sức bền.',
+    iconName: 'Dumbbell',
+    color: 'lime',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-tech',
+    title: 'Technology',
+    titleVi: 'Công nghệ B1',
+    description: 'Từ vựng B1 mở rộng về thiết bị số, ứng dụng, tự động hóa và an toàn mạng.',
+    iconName: 'Cpu',
+    color: 'sky',
+    group: 'b1-core',
+    isCore: true,
+  },
+  {
+    id: 'b1-travel',
+    title: 'Travel & Transport',
+    titleVi: 'Du lịch & Giao thông',
+    description: 'Từ vựng B1 mở rộng về di chuyển, lưu trú, an toàn giao thông và khám phá điểm đến.',
+    iconName: 'Compass',
+    color: 'teal',
+    group: 'b1-core',
+    isCore: true,
+  },
 ];
 
 export const DEFAULT_VOCAB_WORDS: VocabWord[] = [
@@ -86,4 +234,11 @@ export const DEFAULT_VOCAB_WORDS: VocabWord[] = [
   ...VOCAB_PACK_2,
   ...VOCAB_PACK_3,
   ...VOCAB_PACK_4,
+  ...B1_PACK_1,
+  ...B1_PACK_2,
+  ...B1_PACK_3,
+  ...B1_PACK_4,
+  ...B1_PACK_5,
+  ...B1_PACK_6,
+  ...B1_PACK_7,
 ];

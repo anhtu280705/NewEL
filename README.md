@@ -9,8 +9,9 @@
 - **8 chủ đề trọng điểm hằng ngày (A2–B1) + Từ vựng cá nhân:**
   - **Cuộc sống hằng ngày (5 chủ đề):** Sinh hoạt & Nhà cửa, Ăn uống & Mua sắm, Sức khỏe & Cảm xúc, Đi lại & Du lịch, Gia đình, Bạn bè & Giao tiếp.
   - **Công việc cơ bản (3 chủ đề):** Công việc & Văn phòng, Tiền bạc & Chi tiêu, Công nghệ & Đời sống số.
+  - **Bộ từ B1 Trọng tâm (14 chủ đề):** City, Countryside, Education, Environment, Food & Nutrition, Health, Hobby, Holiday, House, Job & Study, Learning Foreign Languages, Sports & Fitness, Technology, Travel & Transport (đã lọc trùng với 160 từ hằng ngày).
 - **Flashcard SRS & Quiz thông minh:**
-  - 160 từ vựng quen thuộc, gặp hằng ngày (IPA, nghĩa tiếng Việt dễ hiểu, ví dụ ngắn gọn gần gũi) + phát âm TTS (`en-US` / `en-GB`) + phím tắt (`Space`, `R`, `1`, `2`, `3`).
+  - Hơn 600 từ vựng quen thuộc & B1 trọng tâm (IPA, nghĩa tiếng Việt dễ hiểu, ví dụ ngắn gọn gần gũi) + phát âm TTS (`en-US` / `en-GB`) + phím tắt (`Space`, `R`, `1`, `2`, `3`).
   - Ôn tập xen kẽ sau mỗi 10 từ, Speed Review 20 từ, thêm/nhập hàng loạt từ cá nhân.
 - **Luyện Đọc hiểu gắn với từ vựng:**
   - 16 bài đọc ngắn, thực tế (*Tin nhắn, Email, Thông báo, Menu, Blog ngắn, Hướng dẫn...*).

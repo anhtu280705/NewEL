@@ -3,7 +3,7 @@ export type TabId = 'dashboard' | 'vocab' | 'reading' | 'settings';
 export type VocabLevel = 'A2' | 'B1' | 'B2';
 export type VocabStatus = 'new' | 'learning' | 'mastered';
 export type VocabEase = 'again' | 'hard' | 'good';
-export type TopicGroup = 'life' | 'work' | 'custom';
+export type TopicGroup = 'life' | 'work' | 'b1-core' | 'custom';
 
 export interface VocabTopic {
   id: string;
@@ -13,6 +13,7 @@ export interface VocabTopic {
   iconName: string;
   color: string;
   group: TopicGroup;
+  isCore?: boolean;
   isCustom?: boolean;
 }
 

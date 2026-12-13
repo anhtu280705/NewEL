@@ -532,7 +532,9 @@ export const ReadingView: React.FC = () => {
   }
 
   // Passage Directory View
-  const availableTopics = allTopics.filter((t) => !t.isCustom);
+  const availableTopics = allTopics.filter(
+    (t) => !t.isCustom && READING_PASSAGES.some((p) => p.topicId === t.id)
+  );
 
   return (
     <div className="space-y-6">

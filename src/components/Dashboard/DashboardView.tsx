@@ -35,6 +35,7 @@ export const DashboardView: React.FC = () => {
 
   const lifeTopics = allTopics.filter((t) => t.group === 'life');
   const workTopics = allTopics.filter((t) => t.group === 'work');
+  const b1CoreTopics = allTopics.filter((t) => t.group === 'b1-core');
 
   const renderTopicList = (topics: typeof allTopics) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -44,6 +45,7 @@ export const DashboardView: React.FC = () => {
           (w) => state.vocabProgress[w.id]?.status === 'mastered'
         ).length;
         const pct = words.length > 0 ? Math.round((mastered / words.length) * 100) : 0;
+        const hasReading = READING_PASSAGES.some((p) => p.topicId === topic.id);
 
         return (
           <div
@@ -51,9 +53,14 @@ export const DashboardView: React.FC = () => {
             className="ui-card rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--accent)] transition-colors"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-sm text-[var(--text-primary)] truncate">
-                {topic.titleVi}
-              </span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-medium text-sm text-[var(--text-primary)] truncate">
+                  {topic.titleVi}
+                </span>
+                {topic.isCore && (
+                  <span className="ui-chip hue-pink shrink-0">Trọng tâm</span>
+                )}
+              </div>
               <span className="font-mono text-xs text-[var(--text-muted)] shrink-0">
                 {mastered}/{words.length}
               </span>
@@ -75,13 +82,15 @@ export const DashboardView: React.FC = () => {
                 >
                   Học từ vựng →
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ tab: 'reading', itemId: topic.id })}
-                  className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  Đọc bài mẫu
-                </button>
+                {hasReading && (
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ tab: 'reading', itemId: topic.id })}
+                    className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    Đọc bài mẫu
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -252,6 +261,19 @@ export const DashboardView: React.FC = () => {
         </div>
         {renderTopicList(workTopics)}
       </section>
+
+      {/* Topics: B1 Trọng tâm */}
+      {b1CoreTopics.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[var(--accent)]" />
+              Bộ từ B1 Trọng tâm ({b1CoreTopics.length} chủ đề)
+            </h2>
+          </div>
+          {renderTopicList(b1CoreTopics)}
+        </section>
+      )}
     </div>
   );
 };

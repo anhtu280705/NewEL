@@ -6,20 +6,25 @@ import {
   Building2,
   CalendarCheck,
   Check,
+  Compass,
   Cpu,
+  Dumbbell,
   Edit3,
   Feather,
   GitBranch,
+  Globe,
   GraduationCap,
   Headset,
   Heart,
   HeartHandshake,
   HeartPulse,
   Home,
+  Languages,
   Layers,
   Leaf,
   Mail,
   Newspaper,
+  Palette,
   Plane,
   Play,
   Plus,
@@ -32,16 +37,20 @@ import {
   Smile,
   Sparkles,
   Star,
+  Sun,
   Trash2,
+  Trees,
   TrendingUp,
   Tv,
   Upload,
   Users,
+  Utensils,
   Volume2,
   Wallet,
   Zap,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { READING_PASSAGES } from '../../data/readingData';
 import { TopicGroup, VocabWord } from '../../types';
 import { speakText } from '../../utils/tts';
 import { highlightTerm } from '../../utils/highlight';
@@ -88,6 +97,14 @@ const TOPIC_ICONS: Record<string, React.ReactNode> = {
   GitBranch: <GitBranch className="w-4 h-4" />,
   Heart: <Heart className="w-4 h-4" />,
   Zap: <Zap className="w-4 h-4" />,
+  Trees: <Trees className="w-4 h-4" />,
+  Globe: <Globe className="w-4 h-4" />,
+  Utensils: <Utensils className="w-4 h-4" />,
+  Palette: <Palette className="w-4 h-4" />,
+  Sun: <Sun className="w-4 h-4" />,
+  Languages: <Languages className="w-4 h-4" />,
+  Dumbbell: <Dumbbell className="w-4 h-4" />,
+  Compass: <Compass className="w-4 h-4" />,
 };
 
 const CHECKPOINT_SIZE = 10;
@@ -113,6 +130,7 @@ export const VocabView: React.FC = () => {
   const [filterTab, setFilterTab] = useState<'topics' | 'bookmarked' | 'all'>('topics');
   const [groupFilter, setGroupFilter] = useState<'all' | TopicGroup>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(60);
   const [modalOpen, setModalOpen] = useState(false);
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
   const [editingWord, setEditingWord] = useState<VocabWord | null>(null);
@@ -336,7 +354,10 @@ export const VocabView: React.FC = () => {
             return (
               <button
                 key={t.id}
-                onClick={() => setFilterTab(t.id)}
+                onClick={() => {
+                  setFilterTab(t.id);
+                  setVisibleCount(60);
+                }}
                 className={`h-8 px-3 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                   active
                     ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
@@ -350,12 +371,13 @@ export const VocabView: React.FC = () => {
         </div>
 
         {filterTab === 'topics' ? (
-          <div className="inline-flex bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-1 rounded-lg gap-1">
+          <div className="inline-flex flex-wrap bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-1 rounded-lg gap-1">
             {(
               [
                 { id: 'all', label: 'Tất cả' },
                 { id: 'life', label: 'Cuộc sống' },
                 { id: 'work', label: 'Công việc' },
+                { id: 'b1-core', label: 'B1 Trọng tâm' },
               ] as const
             ).map((g) => {
               const active = groupFilter === g.id;
@@ -380,7 +402,10 @@ export const VocabView: React.FC = () => {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setVisibleCount(60);
+              }}
               placeholder="Tìm từ hoặc nghĩa"
               className="ui-input w-full h-9 pl-9 pr-3 text-sm"
             />
@@ -408,6 +433,8 @@ export const VocabView: React.FC = () => {
                 : 0;
             const isDone = topicWords.length > 0 && mastered === topicWords.length;
             const studyList = getUnmasteredOrAll(topicWords);
+            const hasReading = READING_PASSAGES.some((p) => p.topicId === topic.id);
+            const quizWords = studyList.length > 20 ? studyList.slice(0, 20) : studyList;
 
             return (
               <div
@@ -449,7 +476,10 @@ export const VocabView: React.FC = () => {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                      {topic.isCore && (
+                        <span className="ui-chip hue-pink">Trọng tâm</span>
+                      )}
                       {isDone ? (
                         <span className="inline-flex items-center gap-1 h-6 px-2 rounded-md text-xs font-medium bg-[var(--positive-soft)] text-[var(--positive)]/80">
                           <Check className="w-3.5 h-3.5" />
@@ -546,15 +576,15 @@ export const VocabView: React.FC = () => {
                     onClick={() =>
                       setMode({
                         type: 'quiz',
-                        title: `${topic.title} (${studyList.length} câu)`,
-                        words: studyList,
+                        title: `${topic.title} (${quizWords.length} câu)`,
+                        words: quizWords,
                       })
                     }
                     className="ui-btn-secondary h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
                   >
                     Quiz
                   </button>
-                  {!topic.isCustom && (
+                  {hasReading && (
                     <button
                       onClick={() => navigateTo({ tab: 'reading', itemId: topic.id })}
                       className="ui-btn-secondary h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
@@ -596,8 +626,9 @@ export const VocabView: React.FC = () => {
                 : 'Không tìm thấy từ vựng phù hợp'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-2">
-              {filteredWordsList.map((w) => {
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-2">
+                {filteredWordsList.slice(0, visibleCount).map((w) => {
                 const isMarked = Boolean(state.vocabProgress[w.id]?.bookmarked);
                 return (
                   <div
@@ -684,6 +715,18 @@ export const VocabView: React.FC = () => {
                   </div>
                 );
               })}
+              </div>
+              {filteredWordsList.length > visibleCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((c) => c + 60)}
+                    className="ui-btn-secondary h-9 px-4 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
+                  >
+                    Xem thêm {Math.min(60, filteredWordsList.length - visibleCount)} từ (đang hiện {visibleCount}/{filteredWordsList.length})
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
