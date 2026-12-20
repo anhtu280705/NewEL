@@ -270,6 +270,77 @@
   animation: ui-live 1.4s ease-in-out infinite;
 }
 
+/* Combo 2 + 1: Brand Splash + Staggered Studio Reveal */
+@keyframes ui-stagger-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.ui-stagger {
+  opacity: 0;
+  animation: ui-stagger-rise 420ms var(--ease-out) forwards;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+
+@keyframes ui-splash-logo {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.ui-splash-logo {
+  opacity: 0;
+  animation: ui-splash-logo 420ms var(--ease-out) forwards;
+}
+
+@keyframes ui-splash-sheen {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+.ui-splash-sheen {
+  animation: ui-splash-sheen 720ms var(--ease-out) 180ms forwards;
+}
+
+@keyframes ui-splash-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.ui-splash-bar {
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: ui-splash-bar 650ms var(--ease-out) 120ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-stagger,
+  .ui-fade-in,
+  .ui-pop,
+  .ui-splash-logo,
+  .ui-splash-sheen,
+  .ui-splash-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* 3D Flashcard Flip Utilities */
 .perspective-1000 {
   perspective: 1200px;
