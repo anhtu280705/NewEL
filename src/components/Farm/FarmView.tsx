@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  findWalkPath,
+  resolveSlideMove,
+} from '../../utils/farmCollision';
+import {
   getFarmAudioPrefs,
   playFarmSfx,
   setFarmBgmEnabled,
@@ -325,7 +329,12 @@ export const FarmView: React.FC = () => {
   const playerDomRef = useRef<HTMLDivElement | null>(null);
   const dustLayerRef = useRef<HTMLDivElement | null>(null);
   const keysRef = useRef<Set<string>>(new Set());
-  const walkTargetRef = useRef<{ x: number; y: number } | null>(null);
+  const waypointsRef = useRef<Array<{ x: number; y: number }>>([]);
+  const lastProgressRef = useRef<{ x: number; y: number; stuckTime: number }>({
+    x: 50,
+    y: 41,
+    stuckTime: 0,
+  });
   const pendingActionRef = useRef<PendingWalkAction | null>(null);
   const portalLockRef = useRef<number>(0);
   const walkingStateRef = useRef(false);
@@ -391,7 +400,7 @@ export const FarmView: React.FC = () => {
     if (!modalOpen) return;
     keysRef.current.clear();
     velRef.current = { x: 0, y: 0 };
-    walkTargetRef.current = null;
+    waypointsRef.current = [];
     pendingActionRef.current = null;
     if (walkingStateRef.current) {
       walkingStateRef.current = false;
@@ -495,7 +504,7 @@ export const FarmView: React.FC = () => {
         (playerPosRef.current.y - action.y) * 0.65
       );
       if (dist <= action.threshold) {
-        walkTargetRef.current = null;
+        waypointsRef.current = [];
         pendingActionRef.current = null;
         if (action.faceToX !== undefined && action.faceToY !== undefined) {
           setFacingSafe(
@@ -511,12 +520,22 @@ export const FarmView: React.FC = () => {
         return;
       }
       pendingActionRef.current = action;
-      const [minX, maxX, minY, maxY] = ZONE_META[zone].clamp;
-      const tx = Math.max(minX, Math.min(maxX, action.x));
-      const ty = Math.max(minY, Math.min(maxY, action.y));
-      walkTargetRef.current = { x: tx, y: ty };
+      const path = findWalkPath(
+        zone,
+        playerPosRef.current.x,
+        playerPosRef.current.y,
+        action.x,
+        action.y
+      );
+      waypointsRef.current = path;
+      lastProgressRef.current = {
+        x: playerPosRef.current.x,
+        y: playerPosRef.current.y,
+        stuckTime: 0,
+      };
+      const finalDest = path[path.length - 1] ?? { x: action.x, y: action.y };
       const key = ++markerKeyRef.current;
-      setWalkMarker({ x: tx, y: ty, key });
+      setWalkMarker({ x: finalDest.x, y: finalDest.y, key });
       window.setTimeout(() => {
         setWalkMarker((prev) => (prev && prev.key === key ? null : prev));
       }, 650);
@@ -598,7 +617,7 @@ export const FarmView: React.FC = () => {
 
       if (playSound) playFarmSfx('portal');
       portalLockRef.current = Date.now() + 450;
-      walkTargetRef.current = null;
+      waypointsRef.current = [];
       pendingActionRef.current = null;
       velRef.current = { x: 0, y: 0 };
       keysRef.current.clear();
@@ -991,14 +1010,12 @@ export const FarmView: React.FC = () => {
 
   const handlePlotClick = (plot: FarmPlot) => {
     const pos = getPlotCenter(plot.index);
-    const standX = Math.min(92, pos.x + 5.5);
-    const standY = Math.min(90, pos.y + 3);
     walkAndPerform({
-      x: standX,
-      y: standY,
+      x: pos.x,
+      y: pos.y,
       faceToX: pos.x,
       faceToY: pos.y,
-      threshold: 12,
+      threshold: 11,
       onArrive: () => {
         if (!plot.unlocked) {
           const price = PLOT_UNLOCK_PRICES[plot.index] ?? 150;
@@ -1138,49 +1155,59 @@ export const FarmView: React.FC = () => {
   };
 
   const handleQuickRefillQuiz = useCallback(() => {
-    const waterSpot = zone === 'town' ? { x: 50, y: 49 } : { x: 57, y: 80 };
-    triggerPlayerAction('water', 520);
-    playFarmSfx('water');
-    spawnWorldEffect({ x: waterSpot.x, y: waterSpot.y, kind: 'ripple' }, 950);
-    spawnWorldEffect({ x: waterSpot.x, y: waterSpot.y, kind: 'water-splash' });
-    const words = pickWords(3, null, true);
-    setQuizSession({
-      actionLabel: '💦 Múc nước & Ôn nhanh 3 từ',
-      subtitle: 'Hoàn thành để nhận +4 Nước & +15 Vàng!',
-      words,
-      onComplete: (correct) => {
-        setQuizSession(null);
-        triggerPlayerAction('celebrate', 600);
-        playFarmSfx('coin');
-        spawnWorldEffect({
-          x: playerPosRef.current.x,
-          y: playerPosRef.current.y - 5,
-          kind: 'text',
-          text: `💧 +4 Nước  +${15 + correct * 5}g`,
-          color: '#bae6fd',
+    const standSpot = zone === 'town' ? { x: 50, y: 64.5 } : { x: 57, y: 74 };
+    const waterSpot = zone === 'town' ? { x: 50, y: 49 } : { x: 57, y: 82 };
+    walkAndPerform({
+      x: standSpot.x,
+      y: standSpot.y,
+      faceToX: waterSpot.x,
+      faceToY: waterSpot.y,
+      threshold: 13,
+      onArrive: () => {
+        triggerPlayerAction('water', 520);
+        playFarmSfx('water');
+        spawnWorldEffect({ x: waterSpot.x, y: waterSpot.y, kind: 'ripple' }, 950);
+        spawnWorldEffect({ x: waterSpot.x, y: waterSpot.y, kind: 'water-splash' });
+        const words = pickWords(3, null, true);
+        setQuizSession({
+          actionLabel: '💦 Múc nước & Ôn nhanh 3 từ',
+          subtitle: 'Hoàn thành để nhận +4 Nước & +15 Vàng!',
+          words,
+          onComplete: (correct) => {
+            setQuizSession(null);
+            triggerPlayerAction('celebrate', 600);
+            playFarmSfx('coin');
+            spawnWorldEffect({
+              x: playerPosRef.current.x,
+              y: playerPosRef.current.y - 5,
+              kind: 'text',
+              text: `💧 +4 Nước  +${15 + correct * 5}g`,
+              color: '#bae6fd',
+            });
+            let didLevel = false;
+            let nextLvNum = farm.level;
+            updateFarm((prev) => {
+              const lv = addFarmXp(prev, 15 + correct * 5);
+              didLevel = lv.leveledUp;
+              nextLvNum = lv.level;
+              return {
+                ...prev,
+                water: Math.min(prev.maxWater, prev.water + 4),
+                gold: prev.gold + 15 + correct * 5,
+                level: lv.level,
+                xp: lv.xp,
+              };
+            });
+            pushToast(
+              `💧 +4 Nước & +${15 + correct * 5}g!`,
+              'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
+            );
+            grantXpToast(didLevel, nextLvNum);
+          },
         });
-        let didLevel = false;
-        let nextLvNum = farm.level;
-        updateFarm((prev) => {
-          const lv = addFarmXp(prev, 15 + correct * 5);
-          didLevel = lv.leveledUp;
-          nextLvNum = lv.level;
-          return {
-            ...prev,
-            water: Math.min(prev.maxWater, prev.water + 4),
-            gold: prev.gold + 15 + correct * 5,
-            level: lv.level,
-            xp: lv.xp,
-          };
-        });
-        pushToast(
-          `💧 +4 Nước & +${15 + correct * 5}g!`,
-          'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
-        );
-        grantXpToast(didLevel, nextLvNum);
       },
     });
-  }, [zone, pickWords, farm.level, updateFarm, pushToast, grantXpToast, triggerPlayerAction, spawnWorldEffect]);
+  }, [zone, walkAndPerform, pickWords, farm.level, updateFarm, pushToast, grantXpToast, triggerPlayerAction, spawnWorldEffect]);
 
   const startNpcQuest = useCallback(
     (npc: ZoneNpcDef) => {
@@ -1240,10 +1267,10 @@ export const FarmView: React.FC = () => {
     (npc: ZoneNpcDef) => {
       walkAndPerform({
         x: npc.x,
-        y: npc.y + 10,
+        y: npc.y + 6.5,
         faceToX: npc.x,
         faceToY: npc.y,
-        threshold: 14,
+        threshold: 12,
         onArrive: () => {
           setFacingSafe('up');
           const ready = nowMs >= (npcReadyAt[npc.id] ?? 0);
@@ -1274,11 +1301,11 @@ export const FarmView: React.FC = () => {
 
   const handleFishing = useCallback(() => {
     walkAndPerform({
-      x: 56,
-      y: 58,
-      faceToX: 72,
-      faceToY: 56,
-      threshold: 14,
+      x: 60,
+      y: 60,
+      faceToX: 74,
+      faceToY: 59,
+      threshold: 13,
       onArrive: () => {
         setFacingSafe('right');
         triggerPlayerAction('fish', 0); // Hold animated fishing rod while quiz is active!
@@ -1422,10 +1449,10 @@ export const FarmView: React.FC = () => {
   const handleShrineInteract = useCallback(() => {
     walkAndPerform({
       x: 50,
-      y: 30,
+      y: 31.5,
       faceToX: 50,
       faceToY: 18,
-      threshold: 14,
+      threshold: 13,
       onArrive: () => {
         setFacingSafe('up');
         triggerPlayerAction('pray', 820);
@@ -1570,7 +1597,7 @@ export const FarmView: React.FC = () => {
       if (moveKeys.has(k)) {
         e.preventDefault();
         keysRef.current.add(k);
-        walkTargetRef.current = null;
+        waypointsRef.current = [];
         pendingActionRef.current = null;
         return;
       }
@@ -1640,20 +1667,20 @@ export const FarmView: React.FC = () => {
           const len = Math.hypot(ix, iy);
           targetVx = (ix / len) * speedX;
           targetVy = (iy / len) * speedY;
-        } else if (!locked && walkTargetRef.current) {
-          const tx = walkTargetRef.current.x;
-          const ty = walkTargetRef.current.y;
-          const dx = tx - playerPosRef.current.x;
-          const dy = ty - playerPosRef.current.y;
+        } else if (!locked && waypointsRef.current.length > 0) {
+          const wp = waypointsRef.current[0];
+          const dx = wp.x - playerPosRef.current.x;
+          const dy = wp.y - playerPosRef.current.y;
           const distVisual = Math.hypot(dx, dy * 0.5625);
-          if (distVisual < 1.35) {
-            walkTargetRef.current = null;
-            if (pendingActionRef.current) {
+          const isFinal = waypointsRef.current.length === 1;
+          if (distVisual < (isFinal ? 1.45 : 1.9)) {
+            waypointsRef.current.shift();
+            if (waypointsRef.current.length === 0 && pendingActionRef.current) {
               arrivingNow = pendingActionRef.current;
               pendingActionRef.current = null;
             }
           } else {
-            const boost = pendingActionRef.current ? 1.42 : 1.08;
+            const boost = pendingActionRef.current ? 1.42 : 1.1;
             const nx = dx / distVisual;
             const ny = (dy * 0.5625) / distVisual;
             targetVx = nx * speedX * boost;
@@ -1671,15 +1698,53 @@ export const FarmView: React.FC = () => {
         const isMoving = vMag > 0.9;
 
         if (isMoving) {
-          playerPosRef.current.x += velRef.current.x * dt;
-          playerPosRef.current.y += velRef.current.y * dt;
+          const desiredX = playerPosRef.current.x + velRef.current.x * dt;
+          const desiredY = playerPosRef.current.y + velRef.current.y * dt;
+          const resolved = resolveSlideMove(
+            zone,
+            playerPosRef.current.x,
+            playerPosRef.current.y,
+            desiredX,
+            desiredY
+          );
+          const movedDist = Math.hypot(
+            resolved.x - playerPosRef.current.x,
+            (resolved.y - playerPosRef.current.y) * 0.5625
+          );
+          playerPosRef.current.x = resolved.x;
+          playerPosRef.current.y = resolved.y;
 
-          const vx = velRef.current.x;
-          const vy = velRef.current.y * 0.5625;
-          if (Math.abs(vx) > Math.abs(vy) * 1.1) {
-            setFacingSafe(vx < 0 ? 'left' : 'right');
-          } else if (Math.abs(vy) > Math.abs(vx) * 1.05) {
-            setFacingSafe(vy < 0 ? 'up' : 'down');
+          if (resolved.blockedX) velRef.current.x = 0;
+          if (resolved.blockedY) velRef.current.y = 0;
+
+          // Stuck waypoint guard so Farmer never marches in place against a corner
+          if (waypointsRef.current.length > 0 && ix === 0 && iy === 0) {
+            const prog = Math.hypot(
+              resolved.x - lastProgressRef.current.x,
+              (resolved.y - lastProgressRef.current.y) * 0.5625
+            );
+            if (prog > 0.08) {
+              lastProgressRef.current = { x: resolved.x, y: resolved.y, stuckTime: 0 };
+            } else {
+              lastProgressRef.current.stuckTime += dt;
+              if (lastProgressRef.current.stuckTime > 0.35) {
+                waypointsRef.current = [];
+                if (pendingActionRef.current) {
+                  arrivingNow = pendingActionRef.current;
+                  pendingActionRef.current = null;
+                }
+              }
+            }
+          }
+
+          if (movedDist > 0.02) {
+            const vx = velRef.current.x;
+            const vy = velRef.current.y * 0.5625;
+            if (Math.abs(vx) > Math.abs(vy) * 1.1) {
+              setFacingSafe(vx < 0 ? 'left' : 'right');
+            } else if (Math.abs(vy) > Math.abs(vx) * 1.05) {
+              setFacingSafe(vy < 0 ? 'up' : 'down');
+            }
           }
         } else {
           velRef.current.x = 0;
@@ -1692,12 +1757,15 @@ export const FarmView: React.FC = () => {
 
         applyPlayerDomTransform(playerPosRef.current.x, playerPosRef.current.y);
 
-        if (isMoving !== walkingStateRef.current) {
-          walkingStateRef.current = isMoving;
-          setPlayerWalking(isMoving);
+        const actualMoving =
+          Math.hypot(velRef.current.x, velRef.current.y * 0.5625) > 0.9;
+
+        if (actualMoving !== walkingStateRef.current) {
+          walkingStateRef.current = actualMoving;
+          setPlayerWalking(actualMoving);
         }
 
-        if (isMoving) {
+        if (actualMoving) {
           stepSfxAccumRef.current += dt;
           if (stepSfxAccumRef.current >= 0.27) {
             stepSfxAccumRef.current = 0;
@@ -1777,20 +1845,30 @@ export const FarmView: React.FC = () => {
     }
   }, [quizSession, playerAction]);
 
-  // Click empty ground on map to walk there!
+  // Click empty ground on map to walk there via smart A* gate pathfinding!
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget && !(e.target as HTMLElement).dataset.walkable) return;
     if (!mapStageRef.current || dialogueState) return;
     const rect = mapStageRef.current.getBoundingClientRect();
     const rawX = ((e.clientX - rect.left) / rect.width) * 100;
     const rawY = ((e.clientY - rect.top) / rect.height) * 100;
-    const [minX, maxX, minY, maxY] = ZONE_META[zone].clamp;
-    const x = Math.max(minX, Math.min(maxX, rawX));
-    const y = Math.max(minY, Math.min(maxY, rawY));
     pendingActionRef.current = null;
-    walkTargetRef.current = { x, y };
+    const path = findWalkPath(
+      zone,
+      playerPosRef.current.x,
+      playerPosRef.current.y,
+      rawX,
+      rawY
+    );
+    waypointsRef.current = path;
+    lastProgressRef.current = {
+      x: playerPosRef.current.x,
+      y: playerPosRef.current.y,
+      stuckTime: 0,
+    };
+    const finalDest = path[path.length - 1] ?? { x: rawX, y: rawY };
     const key = ++markerKeyRef.current;
-    setWalkMarker({ x, y, key });
+    setWalkMarker({ x: finalDest.x, y: finalDest.y, key });
     window.setTimeout(() => {
       setWalkMarker((prev) => (prev && prev.key === key ? null : prev));
     }, 650);

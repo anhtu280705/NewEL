@@ -8,6 +8,8 @@ import {
   LogIn,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Sprout,
   Sun,
@@ -64,6 +66,26 @@ export const Sidebar: React.FC = () => {
   } = useApp();
   const { user, syncStatus, setAuthModalOpen } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('newel_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('newel_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const ripeOrPestCount = state.farm.plots.filter(
     (p) => p.unlocked && p.cropId && (p.stage >= p.maxStage || p.hasPest)
@@ -86,18 +108,29 @@ export const Sidebar: React.FC = () => {
     <div className="flex flex-col h-full justify-between p-4">
       <div className="space-y-5">
         {/* Brand */}
-        <div className="flex items-center gap-3 px-2 pt-1">
-          <div className="w-8 h-8 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-sm shrink-0">
-            N
-          </div>
-          <div className="min-w-0">
-            <div className="font-semibold text-[var(--text-primary)] leading-tight text-base">
-              NewEL
+        <div className="flex items-center justify-between gap-2 px-2 pt-1">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-sm shrink-0">
+              N
             </div>
-            <div className="text-[11px] text-[var(--text-muted)] leading-tight">
-              Từ vựng &amp; Đọc hiểu
+            <div className="min-w-0">
+              <div className="font-semibold text-[var(--text-primary)] leading-tight text-base">
+                NewEL
+              </div>
+              <div className="text-[11px] text-[var(--text-muted)] leading-tight">
+                Từ vựng &amp; Đọc hiểu
+              </div>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            title="Thu gọn thanh bên"
+            aria-label="Thu gọn thanh bên"
+            className="hidden lg:inline-flex w-7 h-7 rounded-lg items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors cursor-pointer shrink-0"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Daily Goal Hero Card */}
@@ -225,11 +258,111 @@ export const Sidebar: React.FC = () => {
     </div>
   );
 
+  const renderCollapsedRail = () => (
+    <div className="flex flex-col h-full justify-between items-center py-4 px-2">
+      <div className="flex flex-col items-center gap-3">
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          title="Mở rộng thanh bên"
+          aria-label="Mở rộng thanh bên"
+          className="w-10 h-10 rounded-lg bg-[var(--bg-raised)] hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--accent)] border border-[var(--border-hairline)] flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <PanelLeftOpen className="w-4 h-4" />
+        </button>
+
+        <div
+          title={`NewEL — ${todayCardsReviewed}/${goal} từ hôm nay (${goalPct}%)`}
+          className="w-10 h-10 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex flex-col items-center justify-center leading-none shrink-0"
+        >
+          <span className="font-semibold text-xs">N</span>
+          <span className="text-[9px] font-mono opacity-90 mt-0.5">{goalPct}%</span>
+        </div>
+
+        <div className="w-7 h-px bg-[var(--border-hairline)]" />
+
+        <nav className="flex flex-col items-center gap-1.5">
+          {NAV_ITEMS.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelect(item.id)}
+                title={item.label}
+                aria-label={item.label}
+                className={`relative w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {active && (
+                  <span className="absolute -left-2 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r bg-[var(--accent)]" />
+                )}
+                {item.icon}
+                {item.id === 'vocab' && dueWordsToday.length > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--hue-pink)]" />
+                )}
+                {item.id === 'farm' && ripeOrPestCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--positive)]" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="flex flex-col items-center gap-1.5 pt-3 border-t border-[var(--border-hairline)] w-full">
+        <button
+          type="button"
+          onClick={() => setAuthModalOpen(true)}
+          title={user ? `Cloud: ${user.email}` : 'Đăng nhập / Đồng bộ'}
+          aria-label="Tài khoản và đồng bộ"
+          className="relative w-10 h-10 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          {user ? <Cloud className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
+          {user && (
+            <span
+              className={`absolute top-2 right-2 w-1.5 h-1.5 rounded-full ${
+                syncStatus === 'error' ? 'bg-[var(--negative)]' : 'bg-[var(--positive)]'
+              }`}
+            />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+          aria-label="Đổi giao diện Sáng/Tối"
+          className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          title="Mở rộng thanh bên"
+          aria-label="Mở rộng thanh bên"
+          className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          <PanelLeftOpen className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block relative z-20 w-64 shrink-0 border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] sticky top-0 h-screen">
-        {renderSidebarBody()}
+      <aside
+        className={`hidden lg:block relative z-20 shrink-0 border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] sticky top-0 h-screen transition-[width] duration-200 overflow-hidden ${
+          collapsed ? 'w-[64px]' : 'w-64'
+        }`}
+      >
+        {collapsed ? renderCollapsedRail() : renderSidebarBody()}
       </aside>
 
       {/* Mobile Top Header */}
