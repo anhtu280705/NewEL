@@ -374,3 +374,67 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(133, 133, 139, 0.52);
 }
+
+/* 16-bit Pixel Art Vocab Farm Utilities */
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@keyframes farm-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+.farm-float {
+  animation: farm-float 1.8s ease-in-out infinite;
+}
+
+@keyframes farm-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.farm-spin {
+  animation: farm-spin 4.5s linear infinite;
+}
+
+@keyframes farm-cloud {
+  0% { transform: translateX(-18px); }
+  50% { transform: translateX(28px); }
+  100% { transform: translateX(-18px); }
+}
+.farm-cloud {
+  animation: farm-cloud 16s ease-in-out infinite;
+}
+
+@keyframes farm-smoke {
+  0% { opacity: 0.75; transform: translate(0, 0) scale(0.8); }
+  100% { opacity: 0; transform: translate(8px, -18px) scale(1.6); }
+}
+.farm-smoke {
+  animation: farm-smoke 2.4s ease-out infinite;
+}
+
+@keyframes farm-pop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.92); }
+  18% { opacity: 1; transform: translateY(0px) scale(1); }
+  85% { opacity: 1; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}
+.farm-pop {
+  animation: farm-pop 2.4s ease-out forwards;
+}
+
+@keyframes farm-rain-move {
+  from { background-position: 0 0; }
+  to { background-position: -32px 64px; }
+}
+.farm-rain {
+  background-image: repeating-linear-gradient(
+    -68deg,
+    transparent 0 18px,
+    rgba(224, 242, 254, 0.55) 18px 20px,
+    transparent 20px 36px
+  );
+  background-size: 64px 64px;
+  animation: farm-rain-move 0.45s linear infinite;
+}

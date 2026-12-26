@@ -20,6 +20,9 @@ export default defineConfig(({ mode }) => {
             rollupOptions: {
               output: {
                 manualChunks(id) {
+                  if (id.includes('src/components/Farm/') || id.includes('src\\components\\Farm\\')) {
+                    return 'farm-game';
+                  }
                   if (id.includes('src/data/vocab/b1Pack') || id.includes('src\\data\\vocab\\b1Pack')) {
                     return 'b1-vocab';
                   }

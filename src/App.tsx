@@ -18,6 +18,9 @@ const VocabView = lazy(() =>
 const ReadingView = lazy(() =>
   import('./components/Reading/ReadingView').then((m) => ({ default: m.ReadingView }))
 );
+const FarmView = lazy(() =>
+  import('./components/Farm/FarmView').then((m) => ({ default: m.FarmView }))
+);
 const SettingsView = lazy(() =>
   import('./components/Settings/SettingsView').then((m) => ({ default: m.SettingsView }))
 );
@@ -73,6 +76,7 @@ const AppContent: React.FC = () => {
             <Suspense fallback={<TabFallback />}>
               {activeTab === 'vocab' && <VocabView />}
               {activeTab === 'reading' && <ReadingView />}
+              {activeTab === 'farm' && <FarmView />}
               {activeTab === 'settings' && <SettingsView />}
             </Suspense>
           )}

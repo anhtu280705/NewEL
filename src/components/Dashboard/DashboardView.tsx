@@ -256,6 +256,32 @@ export const DashboardView: React.FC = () => {
         </div>
       </section>
 
+      {/* Vocab Farm Shortcut Banner */}
+      <section
+        onClick={() => navigateTo({ tab: 'farm' })}
+        className="rounded-2xl border-2 border-[#4a2e19] bg-gradient-to-r from-[#5c3618] via-[#7c4d25] to-[#4d7c0f] p-4 sm:p-5 text-[#fef3c7] flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:brightness-105 transition-all shadow-[0_4px_0_#3b2314]"
+      >
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span className="px-2 py-0.5 rounded bg-[#facc15] text-[#451a03] font-bold">
+              🌾 Nông trại từ vựng (Pixel 16-bit)
+            </span>
+            <span className="px-2 py-0.5 rounded bg-black/30 text-[#fde047]">
+              Lv.{state.farm.level} · 🪙 {state.farm.gold}g · 💧 {state.farm.water}/{state.farm.maxWater}
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-[#fef3c7]/95">
+            Trồng cây, tưới nước, bắt sâu, nuôi thú và giao đơn hàng hằng ngày bằng cách ôn từ vựng trực tiếp!
+          </p>
+        </div>
+        <button
+          type="button"
+          className="h-9 px-4 rounded-lg bg-[#22c55e] hover:bg-[#16a34a] text-white border-2 border-[#14532d] text-xs sm:text-sm font-bold shrink-0 cursor-pointer"
+        >
+          Vào nông trại →
+        </button>
+      </section>
+
       {/* Topics: Cuộc sống */}
       <section
         className="ui-stagger space-y-3"

@@ -1,4 +1,5 @@
 import { AppState } from '../types';
+import { buildDefaultFarmState, normalizeFarmState } from '../data/farmData';
 import { getTodayStr } from './date';
 
 export const STORAGE_KEY = 'newel_app_state_v1';
@@ -22,6 +23,7 @@ export function buildDefaultState(): AppState {
     customWords: [],
     readingProgress: {},
     activityLog: {},
+    farm: buildDefaultFarmState(),
   };
 }
 
@@ -51,6 +53,7 @@ export function normalizeAppState(parsed: Partial<AppState> | null | undefined):
     customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
     readingProgress: isObj(parsed.readingProgress) ? parsed.readingProgress : {},
     activityLog: isObj(parsed.activityLog) ? parsed.activityLog : {},
+    farm: normalizeFarmState(parsed.farm),
   };
 }
 

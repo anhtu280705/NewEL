@@ -4,11 +4,13 @@ import {
   AppSettings,
   AppState,
   DeepLinkTarget,
+  FarmState,
   TabId,
   VocabEase,
   VocabTopic,
   VocabWord,
 } from '../types';
+import { addFarmXp } from '../data/farmData';
 import { DEFAULT_VOCAB_WORDS, VOCAB_TOPICS } from '../data/vocabData';
 import { READING_PASSAGES } from '../data/readingData';
 import { computeStreak, getDaysSinceStart, getTodayStr } from '../utils/date';
@@ -47,6 +49,9 @@ interface AppContextValue {
 
   // Reading actions
   saveReadingAttempt: (passageId: string, scorePercent: number) => void;
+
+  // Farm actions
+  updateFarm: (updater: (prev: FarmState) => FarmState) => void;
 
   // Settings & backup
   updateSettings: (partial: Partial<AppSettings>) => void;
@@ -160,28 +165,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       : Math.round((readingCompletedCount / READING_PASSAGES.length) * 100);
 
   const rateVocabCard = useCallback((wordId: string, ease: VocabEase) => {
-    setState((prev) => ({
-      ...prev,
-      vocabProgress: {
-        ...prev.vocabProgress,
-        [wordId]: calculateNextReview(prev.vocabProgress[wordId], ease),
-      },
-      activityLog: bumpTodayActivity(prev.activityLog, { cardsReviewed: 1 }),
-    }));
+    setState((prev) => {
+      const bonusWater = ease === 'again' ? 0 : 1;
+      const bonusGold = ease === 'again' ? 2 : 4;
+      const bonusXp = ease === 'again' ? 2 : 5;
+      const nextLv = addFarmXp(prev.farm, bonusXp);
+      return {
+        ...prev,
+        vocabProgress: {
+          ...prev.vocabProgress,
+          [wordId]: calculateNextReview(prev.vocabProgress[wordId], ease),
+        },
+        activityLog: bumpTodayActivity(prev.activityLog, { cardsReviewed: 1 }),
+        farm: {
+          ...prev.farm,
+          gold: prev.farm.gold + bonusGold,
+          water: Math.min(prev.farm.maxWater, prev.farm.water + bonusWater),
+          level: nextLv.level,
+          xp: nextLv.xp,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    });
   }, []);
 
   const recordQuizResults = useCallback((results: { wordId: string; isCorrect: boolean }[]) => {
     setState((prev) => {
       const nextVocab = { ...prev.vocabProgress };
+      let correctCount = 0;
       for (const item of results) {
         const cur = nextVocab[item.wordId] ?? createInitialCardProgress();
         if (item.isCorrect) {
+          correctCount += 1;
           nextVocab[item.wordId] = calculateNextReview(cur, 'good');
         } else {
           const updated = calculateNextReview(cur, 'again');
           nextVocab[item.wordId] = { ...updated, bookmarked: cur.bookmarked };
         }
       }
+      const bonusWater = Math.floor(correctCount / 2);
+      const bonusGold = correctCount * 6;
+      const nextLv = addFarmXp(prev.farm, 10 + correctCount * 2);
       return {
         ...prev,
         vocabProgress: nextVocab,
@@ -189,6 +213,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           quizzesCompleted: 1,
           cardsReviewed: results.length,
         }),
+        farm: {
+          ...prev.farm,
+          gold: prev.farm.gold + bonusGold,
+          water: Math.min(prev.farm.maxWater, prev.farm.water + bonusWater),
+          level: nextLv.level,
+          xp: nextLv.xp,
+          updatedAt: new Date().toISOString(),
+        },
       };
     });
   }, []);
@@ -248,12 +280,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => {
       const cur = prev.readingProgress[passageId] ?? { completed: false, bestScore: 0, attempts: 0 };
       const firstCompletion = !cur.completed && scorePercent >= 50;
+      const passed = scorePercent >= 50;
+      const nextLv = passed ? addFarmXp(prev.farm, 30) : { level: prev.farm.level, xp: prev.farm.xp };
       return {
         ...prev,
         readingProgress: {
           ...prev.readingProgress,
           [passageId]: {
-            completed: cur.completed || scorePercent >= 50,
+            completed: cur.completed || passed,
             bestScore: Math.max(cur.bestScore, scorePercent),
             lastScore: scorePercent,
             attempts: cur.attempts + 1,
@@ -264,6 +298,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           quizzesCompleted: 1,
           tasksCompleted: firstCompletion ? 1 : 0,
         }),
+        farm: passed
+          ? {
+              ...prev.farm,
+              gold: prev.farm.gold + 35,
+              water: Math.min(prev.farm.maxWater, prev.farm.water + 5),
+              fertilizer: prev.farm.fertilizer + 1,
+              level: nextLv.level,
+              xp: nextLv.xp,
+              updatedAt: new Date().toISOString(),
+            }
+          : prev.farm,
+      };
+    });
+  }, []);
+
+  const updateFarm = useCallback((updater: (prev: FarmState) => FarmState) => {
+    setState((prev) => {
+      const next = updater(prev.farm);
+      return {
+        ...prev,
+        farm: {
+          ...next,
+          updatedAt: new Date().toISOString(),
+        },
       };
     });
   }, []);
@@ -317,6 +375,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateCustomWord,
       deleteCustomWord,
       saveReadingAttempt,
+      updateFarm,
       updateSettings,
       exportData,
       importData,
@@ -348,6 +407,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateCustomWord,
       deleteCustomWord,
       saveReadingAttempt,
+      updateFarm,
       updateSettings,
       exportData,
       importData,

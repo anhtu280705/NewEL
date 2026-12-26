@@ -1,11 +1,44 @@
-import { AppState, VocabWord } from '../types';
+import { AppState, FarmState, VocabWord } from '../types';
+import { normalizeFarmState } from '../data/farmData';
 
 export function hasMeaningfulProgress(state: AppState): boolean {
+  const f = state.farm;
+  const hasFarmProgress =
+    Boolean(f) && (f.totalHarvested > 0 || f.gold !== 120 || (f.animals?.length ?? 0) > 1);
   return (
     Object.keys(state.vocabProgress).length > 0 ||
     state.customWords.length > 0 ||
-    Object.keys(state.readingProgress ?? {}).length > 0
+    Object.keys(state.readingProgress ?? {}).length > 0 ||
+    hasFarmProgress
   );
+}
+
+function mergeFarmStates(localRaw: FarmState | undefined, cloudRaw: FarmState | undefined): FarmState {
+  const local = normalizeFarmState(localRaw);
+  const cloud = normalizeFarmState(cloudRaw);
+
+  const locTime = Date.parse(local.updatedAt || '');
+  const clTime = Date.parse(cloud.updatedAt || '');
+  const locScore = local.xp + local.totalHarvested * 50 + local.level * 100;
+  const clScore = cloud.xp + cloud.totalHarvested * 50 + cloud.level * 100;
+
+  let chosen: FarmState;
+  if (!Number.isNaN(locTime) && !Number.isNaN(clTime) && locTime !== clTime) {
+    chosen = locTime > clTime ? local : cloud;
+  } else {
+    chosen = locScore >= clScore ? local : cloud;
+  }
+
+  // Never lose unlocked plots when syncing between PC and phone
+  const mergedPlots = chosen.plots.map((plot, idx) => ({
+    ...plot,
+    unlocked: Boolean(local.plots[idx]?.unlocked || cloud.plots[idx]?.unlocked),
+  }));
+
+  return {
+    ...chosen,
+    plots: mergedPlots,
+  };
 }
 
 function pickNewerTimestamp(a?: string, b?: string): string | undefined {
@@ -88,5 +121,6 @@ export function mergeAppStates(local: AppState, cloud: AppState): AppState {
     customWords: Array.from(customMap.values()),
     readingProgress: mergedReading,
     activityLog: mergedActivity,
+    farm: mergeFarmStates(local.farm, cloud.farm),
   };
 }

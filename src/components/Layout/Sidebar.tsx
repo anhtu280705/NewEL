@@ -9,6 +9,7 @@ import {
   Menu,
   Moon,
   Settings,
+  Sprout,
   Sun,
   X,
 } from 'lucide-react';
@@ -38,6 +39,12 @@ const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: React.Rea
     icon: <BookOpen className="w-4 h-4 shrink-0" />,
   },
   {
+    id: 'farm',
+    label: 'Nông trại từ vựng',
+    shortLabel: 'Nông trại',
+    icon: <Sprout className="w-4 h-4 shrink-0" />,
+  },
+  {
     id: 'settings',
     label: 'Cài đặt & Sao lưu',
     shortLabel: 'Cài đặt',
@@ -57,6 +64,10 @@ export const Sidebar: React.FC = () => {
   } = useApp();
   const { user, syncStatus, setAuthModalOpen } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const ripeOrPestCount = state.farm.plots.filter(
+    (p) => p.unlocked && p.cropId && (p.stage >= p.maxStage || p.hasPest)
+  ).length;
 
   const isDark = state.settings.theme === 'dark';
   const goal = Math.max(1, state.settings.dailyVocabGoal || 15);
@@ -146,6 +157,11 @@ export const Sidebar: React.FC = () => {
                 {item.id === 'vocab' && dueWordsToday.length > 0 && (
                   <span className="ui-chip hue-pink font-mono tabular-nums shrink-0">
                     {dueWordsToday.length}
+                  </span>
+                )}
+                {item.id === 'farm' && ripeOrPestCount > 0 && (
+                  <span className="ui-chip hue-green font-mono tabular-nums shrink-0">
+                    {ripeOrPestCount}
                   </span>
                 )}
               </button>
@@ -272,7 +288,7 @@ export const Sidebar: React.FC = () => {
       )}
 
       {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-sidebar)] border-t border-[var(--border-hairline)] grid grid-cols-4 px-1 py-1.5">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-sidebar)] border-t border-[var(--border-hairline)] grid grid-cols-5 px-1 py-1.5">
         {NAV_ITEMS.map((item) => {
           const active = activeTab === item.id;
           return (
@@ -287,6 +303,9 @@ export const Sidebar: React.FC = () => {
               <span className="mt-0.5 truncate max-w-full px-1">{item.shortLabel}</span>
               {item.id === 'vocab' && dueWordsToday.length > 0 && (
                 <span className="absolute top-1 right-4 w-1.5 h-1.5 rounded-full bg-[var(--hue-pink)]" />
+              )}
+              {item.id === 'farm' && ripeOrPestCount > 0 && (
+                <span className="absolute top-1 right-4 w-1.5 h-1.5 rounded-full bg-[var(--positive)]" />
               )}
             </button>
           );

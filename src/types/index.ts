@@ -1,4 +1,4 @@
-export type TabId = 'dashboard' | 'vocab' | 'reading' | 'settings';
+export type TabId = 'dashboard' | 'vocab' | 'reading' | 'farm' | 'settings';
 
 export type VocabLevel = 'A2' | 'B1' | 'B2';
 export type VocabStatus = 'new' | 'learning' | 'mastered';
@@ -99,6 +99,80 @@ export interface ActivityDayLog {
   tasksCompleted: number;
 }
 
+export type CropId = 'turnip' | 'carrot' | 'strawberry' | 'corn' | 'pumpkin' | 'starfruit';
+export type AnimalId = 'chicken' | 'cow' | 'sheep' | 'dog';
+export type DecorId =
+  | 'windmill'
+  | 'pond'
+  | 'fence'
+  | 'sunflower'
+  | 'scarecrow'
+  | 'gazebo'
+  | 'lantern'
+  | 'apple_tree';
+export type ProduceId = CropId | 'egg' | 'milk' | 'wool';
+export type WeatherType = 'sunny' | 'rainy' | 'sunset';
+
+export interface FarmPlot {
+  index: number;
+  unlocked: boolean;
+  cropId: CropId | null;
+  topicId: string | null;
+  stage: number; // 0..maxStage
+  maxStage: number;
+  watered: boolean;
+  hasPest: boolean;
+  fertilized: boolean;
+  plantedAt?: string;
+  lastCareAt?: string;
+}
+
+export interface FarmAnimal {
+  id: string;
+  type: AnimalId;
+  name: string;
+  readyAt: number; // unix ms when produce is ready
+  hungry: boolean;
+  lastFedAt?: string;
+}
+
+export interface FarmOrderItem {
+  produceId: ProduceId;
+  count: number;
+}
+
+export interface FarmOrder {
+  id: string;
+  title: string;
+  customer: string;
+  items: FarmOrderItem[];
+  rewardGold: number;
+  rewardXp: number;
+  rewardFertilizer?: number;
+  completed: boolean;
+}
+
+export interface FarmState {
+  gold: number;
+  xp: number;
+  level: number;
+  water: number;
+  maxWater: number;
+  fertilizer: number;
+  seeds: Partial<Record<CropId, number>>;
+  produce: Partial<Record<ProduceId, number>>;
+  ownedDecors: Partial<Record<DecorId, number>>;
+  placedDecors: Record<string, DecorId>;
+  plots: FarmPlot[];
+  animals: FarmAnimal[];
+  weather: WeatherType;
+  weatherDate: string;
+  dailyOrdersDate: string;
+  dailyOrders: FarmOrder[];
+  totalHarvested: number;
+  updatedAt: string;
+}
+
 export interface AppState {
   version: number;
   settings: AppSettings;
@@ -106,4 +180,5 @@ export interface AppState {
   customWords: VocabWord[];
   readingProgress: Record<string, ReadingProgress>;
   activityLog: Record<string, ActivityDayLog>;
+  farm: FarmState;
 }
