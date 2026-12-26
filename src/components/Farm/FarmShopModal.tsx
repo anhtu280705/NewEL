@@ -28,10 +28,10 @@ export const FarmShopModal: React.FC<{
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-xl overflow-hidden border-[3px] border-[#4a2e19] bg-[#fdf3d7] text-[#2b1d14] shadow-[0_12px_32px_rgba(0,0,0,0.5)] max-h-[88vh] flex flex-col"
+        className="sdv-parchment w-full max-w-2xl rounded-xl overflow-hidden max-h-[88vh] flex flex-col"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#7c4d25] border-b-[3px] border-[#4a2e19] text-[#fef3c7] shrink-0">
+        <div className="sdv-wood-panel rounded-none border-x-0 border-t-0 flex items-center justify-between px-4 py-3 text-[#fef3c7] shrink-0">
           <div className="flex items-center gap-3">
             <span className="font-semibold text-base">🏪 Cửa hàng Nông trại</span>
             <span className="px-2 py-0.5 rounded bg-[#5c3618] border border-[#facc15]/60 font-mono text-xs text-[#fde047]">

@@ -112,10 +112,10 @@ export const FarmVocabModal: React.FC<{
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-xl overflow-hidden border-[3px] border-[#4a2e19] bg-[#fdf3d7] text-[#2b1d14] shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+        className="sdv-parchment w-full max-w-md rounded-xl overflow-hidden"
       >
         {/* Pixel Wooden Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#7c4d25] border-b-[3px] border-[#4a2e19] text-[#fef3c7]">
+        <div className="sdv-wood-panel rounded-none border-x-0 border-t-0 flex items-center justify-between px-4 py-3 text-[#fef3c7]">
           <div>
             <div className="font-semibold text-sm">{session.actionLabel}</div>
             <div className="text-[11px] text-[#fde68a] opacity-90">
