@@ -110,7 +110,8 @@ export type DecorId =
   | 'gazebo'
   | 'lantern'
   | 'apple_tree';
-export type ProduceId = CropId | 'egg' | 'milk' | 'wool';
+export type FarmZoneId = 'farm' | 'town' | 'woods';
+export type ProduceId = CropId | 'egg' | 'milk' | 'wool' | 'fish' | 'mushroom' | 'berry';
 export type WeatherType = 'sunny' | 'rainy' | 'sunset';
 
 export interface FarmPlot {

@@ -256,6 +256,9 @@ export const PRODUCE_MAP: Record<ProduceId, ProduceDef> = {
   egg: { id: 'egg', name: 'Trứng gà tươi', sellPrice: 28 },
   milk: { id: 'milk', name: 'Sữa tươi béo', sellPrice: 55 },
   wool: { id: 'wool', name: 'Len cừu mịn', sellPrice: 78 },
+  fish: { id: 'fish', name: 'Cá vàng sông', sellPrice: 68 },
+  mushroom: { id: 'mushroom', name: 'Nấm rừng đỏ', sellPrice: 42 },
+  berry: { id: 'berry', name: 'Quả mọng rừng', sellPrice: 36 },
 };
 
 export const DECOR_SLOTS = [
@@ -350,7 +353,7 @@ export function generateDailyOrders(dateStr: string, level: number): FarmOrder[]
   const pool: ProduceId[] = [
     ...unlockedCrops,
     'egg',
-    ...(level >= 2 ? (['milk'] as ProduceId[]) : []),
+    ...(level >= 2 ? (['milk', 'fish', 'mushroom', 'berry'] as ProduceId[]) : []),
     ...(level >= 3 ? (['wool'] as ProduceId[]) : []),
   ];
 

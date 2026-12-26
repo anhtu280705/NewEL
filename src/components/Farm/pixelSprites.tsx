@@ -20,6 +20,14 @@ import decorAppleTree from '../../assets/farm/decor-apple_tree.png';
 import decorGazebo from '../../assets/farm/decor-gazebo.png';
 import decorLantern from '../../assets/farm/decor-lantern.png';
 
+import charFarmer from '../../assets/farm/char-farmer.png';
+import npcBaker from '../../assets/farm/npc-baker.png';
+import npcMerchant from '../../assets/farm/npc-merchant.png';
+
+import itemFish from '../../assets/farm/item-fish.png';
+import itemMushroom from '../../assets/farm/item-mushroom.png';
+import itemBerry from '../../assets/farm/item-berry.png';
+
 const CROP_IMAGES: Record<CropId, string> = {
   turnip: cropTurnip,
   carrot: cropCarrot,
@@ -185,11 +193,73 @@ export const PestSprite: React.FC<{ className?: string }> = ({ className = 'w-6 
   </svg>
 );
 
-/** Icon for any ProduceId (crops + egg + milk + wool) */
+export type NpcId = 'baker' | 'merchant';
+
+const NPC_IMAGES: Record<NpcId, string> = {
+  baker: npcBaker,
+  merchant: npcMerchant,
+};
+
+/** Controllable player Farmer sprite */
+export const FarmerSprite: React.FC<{ className?: string }> = ({
+  className = 'w-12 h-12',
+}) => (
+  <img
+    src={charFarmer}
+    alt="Nông dân"
+    draggable={false}
+    className={`pixel-art object-contain drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
+  />
+);
+
+/** Town NPC character sprites */
+export const NpcSprite: React.FC<{
+  npcId: NpcId;
+  className?: string;
+}> = ({ npcId, className = 'w-12 h-12' }) => (
+  <img
+    src={NPC_IMAGES[npcId]}
+    alt={npcId}
+    draggable={false}
+    className={`pixel-art object-contain drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
+  />
+);
+
+/** Icon for any ProduceId (crops + egg + milk + wool + fish + mushroom + berry) */
 export const ProduceIcon: React.FC<{
   produceId: ProduceId;
   className?: string;
 }> = ({ produceId, className = 'w-6 h-6' }) => {
+  if (produceId === 'fish') {
+    return (
+      <img
+        src={itemFish}
+        alt="Cá vàng sông"
+        draggable={false}
+        className={`pixel-art object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)] ${className}`}
+      />
+    );
+  }
+  if (produceId === 'mushroom') {
+    return (
+      <img
+        src={itemMushroom}
+        alt="Nấm rừng đỏ"
+        draggable={false}
+        className={`pixel-art object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)] ${className}`}
+      />
+    );
+  }
+  if (produceId === 'berry') {
+    return (
+      <img
+        src={itemBerry}
+        alt="Quả mọng rừng"
+        draggable={false}
+        className={`pixel-art object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)] ${className}`}
+      />
+    );
+  }
   if (produceId === 'egg') {
     return (
       <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
