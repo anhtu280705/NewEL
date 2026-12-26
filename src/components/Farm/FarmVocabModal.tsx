@@ -3,6 +3,7 @@ import { CheckCircle2, Volume2, X, XCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { VocabWord } from '../../types';
 import { speakText } from '../../utils/tts';
+import { playFarmSfx } from '../../utils/farmAudio';
 
 export interface FarmQuizSession {
   actionLabel: string;
@@ -85,6 +86,7 @@ export const FarmVocabModal: React.FC<{
     setSelected(optIdx);
     const isCorrect = optIdx === current.correctIndex;
     rateVocabCard(current.word.id, isCorrect ? 'good' : 'again');
+    playFarmSfx(isCorrect ? 'quiz-correct' : 'quiz-wrong');
     if (isCorrect) setCorrectCount((c) => c + 1);
     if (state.settings.autoSpeak) {
       speakText(current.word.word, {
@@ -96,6 +98,7 @@ export const FarmVocabModal: React.FC<{
 
   const handleNext = () => {
     if (index + 1 < questions.length) {
+      playFarmSfx('ui-click');
       setIndex((i) => i + 1);
       setSelected(null);
     } else {

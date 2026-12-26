@@ -3,6 +3,7 @@ import { CheckCircle2, X } from 'lucide-react';
 import { PRODUCE_MAP } from '../../data/farmData';
 import { FarmOrder, FarmState, ProduceId } from '../../types';
 import { ProduceIcon } from './pixelSprites';
+import { playFarmSfx } from '../../utils/farmAudio';
 
 export const FarmOrdersModal: React.FC<{
   farm: FarmState;
@@ -52,7 +53,10 @@ export const FarmOrdersModal: React.FC<{
         <div className="grid grid-cols-2 gap-1 p-2 bg-[#ead7aa] border-b-2 border-[#c9a86a] shrink-0">
           <button
             type="button"
-            onClick={() => setTab('orders')}
+            onClick={() => {
+              playFarmSfx('ui-click');
+              setTab('orders');
+            }}
             className={`h-9 rounded-lg text-xs sm:text-sm font-semibold border-2 cursor-pointer ${
               tab === 'orders'
                 ? 'bg-[#fff9ea] border-[#7c4d25] text-[#3b2314]'
@@ -63,7 +67,10 @@ export const FarmOrdersModal: React.FC<{
           </button>
           <button
             type="button"
-            onClick={() => setTab('barn')}
+            onClick={() => {
+              playFarmSfx('ui-click');
+              setTab('barn');
+            }}
             className={`h-9 rounded-lg text-xs sm:text-sm font-semibold border-2 cursor-pointer ${
               tab === 'barn'
                 ? 'bg-[#fff9ea] border-[#7c4d25] text-[#3b2314]'

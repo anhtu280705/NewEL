@@ -1,5 +1,6 @@
 import { TtsAccent, TtsRate } from '../types';
 import { duckFocusAudio } from './focusAudio';
+import { duckFarmBgm } from './farmAudio';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 
@@ -45,6 +46,7 @@ function pickVoice(accent: TtsAccent): SpeechSynthesisVoice | null {
 
 export function stopSpeaking(): void {
   duckFocusAudio(false);
+  duckFarmBgm(false);
   if (!isTtsSupported()) return;
   try {
     window.speechSynthesis.cancel();
@@ -83,14 +85,17 @@ export function speakText(
 
     utterance.onstart = () => {
       duckFocusAudio(true);
+      duckFarmBgm(true);
       options?.onStart?.();
     };
     utterance.onend = () => {
       duckFocusAudio(false);
+      duckFarmBgm(false);
       options?.onEnd?.();
     };
     utterance.onerror = () => {
       duckFocusAudio(false);
+      duckFarmBgm(false);
       options?.onError?.();
     };
 

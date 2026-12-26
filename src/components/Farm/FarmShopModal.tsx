@@ -8,6 +8,7 @@ import {
 } from '../../data/farmData';
 import { AnimalId, CropId, DecorId, FarmState } from '../../types';
 import { AnimalSprite, CropSprite, DecorSprite } from './pixelSprites';
+import { playFarmSfx } from '../../utils/farmAudio';
 
 type ShopTab = 'seeds' | 'animals' | 'supplies' | 'decors';
 
@@ -61,7 +62,10 @@ export const FarmShopModal: React.FC<{
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                playFarmSfx('ui-click');
+                setTab(t.id);
+              }}
               className={`h-9 rounded-lg text-xs sm:text-sm font-semibold border-2 cursor-pointer transition-colors ${
                 tab === t.id
                   ? 'bg-[#fff9ea] border-[#7c4d25] text-[#3b2314]'
