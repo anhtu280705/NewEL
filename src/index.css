@@ -548,3 +548,157 @@
 .farm-npc-idle {
   animation: farm-npc-idle 2.4s ease-in-out infinite;
 }
+
+@keyframes farm-idle-breathe {
+  0%, 100% { transform: scaleY(1) translateY(0px); }
+  50% { transform: scaleY(1.032) scaleX(0.985) translateY(-1px); }
+}
+.farm-idle-breathe {
+  transform-origin: bottom center;
+  animation: farm-idle-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes farm-action-stoop {
+  0% { transform: translateY(0px) scaleY(1); }
+  35% { transform: translateY(4px) scaleY(0.9) scaleX(1.07); }
+  70% { transform: translateY(3px) scaleY(0.93) scaleX(1.04); }
+  100% { transform: translateY(0px) scaleY(1); }
+}
+.farm-action-stoop {
+  transform-origin: bottom center;
+  animation: farm-action-stoop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes farm-action-hop {
+  0% { transform: translateY(0px) scale(1); }
+  25% { transform: translateY(2px) scale(1.06, 0.92); }
+  55% { transform: translateY(-12px) scale(0.96, 1.06); }
+  80% { transform: translateY(1px) scale(1.04, 0.96); }
+  100% { transform: translateY(0px) scale(1); }
+}
+.farm-action-hop {
+  transform-origin: bottom center;
+  animation: farm-action-hop 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes farm-dust-puff {
+  0% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.45); }
+  100% { opacity: 0; transform: translate(-50%, -75%) scale(1.55); }
+}
+.farm-dust-puff {
+  animation: farm-dust-puff 0.42s ease-out forwards;
+}
+
+@keyframes farm-item-arc {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-10deg); }
+  20% { opacity: 1; transform: translate(-50%, -145%) scale(1.15) rotate(8deg); }
+  65% { opacity: 1; transform: translate(-50%, -175%) scale(1.05) rotate(-4deg); }
+  100% { opacity: 0; transform: translate(-50%, -215%) scale(0.9) rotate(0deg); }
+}
+.farm-item-arc {
+  animation: farm-item-arc 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes farm-float-reward {
+  0% { opacity: 0; transform: translate(-50%, 0px) scale(0.85); }
+  18% { opacity: 1; transform: translate(-50%, -14px) scale(1.06); }
+  75% { opacity: 1; transform: translate(-50%, -32px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(0.94); }
+}
+.farm-float-reward {
+  animation: farm-float-reward 1.15s ease-out forwards;
+}
+
+@keyframes farm-water-drop {
+  0% { opacity: 0; transform: translate(var(--dx, 0px), -14px) scale(0.7); }
+  25% { opacity: 1; }
+  85% { opacity: 0.95; transform: translate(var(--dx, 0px), 8px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), 12px) scale(1.4, 0.4); }
+}
+.farm-water-drop {
+  animation: farm-water-drop 0.56s ease-in forwards;
+}
+
+@keyframes farm-heart-rise {
+  0% { opacity: 0; transform: translate(-50%, 0px) scale(0.5); }
+  22% { opacity: 1; transform: translate(-50%, -12px) scale(1.18); }
+  75% { opacity: 1; transform: translate(-42%, -34px) scale(1); }
+  100% { opacity: 0; transform: translate(-58%, -48px) scale(0.85); }
+}
+.farm-heart-rise {
+  animation: farm-heart-rise 1.05s ease-out forwards;
+}
+
+@keyframes farm-hoe-swing {
+  0% { transform: rotate(-55deg) translateY(-6px); }
+  45% { transform: rotate(48deg) translateY(6px); }
+  75% { transform: rotate(34deg) translateY(4px); }
+  100% { transform: rotate(-18deg) translateY(0px); }
+}
+.farm-hoe-swing {
+  transform-origin: 20% 80%;
+  animation: farm-hoe-swing 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes farm-net-swipe {
+  0% { transform: rotate(-48deg) translate(-4px, -4px); }
+  38% { transform: rotate(42deg) translate(8px, 4px); }
+  70% { transform: rotate(-28deg) translate(-2px, 0px); }
+  100% { transform: rotate(10deg) translate(2px, 2px); }
+}
+.farm-net-swipe {
+  transform-origin: 18% 82%;
+  animation: farm-net-swipe 0.46s ease-in-out forwards;
+}
+
+@keyframes farm-rod-cast {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(6deg) translateY(1px); }
+}
+.farm-rod-cast {
+  transform-origin: 10% 70%;
+  animation: farm-rod-cast 1.25s ease-in-out infinite;
+}
+
+@keyframes farm-ripple {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.15); }
+}
+.farm-ripple {
+  animation: farm-ripple 0.95s ease-out forwards;
+}
+
+@keyframes farm-shrine-orb {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.4); }
+  30% { opacity: 1; transform: translate(var(--dx, 0px), -18px) scale(1.1); }
+  100% { opacity: 0; transform: translate(var(--dx2, 0px), -52px) scale(0.5); }
+}
+.farm-shrine-orb {
+  animation: farm-shrine-orb 1.05s ease-out forwards;
+}
+
+@keyframes farm-npc-talk-hop {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03, 0.98); }
+}
+.farm-npc-talk-hop {
+  transform-origin: bottom center;
+  animation: farm-npc-talk-hop 0.34s ease-in-out infinite;
+}
+
+@keyframes farm-dialogue-enter {
+  0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+.farm-dialogue-enter {
+  animation: farm-dialogue-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes farm-sparkle-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  35% { opacity: 1; transform: translate(var(--dx, 0px), var(--dy, -18px)) scale(1.2) rotate(45deg); }
+  100% { opacity: 0; transform: translate(var(--dx2, 0px), var(--dy2, -36px)) scale(0.3) rotate(90deg); }
+}
+.farm-sparkle-pop {
+  animation: farm-sparkle-pop 0.72s ease-out forwards;
+}

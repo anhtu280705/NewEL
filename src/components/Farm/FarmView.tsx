@@ -36,6 +36,7 @@ import {
   VocabWord,
   WeatherType,
 } from '../../types';
+import { FarmDialogueBox } from './FarmDialogueBox';
 import { FarmOrdersModal } from './FarmOrdersModal';
 import { FarmShopModal } from './FarmShopModal';
 import { FarmQuizSession, FarmVocabModal } from './FarmVocabModal';
@@ -43,6 +44,8 @@ import {
   AnimalSprite,
   CropSprite,
   DecorSprite,
+  FarmerActionKind,
+  FarmerDirection,
   FarmerSprite,
   NpcId,
   NpcSprite,
@@ -58,11 +61,38 @@ interface ToastItem {
   color: string;
 }
 
+interface DustPuff {
+  id: number;
+  x: number;
+  y: number;
+}
+
+type WorldEffectKind =
+  | 'water-splash'
+  | 'sparkles'
+  | 'hearts'
+  | 'dirt'
+  | 'ripple'
+  | 'shrine-orbs'
+  | 'item-arc'
+  | 'text';
+
+interface WorldEffect {
+  id: number;
+  x: number;
+  y: number;
+  kind: WorldEffectKind;
+  produceId?: ProduceId;
+  text?: string;
+  color?: string;
+}
+
 interface ZoneNpcDef {
   id: NpcId;
   name: string;
   role: string;
-  greeting: string;
+  greetingLines: string[];
+  tips: string[];
   x: number;
   y: number;
 }
@@ -96,7 +126,19 @@ interface PortalZone {
   arrow: string;
 }
 
-const ZONE_META: Record<FarmZoneId, { name: string; icon: string; bg: string; clamp: [number, number, number, number] }> = {
+interface PendingWalkAction {
+  x: number;
+  y: number;
+  faceToX?: number;
+  faceToY?: number;
+  threshold: number;
+  onArrive: () => void;
+}
+
+const ZONE_META: Record<
+  FarmZoneId,
+  { name: string; icon: string; bg: string; clamp: [number, number, number, number] }
+> = {
   farm: {
     name: 'Nông trại',
     icon: '🏡',
@@ -122,7 +164,15 @@ const TOWN_NPCS: ZoneNpcDef[] = [
     id: 'baker',
     name: 'Cô Lan',
     role: 'Tiệm bánh Bình Minh',
-    greeting: 'Cháu giúp cô ôn 2 từ tiếng Anh nhé, cô tặng hạt giống thơm!',
+    greetingLines: [
+      'Chào cháu! Buổi sáng thơm mùi bánh mì mới ra lò rồi đây.',
+      'Cháu giúp cô ôn 2 từ tiếng Anh nhé? Cô tặng vàng & hạt giống thơm!',
+    ],
+    tips: [
+      'Mẹo: "a piece of cake" nghĩa là dễ như ăn bánh! Ví dụ: The quiz was a piece of cake!',
+      'Mẹo: "fresh out of the oven" chỉ bánh vừa nướng xong, còn dùng để khen ý tưởng mới mẻ.',
+      'Mẹo: "bread and butter" nghĩa là nguồn thu nhập chính hoặc kỹ năng nền tảng.',
+    ],
     x: 31,
     y: 44,
   },
@@ -130,7 +180,15 @@ const TOWN_NPCS: ZoneNpcDef[] = [
     id: 'merchant',
     name: 'Anh Minh',
     role: 'Chủ quầy Chợ phiên',
-    greeting: 'Trả lời nhanh 2 từ để nhận thưởng vàng và hạt giống hiếm!',
+    greetingLines: [
+      'Chào người bạn trẻ! Hôm nay nông sản ở chợ đang được giá lắm đấy.',
+      'Trả lời nhanh 2 từ để anh tặng thưởng vàng & hạt giống hiếm nhé!',
+    ],
+    tips: [
+      'Mẹo: "reap what you sow" nghĩa là gieo nhân nào gặt quả nấy — học đều mỗi ngày sẽ giỏi!',
+      'Mẹo: "early bird catches the worm" — người dậy sớm/bắt đầu sớm luôn nắm lợi thế.',
+      'Mẹo: "make hay while the sun shines" — tận dụng lúc thuận lợi để hành động ngay.',
+    ],
     x: 68,
     y: 41,
   },
@@ -210,6 +268,24 @@ const DECOR_ANCHORS: { id: string; left: string; top: string; label: string }[] 
 const FORAGE_RESPAWN_MS = 45_000;
 const NPC_COOLDOWN_MS = 60_000;
 
+function getPlotCenter(index: number): { x: number; y: number } {
+  const col = index % 4;
+  const row = Math.floor(index / 4);
+  return {
+    x: 13.2 + (col + 0.5) * (34.0 / 4),
+    y: 49.2 + (row + 0.5) * (32.2 / 4),
+  };
+}
+
+function directionToward(fromX: number, fromY: number, toX: number, toY: number): FarmerDirection {
+  const dx = toX - fromX;
+  const dy = (toY - fromY) * 0.5625;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return dx < 0 ? 'left' : 'right';
+  }
+  return dy < 0 ? 'up' : 'down';
+}
+
 function pickPastureSpot(): { x: number; y: number } {
   const inLowerRight = Math.random() < 0.35;
   if (inLowerRight) {
@@ -228,28 +304,49 @@ export const FarmView: React.FC = () => {
   const { state, allWords, allTopics, dueWordsToday, bookmarkedWords, updateFarm } = useApp();
   const farm = state.farm;
 
-  // Ephemeral RPG exploration state (kept strictly local — never spams Supabase!)
+  // Ephemeral RPG exploration & animation state (kept strictly local — never spams Supabase!)
   const [zone, setZone] = useState<FarmZoneId>('farm');
   const [zoneFading, setZoneFading] = useState(false);
   const [playerWalking, setPlayerWalking] = useState(false);
-  const [playerFlip, setPlayerFlip] = useState(false);
+  const [playerFacing, setPlayerFacing] = useState<FarmerDirection>('down');
+  const [stepFrame, setStepFrame] = useState(0);
+  const [playerAction, setPlayerAction] = useState<FarmerActionKind | null>(null);
   const [nearbyPrompt, setNearbyPrompt] = useState<string | null>(null);
   const [walkMarker, setWalkMarker] = useState<{ x: number; y: number; key: number } | null>(null);
   const [npcReadyAt, setNpcReadyAt] = useState<Record<string, number>>({});
   const [forageReadyAt, setForageReadyAt] = useState<Record<string, number>>({});
+  const [dustPuffs, setDustPuffs] = useState<DustPuff[]>([]);
+  const [worldEffects, setWorldEffects] = useState<WorldEffect[]>([]);
+  const [bouncingAnimalId, setBouncingAnimalId] = useState<string | null>(null);
+  const [npcSpeech, setNpcSpeech] = useState<{ npcId: NpcId; text: string } | null>(null);
+  const [dialogueState, setDialogueState] = useState<{
+    npc: ZoneNpcDef;
+    lines: string[];
+  } | null>(null);
+  const tipIndexRef = useRef<Record<string, number>>({});
 
+  // Direct DOM refs for 60fps zero-re-render movement
   const playerPosRef = useRef<{ x: number; y: number }>({ x: 50, y: 41 });
+  const velRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const stageSizeRef = useRef<{ w: number; h: number }>({ w: 960, h: 540 });
   const playerDomRef = useRef<HTMLDivElement | null>(null);
   const keysRef = useRef<Set<string>>(new Set());
   const walkTargetRef = useRef<{ x: number; y: number } | null>(null);
+  const pendingActionRef = useRef<PendingWalkAction | null>(null);
   const portalLockRef = useRef<number>(0);
   const walkingStateRef = useRef(false);
-  const flipStateRef = useRef(false);
+  const facingRef = useRef<FarmerDirection>('down');
+  const stepFrameRef = useRef(0);
+  const stepFrameTimerRef = useRef(0);
+  const stepSfxAccumRef = useRef(0.22);
+  const dustAccumRef = useRef(0.16);
+  const actionTimerRef = useRef<number | null>(null);
+  const actionLockUntilRef = useRef(0);
   const nearestInteractRef = useRef<InteractableTarget | null>(null);
   const nearestLabelRef = useRef<string | null>(null);
   const mapStageRef = useRef<HTMLDivElement | null>(null);
   const markerKeyRef = useRef(0);
-  const stepAccumRef = useRef(0.22);
+  const fxIdRef = useRef(0);
   const audioUnlockedRef = useRef(false);
 
   const [tool, setTool] = useState<FarmTool>('hand');
@@ -269,7 +366,133 @@ export const FarmView: React.FC = () => {
     Record<string, { x: number; y: number; flip: boolean }>
   >({});
 
-  const modalOpen = Boolean(quizSession || shopOpen || ordersModal);
+  const modalOpen = Boolean(quizSession || shopOpen || ordersModal || dialogueState);
+
+  const applyPlayerDomTransform = useCallback((x: number, y: number) => {
+    const el = playerDomRef.current;
+    if (!el) return;
+    const { w, h } = stageSizeRef.current;
+    const px = (x / 100) * w;
+    const py = (y / 100) * h;
+    el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -82%)`;
+    el.style.zIndex = String(200 + Math.round(y * 10));
+  }, []);
+
+  // Measure map stage size via ResizeObserver for pixel-accurate translate3d movement
+  useEffect(() => {
+    const el = mapStageRef.current;
+    if (!el) return;
+    const sync = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        stageSizeRef.current = { w: rect.width, h: rect.height };
+        applyPlayerDomTransform(playerPosRef.current.x, playerPosRef.current.y);
+      }
+    };
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [applyPlayerDomTransform]);
+
+  // Clean up action timer on unmount
+  useEffect(() => {
+    return () => {
+      if (actionTimerRef.current !== null) {
+        window.clearTimeout(actionTimerRef.current);
+      }
+    };
+  }, []);
+
+  const setFacingSafe = useCallback((dir: FarmerDirection) => {
+    if (facingRef.current !== dir) {
+      facingRef.current = dir;
+      setPlayerFacing(dir);
+    }
+  }, []);
+
+  const triggerPlayerAction = useCallback(
+    (kind: FarmerActionKind | null, durationMs = 520) => {
+      if (actionTimerRef.current !== null) {
+        window.clearTimeout(actionTimerRef.current);
+        actionTimerRef.current = null;
+      }
+      setPlayerAction(kind);
+      if (kind && durationMs > 0) {
+        actionLockUntilRef.current = Date.now() + Math.min(durationMs, 480);
+        actionTimerRef.current = window.setTimeout(() => {
+          setPlayerAction(null);
+          actionTimerRef.current = null;
+        }, durationMs);
+      } else {
+        actionLockUntilRef.current = 0;
+      }
+    },
+    []
+  );
+
+  const spawnDustPuff = useCallback((x: number, y: number) => {
+    const id = ++fxIdRef.current;
+    setDustPuffs((prev) => [...prev.slice(-5), { id, x, y }]);
+    window.setTimeout(() => {
+      setDustPuffs((prev) => prev.filter((p) => p.id !== id));
+    }, 440);
+  }, []);
+
+  const spawnWorldEffect = useCallback(
+    (fx: Omit<WorldEffect, 'id'>, durationMs = 1150) => {
+      const id = ++fxIdRef.current;
+      setWorldEffects((prev) => [...prev.slice(-14), { ...fx, id }]);
+      window.setTimeout(() => {
+        setWorldEffects((prev) => prev.filter((item) => item.id !== id));
+      }, durationMs);
+    },
+    []
+  );
+
+  const showNpcBubble = useCallback((npcId: NpcId, text: string, ms = 2600) => {
+    setNpcSpeech({ npcId, text });
+    window.setTimeout(() => {
+      setNpcSpeech((prev) => (prev && prev.npcId === npcId && prev.text === text ? null : prev));
+    }, ms);
+  }, []);
+
+  const walkAndPerform = useCallback(
+    (action: PendingWalkAction) => {
+      const dist = Math.hypot(
+        playerPosRef.current.x - action.x,
+        (playerPosRef.current.y - action.y) * 0.65
+      );
+      if (dist <= action.threshold) {
+        walkTargetRef.current = null;
+        pendingActionRef.current = null;
+        if (action.faceToX !== undefined && action.faceToY !== undefined) {
+          setFacingSafe(
+            directionToward(
+              playerPosRef.current.x,
+              playerPosRef.current.y,
+              action.faceToX,
+              action.faceToY
+            )
+          );
+        }
+        action.onArrive();
+        return;
+      }
+      pendingActionRef.current = action;
+      const [minX, maxX, minY, maxY] = ZONE_META[zone].clamp;
+      const tx = Math.max(minX, Math.min(maxX, action.x));
+      const ty = Math.max(minY, Math.min(maxY, action.y));
+      walkTargetRef.current = { x: tx, y: ty };
+      const key = ++markerKeyRef.current;
+      setWalkMarker({ x: tx, y: ty, key });
+      window.setTimeout(() => {
+        setWalkMarker((prev) => (prev && prev.key === key ? null : prev));
+      }, 650);
+    },
+    [zone, setFacingSafe]
+  );
 
   const pushToast = useCallback(
     (text: string, color = 'bg-[#fae8be] border-[#6b3818] text-[#361d0b]') => {
@@ -289,7 +512,6 @@ export const FarmView: React.FC = () => {
     }
   }, [bgmEnabled, zone, farm.weather]);
 
-  // Sync BGM zone/weather transitions & cleanly stop on tab unmount
   useEffect(() => {
     if (audioUnlockedRef.current && bgmEnabled) {
       updateFarmBgm(zone, farm.weather);
@@ -347,22 +569,25 @@ export const FarmView: React.FC = () => {
       if (playSound) playFarmSfx('portal');
       portalLockRef.current = Date.now() + 950;
       walkTargetRef.current = null;
+      pendingActionRef.current = null;
+      velRef.current = { x: 0, y: 0 };
+      setDialogueState(null);
+      setNpcSpeech(null);
       setWalkMarker(null);
+      setPlayerAction(null);
       setZoneFading(true);
       keysRef.current.clear();
 
       window.setTimeout(() => {
         playerPosRef.current = { x: sx, y: sy };
         setZone(target);
-        if (playerDomRef.current) {
-          playerDomRef.current.style.left = `${sx}%`;
-          playerDomRef.current.style.top = `${sy}%`;
-        }
+        setFacingSafe(target === 'town' ? 'up' : target === 'woods' ? 'right' : 'down');
+        applyPlayerDomTransform(sx, sy);
         pushToast(`${ZONE_META[target].icon} Đã đến ${ZONE_META[target].name}`);
         window.setTimeout(() => setZoneFading(false), 180);
       }, 150);
     },
-    [zone, pushToast]
+    [zone, pushToast, applyPlayerDomTransform, setFacingSafe]
   );
 
   // Animal timers & gentle passive water refill (+1 every 90s)
@@ -465,13 +690,19 @@ export const FarmView: React.FC = () => {
     (leveledUp: boolean, newLevel: number) => {
       if (leveledUp) {
         playFarmSfx('levelup');
+        triggerPlayerAction('celebrate', 780);
+        spawnWorldEffect({
+          x: playerPosRef.current.x,
+          y: playerPosRef.current.y - 4,
+          kind: 'sparkles',
+        });
         pushToast(
           `🎉 Lên cấp Lv.${newLevel} (${getFarmerTitle(newLevel)})!`,
           'bg-[#fde047] border-[#713f12] text-[#451a03]'
         );
       }
     },
-    [pushToast]
+    [pushToast, triggerPlayerAction, spawnWorldEffect]
   );
 
   const handlePlant = (plot: FarmPlot) => {
@@ -479,11 +710,18 @@ export const FarmView: React.FC = () => {
     const owned = farm.seeds[selectedSeed] ?? 0;
     if (owned <= 0) {
       playFarmSfx('error');
-      pushToast(`Hết hạt ${crop.name}! Ghé Cửa hàng mua thêm.`, 'bg-[#fee2e2] border-[#b91c1c] text-[#7f1d1d]');
+      pushToast(
+        `Hết hạt ${crop.name}! Ghé Cửa hàng mua thêm.`,
+        'bg-[#fee2e2] border-[#b91c1c] text-[#7f1d1d]'
+      );
       setShopOpen(true);
       return;
     }
+    const pos = getPlotCenter(plot.index);
+    triggerPlayerAction('plant', 450);
     playFarmSfx('plant');
+    spawnWorldEffect({ x: pos.x, y: pos.y, kind: 'sparkles' });
+    spawnWorldEffect({ x: pos.x, y: pos.y - 3, kind: 'text', text: `🌱 Gieo ${crop.name}`, color: '#dcfce7' });
     updateFarm((prev) => ({
       ...prev,
       seeds: { ...prev.seeds, [selectedSeed]: Math.max(0, (prev.seeds[selectedSeed] ?? 0) - 1) },
@@ -510,9 +748,13 @@ export const FarmView: React.FC = () => {
     if (!plot.cropId || plot.stage >= plot.maxStage) return;
     if (farm.water <= 0) {
       playFarmSfx('error');
-      pushToast('Hết nước tưới! Bấm vào Ao cá hoặc "Ôn 3 từ (+4 Nước)".', 'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]');
+      pushToast(
+        'Hết nước tưới! Bấm vào Ao cá hoặc "Ôn 3 từ (+4 Nước)".',
+        'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
+      );
       return;
     }
+    const pos = getPlotCenter(plot.index);
     const words = pickWords(2, plot.topicId, false);
     setQuizSession({
       actionLabel: '💧 Tưới nước & Ôn từ',
@@ -520,7 +762,16 @@ export const FarmView: React.FC = () => {
       words,
       onComplete: (correct) => {
         setQuizSession(null);
+        triggerPlayerAction('water', 650);
         playFarmSfx('water');
+        spawnWorldEffect({ x: pos.x, y: pos.y, kind: 'water-splash' });
+        spawnWorldEffect({
+          x: pos.x,
+          y: pos.y - 4,
+          kind: 'text',
+          text: `💧 +Tưới! +${correct * 5}g`,
+          color: '#bae6fd',
+        });
         let didLevel = false;
         let nextLvNum = farm.level;
         updateFarm((prev) => {
@@ -554,6 +805,7 @@ export const FarmView: React.FC = () => {
 
   const handleRescuePest = (plot: FarmPlot) => {
     if (!plot.hasPest || !plot.cropId) return;
+    const pos = getPlotCenter(plot.index);
     const words = pickWords(2, plot.topicId, true);
     setQuizSession({
       actionLabel: '🐛 Bắt sâu & Cứu cây',
@@ -561,7 +813,16 @@ export const FarmView: React.FC = () => {
       words,
       onComplete: (correct) => {
         setQuizSession(null);
+        triggerPlayerAction('pest', 580);
         playFarmSfx('pest-catch');
+        spawnWorldEffect({ x: pos.x, y: pos.y, kind: 'sparkles' });
+        spawnWorldEffect({
+          x: pos.x,
+          y: pos.y - 4,
+          kind: 'text',
+          text: `🕸️ Bắt sâu! +${15 + correct * 6}g`,
+          color: '#bbf7d0',
+        });
         let didLevel = false;
         let nextLvNum = farm.level;
         updateFarm((prev) => {
@@ -575,12 +836,19 @@ export const FarmView: React.FC = () => {
             xp: lv.xp,
             plots: prev.plots.map((p) =>
               p.index === plot.index
-                ? { ...p, hasPest: false, stage: Math.min(p.maxStage, p.stage + (correct > 0 ? 1 : 0)) }
+                ? {
+                    ...p,
+                    hasPest: false,
+                    stage: Math.min(p.maxStage, p.stage + (correct > 0 ? 1 : 0)),
+                  }
                 : p
             ),
           };
         });
-        pushToast(`✨ Đã bắt sâu! +${15 + correct * 6}g`, 'bg-[#dcfce7] border-[#15803d] text-[#14532d]');
+        pushToast(
+          `✨ Đã bắt sâu! +${15 + correct * 6}g`,
+          'bg-[#dcfce7] border-[#15803d] text-[#14532d]'
+        );
         grantXpToast(didLevel, nextLvNum);
       },
     });
@@ -589,6 +857,7 @@ export const FarmView: React.FC = () => {
   const handleHarvestPlot = (plot: FarmPlot) => {
     if (!plot.cropId || plot.stage < plot.maxStage) return;
     const crop = CROP_MAP[plot.cropId];
+    const pos = getPlotCenter(plot.index);
     const words = pickWords(1, plot.topicId, false);
     setQuizSession({
       actionLabel: `🌾 Thu hoạch ${crop.name}`,
@@ -596,9 +865,19 @@ export const FarmView: React.FC = () => {
       words,
       onComplete: (correct) => {
         setQuizSession(null);
+        triggerPlayerAction('harvest', 700);
         playFarmSfx('harvest');
         const qty = correct === words.length ? 2 : 1;
         const goldBonus = correct === words.length ? 15 : 0;
+        spawnWorldEffect({ x: pos.x, y: pos.y, kind: 'item-arc', produceId: crop.id }, 950);
+        spawnWorldEffect({ x: pos.x, y: pos.y, kind: 'sparkles' });
+        spawnWorldEffect({
+          x: pos.x,
+          y: pos.y - 5,
+          kind: 'text',
+          text: `+x${qty} ${crop.name}${goldBonus ? ` +${goldBonus}g` : ''}`,
+          color: '#fef08a',
+        });
         let didLevel = false;
         let nextLvNum = farm.level;
         updateFarm((prev) => {
@@ -643,10 +922,23 @@ export const FarmView: React.FC = () => {
     if (!plot.cropId || plot.stage >= plot.maxStage) return;
     if (farm.fertilizer <= 0) {
       playFarmSfx('error');
-      pushToast('Hết phân bón! Mua thêm ở Cửa hàng hoặc hái nấm/quả mọng trong Rừng.', 'bg-[#fee2e2] border-[#b91c1c] text-[#7f1d1d]');
+      pushToast(
+        'Hết phân bón! Mua thêm ở Cửa hàng hoặc hái nấm/quả mọng trong Rừng.',
+        'bg-[#fee2e2] border-[#b91c1c] text-[#7f1d1d]'
+      );
       return;
     }
+    const pos = getPlotCenter(plot.index);
+    triggerPlayerAction('fertilize', 580);
     playFarmSfx('fertilize');
+    spawnWorldEffect({ x: pos.x, y: pos.y, kind: 'sparkles' });
+    spawnWorldEffect({
+      x: pos.x,
+      y: pos.y - 4,
+      kind: 'text',
+      text: '✨ Bón phân +1 bậc!',
+      color: '#e9d5ff',
+    });
     updateFarm((prev) => ({
       ...prev,
       fertilizer: Math.max(0, prev.fertilizer - 1),
@@ -660,97 +952,159 @@ export const FarmView: React.FC = () => {
   };
 
   const handlePlotClick = (plot: FarmPlot) => {
-    if (!plot.unlocked) {
-      const price = PLOT_UNLOCK_PRICES[plot.index] ?? 150;
-      if (farm.gold < price) {
-        playFarmSfx('error');
-        pushToast(`Cần ${price}g để khai hoang ô đất này!`, 'bg-[#fee2e2] border-[#b91c1c] text-[#7f1d1d]');
-        return;
-      }
-      playFarmSfx('dig');
-      updateFarm((prev) => ({
-        ...prev,
-        gold: prev.gold - price,
-        plots: prev.plots.map((p) => (p.index === plot.index ? { ...p, unlocked: true } : p)),
-      }));
-      pushToast(`⛏️ Đã khai hoang ô đất mới! (-${price}g)`);
-      return;
-    }
+    const pos = getPlotCenter(plot.index);
+    const standX = Math.min(92, pos.x + 5.5);
+    const standY = Math.min(90, pos.y + 3);
+    walkAndPerform({
+      x: standX,
+      y: standY,
+      faceToX: pos.x,
+      faceToY: pos.y,
+      threshold: 12,
+      onArrive: () => {
+        if (!plot.unlocked) {
+          const price = PLOT_UNLOCK_PRICES[plot.index] ?? 150;
+          if (farm.gold < price) {
+            playFarmSfx('error');
+            pushToast(
+              `Cần ${price}g để khai hoang ô đất này!`,
+              'bg-[#fee2e2] border-[#b91c1c] text-[#7f1d1d]'
+            );
+            return;
+          }
+          triggerPlayerAction('dig', 480);
+          playFarmSfx('dig');
+          spawnWorldEffect({ x: pos.x, y: pos.y, kind: 'dirt' });
+          spawnWorldEffect({
+            x: pos.x,
+            y: pos.y - 4,
+            kind: 'text',
+            text: `⛏️ Khai hoang!`,
+            color: '#fde68a',
+          });
+          updateFarm((prev) => ({
+            ...prev,
+            gold: prev.gold - price,
+            plots: prev.plots.map((p) => (p.index === plot.index ? { ...p, unlocked: true } : p)),
+          }));
+          pushToast(`⛏️ Đã khai hoang ô đất mới! (-${price}g)`);
+          return;
+        }
 
-    if (tool === 'seed') {
-      if (!plot.cropId) handlePlant(plot);
-      else pushToast('Ô đất này đang có cây trồng.');
-      return;
-    }
-    if (tool === 'water') {
-      handleWaterPlot(plot);
-      return;
-    }
-    if (tool === 'pest') {
-      if (plot.hasPest) handleRescuePest(plot);
-      else pushToast('Luống cây sạch sâu bệnh rồi!');
-      return;
-    }
-    if (tool === 'fertilize') {
-      handleFertilizePlot(plot);
-      return;
-    }
+        if (tool === 'seed') {
+          if (!plot.cropId) handlePlant(plot);
+          else pushToast('Ô đất này đang có cây trồng.');
+          return;
+        }
+        if (tool === 'water') {
+          handleWaterPlot(plot);
+          return;
+        }
+        if (tool === 'pest') {
+          if (plot.hasPest) handleRescuePest(plot);
+          else pushToast('Luống cây sạch sâu bệnh rồi!');
+          return;
+        }
+        if (tool === 'fertilize') {
+          handleFertilizePlot(plot);
+          return;
+        }
 
-    if (!plot.cropId) handlePlant(plot);
-    else if (plot.stage >= plot.maxStage) handleHarvestPlot(plot);
-    else if (plot.hasPest) handleRescuePest(plot);
-    else handleWaterPlot(plot);
+        if (!plot.cropId) handlePlant(plot);
+        else if (plot.stage >= plot.maxStage) handleHarvestPlot(plot);
+        else if (plot.hasPest) handleRescuePest(plot);
+        else handleWaterPlot(plot);
+      },
+    });
   };
 
   const handleAnimalClick = (animal: FarmAnimal) => {
     const def = ANIMAL_MAP[animal.type];
-    playFarmSfx(`animal-${animal.type}`);
-    if (!def.produceId) {
-      pushToast(`🐶 ${animal.name} đang canh vườn giúp bạn tránh sâu bệnh!`);
-      return;
-    }
-    if (nowMs < animal.readyAt) {
-      const sec = Math.max(1, Math.ceil((animal.readyAt - nowMs) / 1000));
-      pushToast(`${animal.name} sẽ cho ${def.produceName} sau ${sec} giây nữa.`);
-      return;
-    }
-    const produceId = def.produceId;
-    const words = pickWords(1, null, false);
-    setQuizSession({
-      actionLabel: `🐾 Thu hoạch ${def.produceName}`,
-      subtitle: `Ôn nhanh 1 từ cùng ${animal.name} để nhận thêm thưởng!`,
-      words,
-      onComplete: (correct) => {
-        setQuizSession(null);
-        playFarmSfx('harvest');
-        const qty = correct > 0 ? 2 : 1;
-        let didLevel = false;
-        let nextLvNum = farm.level;
-        updateFarm((prev) => {
-          const lv = addFarmXp(prev, 18);
-          didLevel = lv.leveledUp;
-          nextLvNum = lv.level;
-          return {
-            ...prev,
-            gold: prev.gold + (correct > 0 ? 12 : 0),
-            level: lv.level,
-            xp: lv.xp,
-            produce: { ...prev.produce, [produceId]: (prev.produce[produceId] ?? 0) + qty },
-            animals: prev.animals.map((a) =>
-              a.id === animal.id
-                ? { ...a, readyAt: Date.now() + def.cooldownSec * 1000, lastFedAt: new Date().toISOString() }
-                : a
-            ),
-          };
+    const coord = animalCoords[animal.id] ?? { x: 68, y: 56, flip: false };
+    walkAndPerform({
+      x: Math.max(54, coord.x - 5.5),
+      y: coord.y + 3,
+      faceToX: coord.x,
+      faceToY: coord.y,
+      threshold: 12,
+      onArrive: () => {
+        playFarmSfx(`animal-${animal.type}`);
+        triggerPlayerAction('pet', 480);
+        setBouncingAnimalId(animal.id);
+        window.setTimeout(() => {
+          setBouncingAnimalId((cur) => (cur === animal.id ? null : cur));
+        }, 620);
+        spawnWorldEffect({ x: coord.x, y: coord.y - 4, kind: 'hearts' });
+
+        if (!def.produceId) {
+          pushToast(`🐶 ${animal.name} đang canh vườn giúp bạn tránh sâu bệnh!`);
+          return;
+        }
+        if (nowMs < animal.readyAt) {
+          const sec = Math.max(1, Math.ceil((animal.readyAt - nowMs) / 1000));
+          pushToast(`${animal.name} sẽ cho ${def.produceName} sau ${sec} giây nữa.`);
+          return;
+        }
+        const produceId = def.produceId;
+        const words = pickWords(1, null, false);
+        setQuizSession({
+          actionLabel: `🐾 Thu hoạch ${def.produceName}`,
+          subtitle: `Ôn nhanh 1 từ cùng ${animal.name} để nhận thêm thưởng!`,
+          words,
+          onComplete: (correct) => {
+            setQuizSession(null);
+            triggerPlayerAction('harvest', 680);
+            playFarmSfx('harvest');
+            const qty = correct > 0 ? 2 : 1;
+            spawnWorldEffect({ x: coord.x, y: coord.y, kind: 'item-arc', produceId }, 950);
+            spawnWorldEffect({ x: coord.x, y: coord.y - 3, kind: 'hearts' });
+            spawnWorldEffect({
+              x: coord.x,
+              y: coord.y - 6,
+              kind: 'text',
+              text: `+x${qty} ${def.produceName}`,
+              color: '#fef08a',
+            });
+            let didLevel = false;
+            let nextLvNum = farm.level;
+            updateFarm((prev) => {
+              const lv = addFarmXp(prev, 18);
+              didLevel = lv.leveledUp;
+              nextLvNum = lv.level;
+              return {
+                ...prev,
+                gold: prev.gold + (correct > 0 ? 12 : 0),
+                level: lv.level,
+                xp: lv.xp,
+                produce: { ...prev.produce, [produceId]: (prev.produce[produceId] ?? 0) + qty },
+                animals: prev.animals.map((a) =>
+                  a.id === animal.id
+                    ? {
+                        ...a,
+                        readyAt: Date.now() + def.cooldownSec * 1000,
+                        lastFedAt: new Date().toISOString(),
+                      }
+                    : a
+                ),
+              };
+            });
+            pushToast(
+              `🎁 Thu hoạch x${qty} ${def.produceName}!`,
+              'bg-[#dcfce7] border-[#15803d] text-[#14532d]'
+            );
+            grantXpToast(didLevel, nextLvNum);
+          },
         });
-        pushToast(`🎁 Thu hoạch x${qty} ${def.produceName}!`, 'bg-[#dcfce7] border-[#15803d] text-[#14532d]');
-        grantXpToast(didLevel, nextLvNum);
       },
     });
   };
 
   const handleQuickRefillQuiz = useCallback(() => {
+    const waterSpot = zone === 'town' ? { x: 50, y: 49 } : { x: 57, y: 80 };
+    triggerPlayerAction('water', 520);
     playFarmSfx('water');
+    spawnWorldEffect({ x: waterSpot.x, y: waterSpot.y, kind: 'ripple' }, 950);
+    spawnWorldEffect({ x: waterSpot.x, y: waterSpot.y, kind: 'water-splash' });
     const words = pickWords(3, null, true);
     setQuizSession({
       actionLabel: '💦 Múc nước & Ôn nhanh 3 từ',
@@ -758,7 +1112,15 @@ export const FarmView: React.FC = () => {
       words,
       onComplete: (correct) => {
         setQuizSession(null);
+        triggerPlayerAction('celebrate', 600);
         playFarmSfx('coin');
+        spawnWorldEffect({
+          x: playerPosRef.current.x,
+          y: playerPosRef.current.y - 5,
+          kind: 'text',
+          text: `💧 +4 Nước  +${15 + correct * 5}g`,
+          color: '#bae6fd',
+        });
         let didLevel = false;
         let nextLvNum = farm.level;
         updateFarm((prev) => {
@@ -773,32 +1135,40 @@ export const FarmView: React.FC = () => {
             xp: lv.xp,
           };
         });
-        pushToast(`💧 +4 Nước & +${15 + correct * 5}g!`, 'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]');
+        pushToast(
+          `💧 +4 Nước & +${15 + correct * 5}g!`,
+          'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
+        );
         grantXpToast(didLevel, nextLvNum);
       },
     });
-  }, [pickWords, farm.level, updateFarm, pushToast, grantXpToast]);
+  }, [zone, pickWords, farm.level, updateFarm, pushToast, grantXpToast, triggerPlayerAction, spawnWorldEffect]);
 
-  const handleNpcTalk = useCallback(
+  const startNpcQuest = useCallback(
     (npc: ZoneNpcDef) => {
-      playFarmSfx(npc.id === 'baker' ? 'npc-talk-female' : 'npc-talk-male');
-      const ready = npcReadyAt[npc.id] ?? 0;
-      if (nowMs < ready) {
-        const sec = Math.max(1, Math.ceil((ready - nowMs) / 1000));
-        pushToast(`💬 ${npc.name} đang nghỉ ngơi, quay lại sau ${sec} giây nhé!`);
-        return;
-      }
+      setDialogueState(null);
       const words = pickWords(2, null, true);
       setQuizSession({
         actionLabel: `💬 Nhiệm vụ của ${npc.name}`,
-        subtitle: npc.greeting,
+        subtitle: npc.greetingLines[1] ?? npc.greetingLines[0],
         words,
         onComplete: (correct) => {
           setQuizSession(null);
+          triggerPlayerAction('celebrate', 760);
           playFarmSfx('harvest');
           const unlocked = FARM_CROPS.filter((c) => c.unlockLevel <= Math.max(1, farm.level));
           const giftCrop = unlocked[Math.floor(Math.random() * unlocked.length)] ?? FARM_CROPS[0];
           const goldReward = 20 + correct * 10;
+          spawnWorldEffect({ x: npc.x, y: npc.y - 4, kind: 'hearts' });
+          spawnWorldEffect({ x: npc.x, y: npc.y, kind: 'item-arc', produceId: giftCrop.id }, 950);
+          spawnWorldEffect({
+            x: npc.x,
+            y: npc.y - 7,
+            kind: 'text',
+            text: `+${goldReward}g & 1 ${giftCrop.name}!`,
+            color: '#fef08a',
+          });
+          showNpcBubble(npc.id, 'Cảm ơn cháu nhiều nhé! ❤️', 3000);
           let didLevel = false;
           let nextLvNum = farm.level;
           updateFarm((prev) => {
@@ -825,93 +1195,178 @@ export const FarmView: React.FC = () => {
         },
       });
     },
-    [npcReadyAt, nowMs, pickWords, farm.level, updateFarm, pushToast, grantXpToast]
+    [pickWords, farm.level, updateFarm, pushToast, grantXpToast, triggerPlayerAction, spawnWorldEffect, showNpcBubble]
   );
 
-  const handleFishing = useCallback(() => {
-    playFarmSfx('fish-cast');
-    const words = pickWords(2, null, false);
-    setQuizSession({
-      actionLabel: '🎣 Câu cá tại Hồ Rừng',
-      subtitle: 'Trả lời đúng để kéo lên 2 con Cá vàng sông (+15g thưởng)!',
-      words,
-      onComplete: (correct) => {
-        setQuizSession(null);
-        playFarmSfx('fish-catch');
-        const qty = correct === words.length ? 2 : 1;
-        const goldBonus = correct === words.length ? 15 : 0;
-        let didLevel = false;
-        let nextLvNum = farm.level;
-        updateFarm((prev) => {
-          const lv = addFarmXp(prev, 24);
-          didLevel = lv.leveledUp;
-          nextLvNum = lv.level;
-          return {
-            ...prev,
-            gold: prev.gold + goldBonus,
-            level: lv.level,
-            xp: lv.xp,
-            produce: {
-              ...prev.produce,
-              fish: (prev.produce.fish ?? 0) + qty,
-            },
-          };
-        });
-        pushToast(
-          `🎣 Câu được x${qty} Cá vàng sông${goldBonus ? ` (+${goldBonus}g)` : ''}!`,
-          'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
-        );
-        grantXpToast(didLevel, nextLvNum);
-      },
-    });
-  }, [pickWords, farm.level, updateFarm, pushToast, grantXpToast]);
-
-  const handleForage = useCallback(
-    (spot: ForageSpotDef) => {
-      const ready = forageReadyAt[spot.id] ?? 0;
-      if (nowMs < ready) {
-        playFarmSfx('ui-click');
-        const sec = Math.max(1, Math.ceil((ready - nowMs) / 1000));
-        pushToast(`${spot.label} đang mọc lại (${sec}s nữa)...`);
-        return;
-      }
-      const words = pickWords(1, null, false);
-      setQuizSession({
-        actionLabel: `🌿 Hái ${spot.label}`,
-        subtitle: 'Ôn 1 từ để thu hoạch & có cơ hội nhặt thêm Phân bón!',
-        words,
-        onComplete: (correct) => {
-          setQuizSession(null);
-          playFarmSfx('forage');
-          const qty = correct > 0 ? 2 : 1;
-          const gotFert = correct > 0 && Math.random() < 0.35;
-          let didLevel = false;
-          let nextLvNum = farm.level;
-          updateFarm((prev) => {
-            const lv = addFarmXp(prev, 16);
-            didLevel = lv.leveledUp;
-            nextLvNum = lv.level;
-            return {
-              ...prev,
-              level: lv.level,
-              xp: lv.xp,
-              fertilizer: prev.fertilizer + (gotFert ? 1 : 0),
-              produce: {
-                ...prev.produce,
-                [spot.produceId]: (prev.produce[spot.produceId] ?? 0) + qty,
-              },
-            };
-          });
-          setForageReadyAt((prev) => ({ ...prev, [spot.id]: Date.now() + FORAGE_RESPAWN_MS }));
-          pushToast(
-            `🌿 Nhặt được x${qty} ${spot.label}${gotFert ? ' & +1 Phân bón!' : '!'}`,
-            'bg-[#dcfce7] border-[#15803d] text-[#14532d]'
-          );
-          grantXpToast(didLevel, nextLvNum);
+  const openNpcDialogue = useCallback(
+    (npc: ZoneNpcDef) => {
+      walkAndPerform({
+        x: npc.x,
+        y: npc.y + 10,
+        faceToX: npc.x,
+        faceToY: npc.y,
+        threshold: 14,
+        onArrive: () => {
+          setFacingSafe('up');
+          const ready = nowMs >= (npcReadyAt[npc.id] ?? 0);
+          const lines = ready
+            ? npc.greetingLines
+            : [
+                `${npc.name} đang nghỉ tay một chút đây. Cháu muốn nghe thêm mẹo học tiếng Anh không?`,
+              ];
+          setDialogueState({ npc, lines });
+          showNpcBubble(npc.id, ready ? 'Chào cháu! 💬' : 'Đang nghỉ... ☕', 2200);
         },
       });
     },
-    [forageReadyAt, nowMs, pickWords, farm.level, updateFarm, pushToast, grantXpToast]
+    [walkAndPerform, setFacingSafe, nowMs, npcReadyAt, showNpcBubble]
+  );
+
+  const handleNpcAskMore = useCallback(() => {
+    setDialogueState((prev) => {
+      if (!prev) return null;
+      const idx = (tipIndexRef.current[prev.npc.id] ?? 0) % prev.npc.tips.length;
+      tipIndexRef.current[prev.npc.id] = idx + 1;
+      return {
+        npc: prev.npc,
+        lines: [prev.npc.tips[idx]],
+      };
+    });
+  }, []);
+
+  const handleFishing = useCallback(() => {
+    walkAndPerform({
+      x: 56,
+      y: 58,
+      faceToX: 72,
+      faceToY: 56,
+      threshold: 14,
+      onArrive: () => {
+        setFacingSafe('right');
+        triggerPlayerAction('fish', 0); // Hold animated fishing rod while quiz is active!
+        playFarmSfx('fish-cast');
+        spawnWorldEffect({ x: 71, y: 61, kind: 'ripple' }, 1000);
+        window.setTimeout(() => {
+          spawnWorldEffect({ x: 71, y: 61, kind: 'ripple' }, 1000);
+        }, 420);
+
+        const words = pickWords(2, null, false);
+        setQuizSession({
+          actionLabel: '🎣 Câu cá tại Hồ Rừng',
+          subtitle: 'Trả lời đúng để kéo lên 2 con Cá vàng sông (+15g thưởng)!',
+          words,
+          onComplete: (correct) => {
+            setQuizSession(null);
+            triggerPlayerAction('celebrate', 740);
+            playFarmSfx('fish-catch');
+            const qty = correct === words.length ? 2 : 1;
+            const goldBonus = correct === words.length ? 15 : 0;
+            spawnWorldEffect({ x: 72, y: 58, kind: 'ripple' }, 950);
+            spawnWorldEffect({ x: 72, y: 58, kind: 'water-splash' });
+            spawnWorldEffect({ x: 71, y: 56, kind: 'item-arc', produceId: 'fish' }, 950);
+            spawnWorldEffect({
+              x: 68,
+              y: 50,
+              kind: 'text',
+              text: `🎣 +x${qty} Cá vàng${goldBonus ? ` +${goldBonus}g` : ''}!`,
+              color: '#bae6fd',
+            });
+            let didLevel = false;
+            let nextLvNum = farm.level;
+            updateFarm((prev) => {
+              const lv = addFarmXp(prev, 24);
+              didLevel = lv.leveledUp;
+              nextLvNum = lv.level;
+              return {
+                ...prev,
+                gold: prev.gold + goldBonus,
+                level: lv.level,
+                xp: lv.xp,
+                produce: {
+                  ...prev.produce,
+                  fish: (prev.produce.fish ?? 0) + qty,
+                },
+              };
+            });
+            pushToast(
+              `🎣 Câu được x${qty} Cá vàng sông${goldBonus ? ` (+${goldBonus}g)` : ''}!`,
+              'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
+            );
+            grantXpToast(didLevel, nextLvNum);
+          },
+        });
+      },
+    });
+  }, [walkAndPerform, setFacingSafe, triggerPlayerAction, spawnWorldEffect, pickWords, farm.level, updateFarm, pushToast, grantXpToast]);
+
+  const handleForage = useCallback(
+    (spot: ForageSpotDef) => {
+      walkAndPerform({
+        x: Math.max(6, spot.x - 4.5),
+        y: spot.y + 3,
+        faceToX: spot.x,
+        faceToY: spot.y,
+        threshold: 12,
+        onArrive: () => {
+          const ready = forageReadyAt[spot.id] ?? 0;
+          if (nowMs < ready) {
+            playFarmSfx('ui-click');
+            const sec = Math.max(1, Math.ceil((ready - nowMs) / 1000));
+            pushToast(`${spot.label} đang mọc lại (${sec}s nữa)...`);
+            return;
+          }
+          const words = pickWords(1, null, false);
+          setQuizSession({
+            actionLabel: `🌿 Hái ${spot.label}`,
+            subtitle: 'Ôn 1 từ để thu hoạch & có cơ hội nhặt thêm Phân bón!',
+            words,
+            onComplete: (correct) => {
+              setQuizSession(null);
+              triggerPlayerAction('forage', 660);
+              playFarmSfx('forage');
+              const qty = correct > 0 ? 2 : 1;
+              const gotFert = correct > 0 && Math.random() < 0.35;
+              spawnWorldEffect({ x: spot.x, y: spot.y, kind: 'item-arc', produceId: spot.produceId }, 950);
+              spawnWorldEffect({ x: spot.x, y: spot.y, kind: 'sparkles' });
+              spawnWorldEffect({
+                x: spot.x,
+                y: spot.y - 5,
+                kind: 'text',
+                text: `+x${qty} ${spot.label}${gotFert ? ' +1✨' : ''}`,
+                color: '#bbf7d0',
+              });
+              let didLevel = false;
+              let nextLvNum = farm.level;
+              updateFarm((prev) => {
+                const lv = addFarmXp(prev, 16);
+                didLevel = lv.leveledUp;
+                nextLvNum = lv.level;
+                return {
+                  ...prev,
+                  level: lv.level,
+                  xp: lv.xp,
+                  fertilizer: prev.fertilizer + (gotFert ? 1 : 0),
+                  produce: {
+                    ...prev.produce,
+                    [spot.produceId]: (prev.produce[spot.produceId] ?? 0) + qty,
+                  },
+                };
+              });
+              setForageReadyAt((prev) => ({
+                ...prev,
+                [spot.id]: Date.now() + FORAGE_RESPAWN_MS,
+              }));
+              pushToast(
+                `🌿 Nhặt được x${qty} ${spot.label}${gotFert ? ' & +1 Phân bón!' : '!'}`,
+                'bg-[#dcfce7] border-[#15803d] text-[#14532d]'
+              );
+              grantXpToast(didLevel, nextLvNum);
+            },
+          });
+        },
+      });
+    },
+    [walkAndPerform, forageReadyAt, nowMs, pickWords, farm.level, updateFarm, pushToast, grantXpToast, triggerPlayerAction, spawnWorldEffect]
   );
 
   const toggleWeatherAmbiance = useCallback(() => {
@@ -921,49 +1376,68 @@ export const FarmView: React.FC = () => {
     updateFarm((prev) => ({
       ...prev,
       weather: next,
-      plots: next === 'rainy' ? prev.plots.map((p) => (p.cropId ? { ...p, watered: true } : p)) : prev.plots,
+      plots:
+        next === 'rainy' ? prev.plots.map((p) => (p.cropId ? { ...p, watered: true } : p)) : prev.plots,
     }));
   }, [farm.weather, updateFarm]);
 
   const handleShrineInteract = useCallback(() => {
-    playFarmSfx('shrine');
-    if (farm.weather === 'rainy') {
-      toggleWeatherAmbiance();
-      pushToast('☀️ Đã gọi thời tiết mới từ Đền cổ!');
-      return;
-    }
-    const words = pickWords(3, null, true);
-    setQuizSession({
-      actionLabel: '🗿 Đền Thời Tiết Cổ Đại',
-      subtitle: 'Ôn 3 từ để cầu mưa miễn phí tưới ẩm toàn bộ Nông trại!',
-      words,
-      onComplete: (correct) => {
-        setQuizSession(null);
-        playFarmSfx('water');
-        let didLevel = false;
-        let nextLvNum = farm.level;
-        updateFarm((prev) => {
-          const lv = addFarmXp(prev, 20 + correct * 5);
-          didLevel = lv.leveledUp;
-          nextLvNum = lv.level;
-          return {
-            ...prev,
-            weather: correct >= 2 ? 'rainy' : prev.weather,
-            gold: prev.gold + correct * 6,
-            level: lv.level,
-            xp: lv.xp,
-            plots:
-              correct >= 2 ? prev.plots.map((p) => (p.cropId ? { ...p, watered: true } : p)) : prev.plots,
-          };
+    walkAndPerform({
+      x: 50,
+      y: 30,
+      faceToX: 50,
+      faceToY: 18,
+      threshold: 14,
+      onArrive: () => {
+        setFacingSafe('up');
+        triggerPlayerAction('pray', 820);
+        playFarmSfx('shrine');
+        spawnWorldEffect({ x: 50, y: 20, kind: 'shrine-orbs' }, 1100);
+        if (farm.weather === 'rainy') {
+          toggleWeatherAmbiance();
+          pushToast('☀️ Đã gọi thời tiết mới từ Đền cổ!');
+          return;
+        }
+        const words = pickWords(3, null, true);
+        setQuizSession({
+          actionLabel: '🗿 Đền Thời Tiết Cổ Đại',
+          subtitle: 'Ôn 3 từ để cầu mưa miễn phí tưới ẩm toàn bộ Nông trại!',
+          words,
+          onComplete: (correct) => {
+            setQuizSession(null);
+            triggerPlayerAction('celebrate', 720);
+            playFarmSfx('water');
+            spawnWorldEffect({ x: 50, y: 19, kind: 'shrine-orbs' }, 1150);
+            let didLevel = false;
+            let nextLvNum = farm.level;
+            updateFarm((prev) => {
+              const lv = addFarmXp(prev, 20 + correct * 5);
+              didLevel = lv.leveledUp;
+              nextLvNum = lv.level;
+              return {
+                ...prev,
+                weather: correct >= 2 ? 'rainy' : prev.weather,
+                gold: prev.gold + correct * 6,
+                level: lv.level,
+                xp: lv.xp,
+                plots:
+                  correct >= 2
+                    ? prev.plots.map((p) => (p.cropId ? { ...p, watered: true } : p))
+                    : prev.plots,
+              };
+            });
+            pushToast(
+              correct >= 2
+                ? '🌧️ Đền cổ ban mưa! Toàn bộ vườn đã ẩm.'
+                : `✨ Nhận +${correct * 6}g (cần ≥2 câu đúng để gọi mưa).`,
+              'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
+            );
+            grantXpToast(didLevel, nextLvNum);
+          },
         });
-        pushToast(
-          correct >= 2 ? '🌧️ Đền cổ ban mưa! Toàn bộ vườn đã ẩm.' : `✨ Nhận +${correct * 6}g (cần ≥2 câu đúng để gọi mưa).`,
-          'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
-        );
-        grantXpToast(didLevel, nextLvNum);
       },
     });
-  }, [farm.weather, farm.level, toggleWeatherAmbiance, pickWords, updateFarm, pushToast, grantXpToast]);
+  }, [walkAndPerform, setFacingSafe, triggerPlayerAction, spawnWorldEffect, farm.weather, farm.level, toggleWeatherAmbiance, pickWords, updateFarm, pushToast, grantXpToast]);
 
   // Dynamic proximity interactables list for the current zone
   const interactables = useMemo<InteractableTarget[]>(() => {
@@ -995,9 +1469,9 @@ export const FarmView: React.FC = () => {
           id: `npc-${npc.id}`,
           x: npc.x,
           y: npc.y,
-          radius: 12,
+          radius: 13,
           label: `[E] Nói chuyện ${npc.name}`,
-          run: () => handleNpcTalk(npc),
+          run: () => openNpcDialogue(npc),
         });
       });
     } else {
@@ -1028,7 +1502,7 @@ export const FarmView: React.FC = () => {
     openOrders,
     toggleWeatherAmbiance,
     handleQuickRefillQuiz,
-    handleNpcTalk,
+    openNpcDialogue,
     handleFishing,
     handleShrineInteract,
     handleForage,
@@ -1059,6 +1533,7 @@ export const FarmView: React.FC = () => {
         e.preventDefault();
         keysRef.current.add(k);
         walkTargetRef.current = null;
+        pendingActionRef.current = null;
         return;
       }
       if (k === 'e' || e.code === 'Space') {
@@ -1096,7 +1571,7 @@ export const FarmView: React.FC = () => {
     };
   }, [modalOpen, ensureBgmStarted]);
 
-  // Silky 60fps player movement loop (direct DOM updates, zero React spam!)
+  // Smooth GPU-accelerated 60fps movement loop with velocity easing, 4-dir stride & dust puffs
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
@@ -1107,86 +1582,129 @@ export const FarmView: React.FC = () => {
 
       if (!modalOpen && !zoneFading) {
         const keys = keysRef.current;
-        let dx = 0;
-        let dy = 0;
-        if (keys.has('a') || keys.has('arrowleft')) dx -= 1;
-        if (keys.has('d') || keys.has('arrowright')) dx += 1;
-        if (keys.has('w') || keys.has('arrowup')) dy -= 1;
-        if (keys.has('s') || keys.has('arrowdown')) dy += 1;
+        const locked = Date.now() < actionLockUntilRef.current;
+        let ix = 0;
+        let iy = 0;
+        if (!locked) {
+          if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
+          if (keys.has('d') || keys.has('arrowright')) ix += 1;
+          if (keys.has('w') || keys.has('arrowup')) iy -= 1;
+          if (keys.has('s') || keys.has('arrowdown')) iy += 1;
+        }
 
-        let isMoving = false;
-        const speedX = 24; // % map width per sec
-        const speedY = 38; // % map height per sec (matches 16:9 visually)
+        const speedX = 24; // % width per sec
+        const speedY = 39; // % height per sec (matches 16:9 visually)
+        let targetVx = 0;
+        let targetVy = 0;
+        let arrivingNow: PendingWalkAction | null = null;
 
-        if (dx !== 0 || dy !== 0) {
-          const len = Math.hypot(dx, dy);
-          dx /= len;
-          dy /= len;
-          playerPosRef.current.x += dx * speedX * dt;
-          playerPosRef.current.y += dy * speedY * dt;
-          isMoving = true;
-          if (dx < -0.1) {
-            if (!flipStateRef.current) {
-              flipStateRef.current = true;
-              setPlayerFlip(true);
-            }
-          } else if (dx > 0.1) {
-            if (flipStateRef.current) {
-              flipStateRef.current = false;
-              setPlayerFlip(false);
-            }
-          }
-        } else if (walkTargetRef.current) {
+        if (ix !== 0 || iy !== 0) {
+          const len = Math.hypot(ix, iy);
+          targetVx = (ix / len) * speedX;
+          targetVy = (iy / len) * speedY;
+        } else if (!locked && walkTargetRef.current) {
           const tx = walkTargetRef.current.x;
           const ty = walkTargetRef.current.y;
-          const vx = tx - playerPosRef.current.x;
-          const vy = ty - playerPosRef.current.y;
-          const distVisual = Math.hypot(vx, vy * 0.5625);
-          if (distVisual < 1.2) {
+          const dx = tx - playerPosRef.current.x;
+          const dy = ty - playerPosRef.current.y;
+          const distVisual = Math.hypot(dx, dy * 0.5625);
+          if (distVisual < 1.35) {
             walkTargetRef.current = null;
-          } else {
-            const nx = vx / distVisual;
-            const ny = (vy * 0.5625) / distVisual;
-            playerPosRef.current.x += nx * speedX * dt;
-            playerPosRef.current.y += (ny / 0.5625) * speedX * dt;
-            isMoving = true;
-            if (vx < -0.3 && !flipStateRef.current) {
-              flipStateRef.current = true;
-              setPlayerFlip(true);
-            } else if (vx > 0.3 && flipStateRef.current) {
-              flipStateRef.current = false;
-              setPlayerFlip(false);
+            if (pendingActionRef.current) {
+              arrivingNow = pendingActionRef.current;
+              pendingActionRef.current = null;
             }
+          } else {
+            const boost = pendingActionRef.current ? 1.38 : 1.05;
+            const nx = dx / distVisual;
+            const ny = (dy * 0.5625) / distVisual;
+            targetVx = nx * speedX * boost;
+            targetVy = (ny / 0.5625) * speedX * boost;
           }
+        }
+
+        // Smooth acceleration & crisp deceleration
+        const accel = targetVx !== 0 || targetVy !== 0 ? 14 : 18;
+        const blend = 1 - Math.exp(-accel * dt);
+        velRef.current.x += (targetVx - velRef.current.x) * blend;
+        velRef.current.y += (targetVy - velRef.current.y) * blend;
+
+        const vMag = Math.hypot(velRef.current.x, velRef.current.y * 0.5625);
+        const isMoving = vMag > 1.3;
+
+        if (isMoving) {
+          playerPosRef.current.x += velRef.current.x * dt;
+          playerPosRef.current.y += velRef.current.y * dt;
+
+          const vx = velRef.current.x;
+          const vy = velRef.current.y * 0.5625;
+          if (Math.abs(vx) > Math.abs(vy) * 1.1) {
+            setFacingSafe(vx < 0 ? 'left' : 'right');
+          } else if (Math.abs(vy) > Math.abs(vx) * 1.05) {
+            setFacingSafe(vy < 0 ? 'up' : 'down');
+          }
+        } else {
+          velRef.current.x = 0;
+          velRef.current.y = 0;
         }
 
         const [minX, maxX, minY, maxY] = ZONE_META[zone].clamp;
         playerPosRef.current.x = Math.max(minX, Math.min(maxX, playerPosRef.current.x));
         playerPosRef.current.y = Math.max(minY, Math.min(maxY, playerPosRef.current.y));
 
-        if (playerDomRef.current) {
-          playerDomRef.current.style.left = `${playerPosRef.current.x}%`;
-          playerDomRef.current.style.top = `${playerPosRef.current.y}%`;
-        }
+        applyPlayerDomTransform(playerPosRef.current.x, playerPosRef.current.y);
 
         if (isMoving !== walkingStateRef.current) {
           walkingStateRef.current = isMoving;
           setPlayerWalking(isMoving);
+          if (!isMoving) {
+            stepFrameRef.current = 0;
+            setStepFrame(0);
+          }
         }
 
-        // Rhythmic footsteps matched to surface (grass/dirt vs cobblestone town plaza)
         if (isMoving) {
-          stepAccumRef.current += dt;
-          if (stepAccumRef.current >= 0.27) {
-            stepAccumRef.current = 0;
+          // 4-frame stride cycle synced closely with footsteps
+          stepFrameTimerRef.current += dt;
+          if (stepFrameTimerRef.current >= 0.135) {
+            stepFrameTimerRef.current = 0;
+            stepFrameRef.current = (stepFrameRef.current + 1) % 4;
+            setStepFrame(stepFrameRef.current);
+          }
+
+          stepSfxAccumRef.current += dt;
+          if (stepSfxAccumRef.current >= 0.27) {
+            stepSfxAccumRef.current = 0;
             playFarmSfx(zone === 'town' ? 'step-stone' : 'step-grass');
           }
+
+          dustAccumRef.current += dt;
+          if (dustAccumRef.current >= 0.22) {
+            dustAccumRef.current = 0;
+            spawnDustPuff(playerPosRef.current.x, playerPosRef.current.y + 0.5);
+          }
         } else {
-          stepAccumRef.current = 0.22;
+          stepFrameTimerRef.current = 0.08;
+          stepSfxAccumRef.current = 0.22;
+          dustAccumRef.current = 0.16;
+        }
+
+        if (arrivingNow) {
+          if (arrivingNow.faceToX !== undefined && arrivingNow.faceToY !== undefined) {
+            setFacingSafe(
+              directionToward(
+                playerPosRef.current.x,
+                playerPosRef.current.y,
+                arrivingNow.faceToX,
+                arrivingNow.faceToY
+              )
+            );
+          }
+          arrivingNow.onArrive();
         }
 
         // Check auto-portal transition when player walks onto portal glow
-        if (Date.now() > portalLockRef.current) {
+        if (Date.now() > portalLockRef.current && !pendingActionRef.current) {
           for (const portal of ZONE_PORTALS[zone]) {
             const d = Math.hypot(
               playerPosRef.current.x - portal.x,
@@ -1225,18 +1743,26 @@ export const FarmView: React.FC = () => {
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [zone, modalOpen, zoneFading, travelToZone]);
+  }, [zone, modalOpen, zoneFading, travelToZone, applyPlayerDomTransform, setFacingSafe, spawnDustPuff]);
+
+  // Clear stuck fishing rod pose if quiz is dismissed via X button
+  useEffect(() => {
+    if (!quizSession && playerAction === 'fish') {
+      setPlayerAction(null);
+    }
+  }, [quizSession, playerAction]);
 
   // Click empty ground on map to walk there!
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget && !(e.target as HTMLElement).dataset.walkable) return;
-    if (!mapStageRef.current) return;
+    if (!mapStageRef.current || dialogueState) return;
     const rect = mapStageRef.current.getBoundingClientRect();
     const rawX = ((e.clientX - rect.left) / rect.width) * 100;
     const rawY = ((e.clientY - rect.top) / rect.height) * 100;
     const [minX, maxX, minY, maxY] = ZONE_META[zone].clamp;
     const x = Math.max(minX, Math.min(maxX, rawX));
     const y = Math.max(minY, Math.min(maxY, rawY));
+    pendingActionRef.current = null;
     walkTargetRef.current = { x, y };
     const key = ++markerKeyRef.current;
     setWalkMarker({ x, y, key });
@@ -1254,6 +1780,7 @@ export const FarmView: React.FC = () => {
         pushToast('Bạn không còn món này trong kho!');
         return;
       }
+      triggerPlayerAction('plant', 420);
       playFarmSfx('plant');
       updateFarm((prev) => {
         const nextOwned = { ...prev.ownedDecors };
@@ -1389,7 +1916,10 @@ export const FarmView: React.FC = () => {
         weather: 'rainy',
         plots: prev.plots.map((p) => (p.cropId ? { ...p, watered: true } : p)),
       }));
-      pushToast('🌧️ Mưa đã rơi! Toàn bộ cây được tưới ẩm.', 'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]');
+      pushToast(
+        '🌧️ Mưa đã rơi! Toàn bộ cây được tưới ẩm.',
+        'bg-[#dbeafe] border-[#0369a1] text-[#0c4a6e]'
+      );
     }
   };
 
@@ -1397,6 +1927,7 @@ export const FarmView: React.FC = () => {
     const order = farm.dailyOrders.find((o) => o.id === orderId);
     if (!order || order.completed) return;
     playFarmSfx('levelup');
+    triggerPlayerAction('celebrate', 740);
     let didLevel = false;
     let nextLvNum = farm.level;
     updateFarm((prev) => {
@@ -1414,10 +1945,15 @@ export const FarmView: React.FC = () => {
         xp: lv.xp,
         fertilizer: prev.fertilizer + (order.rewardFertilizer ?? 0),
         produce: nextProduce,
-        dailyOrders: prev.dailyOrders.map((o) => (o.id === orderId ? { ...o, completed: true } : o)),
+        dailyOrders: prev.dailyOrders.map((o) =>
+          o.id === orderId ? { ...o, completed: true } : o
+        ),
       };
     });
-    pushToast(`🚚 Giao đơn thành công! +${order.rewardGold}g`, 'bg-[#dcfce7] border-[#15803d] text-[#14532d]');
+    pushToast(
+      `🚚 Giao đơn thành công! +${order.rewardGold}g`,
+      'bg-[#dcfce7] border-[#15803d] text-[#14532d]'
+    );
     grantXpToast(didLevel, nextLvNum);
   };
 
@@ -1457,7 +1993,10 @@ export const FarmView: React.FC = () => {
               </div>
               <div className="flex items-center gap-1.5 mt-1">
                 <div className="w-24 sm:w-32 h-2 rounded-sm bg-[#2d1607] border border-[#b67332]/50 overflow-hidden">
-                  <div className="h-full bg-[#4ade80] transition-all duration-300" style={{ width: `${xpPct}%` }} />
+                  <div
+                    className="h-full bg-[#4ade80] transition-all duration-300"
+                    style={{ width: `${xpPct}%` }}
+                  />
                 </div>
                 <span className="text-[10px] font-mono text-[#fde68a]">
                   {farm.xp}/{xpNeed} XP
@@ -1481,7 +2020,11 @@ export const FarmView: React.FC = () => {
               onClick={toggleWeatherAmbiance}
               className="px-2 py-1 rounded bg-[#562c0f] hover:bg-[#3f200b] border border-[#fef3c7]/35 cursor-pointer"
             >
-              {farm.weather === 'rainy' ? '🌧️ Mưa' : farm.weather === 'sunset' ? '🌅 Chiều' : '☀️ Nắng'}
+              {farm.weather === 'rainy'
+                ? '🌧️ Mưa'
+                : farm.weather === 'sunset'
+                ? '🌅 Chiều'
+                : '☀️ Nắng'}
             </button>
             <button
               type="button"
@@ -1553,7 +2096,12 @@ export const FarmView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: 'farm', label: 'Nông trại', icon: '🏡', badge: farm.plots.filter((p) => p.cropId && p.stage >= p.maxStage).length },
+                {
+                  id: 'farm',
+                  label: 'Nông trại',
+                  icon: '🏡',
+                  badge: farm.plots.filter((p) => p.cropId && p.stage >= p.maxStage).length,
+                },
                 { id: 'town', label: 'Thị trấn', icon: '🏘️', badge: readyNpcCount },
                 { id: 'woods', label: 'Rừng & Hồ câu', icon: '🌲', badge: readyForageCount },
               ] as const
@@ -1606,7 +2154,7 @@ export const FarmView: React.FC = () => {
             />
 
             {/* Floating Action Toasts */}
-            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5">
+            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-[1200] flex flex-col items-center gap-1.5">
               {toasts.map((t) => (
                 <div
                   key={t.id}
@@ -1621,13 +2169,13 @@ export const FarmView: React.FC = () => {
             {farm.weather === 'rainy' && (
               <>
                 <div className="pointer-events-none absolute inset-0 bg-[#1e3a5f]/35 z-10" />
-                <div className="pointer-events-none absolute inset-0 farm-rain opacity-65 z-40" />
+                <div className="pointer-events-none absolute inset-0 farm-rain opacity-65 z-[1100]" />
               </>
             )}
             {farm.weather === 'sunset' && (
               <>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#7c2d12]/35 via-[#f97316]/18 to-[#431407]/22 z-10" />
-                <div className="pointer-events-none absolute inset-0 z-40">
+                <div className="pointer-events-none absolute inset-0 z-[1100]">
                   {[
                     ['22%', '30%', '0s'],
                     ['42%', '56%', '1.1s'],
@@ -1646,12 +2194,21 @@ export const FarmView: React.FC = () => {
               </>
             )}
 
+            {/* Footstep Dust Puffs */}
+            {dustPuffs.map((p) => (
+              <span
+                key={p.id}
+                style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                className="pointer-events-none farm-dust-puff absolute w-3.5 h-2 rounded-full bg-[#fef3c7]/80 z-[180]"
+              />
+            ))}
+
             {/* Click-to-Walk Target Ripple */}
             {walkMarker && (
               <span
                 key={walkMarker.key}
                 style={{ left: `${walkMarker.x}%`, top: `${walkMarker.y}%` }}
-                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-4 rounded-full border-2 border-[#fde047] bg-[#fef08a]/30 animate-ping"
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-[185] w-7 h-4 rounded-full border-2 border-[#fde047] bg-[#fef08a]/30 animate-ping"
               />
             )}
 
@@ -1665,7 +2222,7 @@ export const FarmView: React.FC = () => {
                   travelToZone(p.targetZone, p.spawnX, p.spawnY);
                 }}
                 style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                className="farm-portal-pulse absolute z-30 px-2.5 py-1 rounded-full bg-[#47250e]/90 border-2 border-[#fde047] text-[#fef08a] text-[10px] sm:text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#713f12]"
+                className="farm-portal-pulse absolute z-[900] px-2.5 py-1 rounded-full bg-[#47250e]/90 border-2 border-[#fde047] text-[#fef08a] text-[10px] sm:text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#713f12]"
                 title={`Đi tới ${p.label}`}
               >
                 {p.arrow} {p.label}
@@ -1738,7 +2295,9 @@ export const FarmView: React.FC = () => {
                       type="button"
                       onClick={() => handleDecorSlotClick(anchor.id)}
                       style={{ left: anchor.left, top: anchor.top }}
-                      title={placed ? DECOR_MAP[placed].name : `${anchor.label} — bấm để đặt trang trí`}
+                      title={
+                        placed ? DECOR_MAP[placed].name : `${anchor.label} — bấm để đặt trang trí`
+                      }
                       className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center cursor-pointer transition-all ${
                         placed
                           ? 'hover:scale-105'
@@ -1845,6 +2404,7 @@ export const FarmView: React.FC = () => {
                   const def = ANIMAL_MAP[animal.type];
                   const coord = animalCoords[animal.id] ?? { x: 68, y: 56, flip: false };
                   const isReady = Boolean(def.produceId && nowMs >= animal.readyAt);
+                  const isBouncing = bouncingAnimalId === animal.id;
                   return (
                     <button
                       key={animal.id}
@@ -1853,9 +2413,10 @@ export const FarmView: React.FC = () => {
                       style={{
                         left: `${coord.x}%`,
                         top: `${coord.y}%`,
+                        zIndex: 200 + Math.round(coord.y * 10),
                         transition: 'left 3.2s linear, top 3.2s linear',
                       }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer flex flex-col items-center group"
+                      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer flex flex-col items-center group"
                       title={`${animal.name} (${def.name})`}
                     >
                       {isReady && def.produceId && (
@@ -1863,11 +2424,13 @@ export const FarmView: React.FC = () => {
                           <ProduceIcon produceId={def.produceId} className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                       )}
-                      <div
-                        style={{ transform: coord.flip ? 'scaleX(-1)' : 'scaleX(1)' }}
-                        className="transition-transform group-hover:scale-110"
-                      >
-                        <AnimalSprite type={animal.type} className="w-9 h-9 sm:w-12 sm:h-12" />
+                      <div className={isBouncing ? 'farm-action-hop' : ''}>
+                        <div
+                          style={{ transform: coord.flip ? 'scaleX(-1)' : 'scaleX(1)' }}
+                          className="transition-transform group-hover:scale-110"
+                        >
+                          <AnimalSprite type={animal.type} className="w-9 h-9 sm:w-12 sm:h-12" />
+                        </div>
                       </div>
                       <div className="w-7 h-1.5 -mt-1 rounded-full bg-black/25 blur-[1px]" />
                     </button>
@@ -1934,26 +2497,47 @@ export const FarmView: React.FC = () => {
 
                 {TOWN_NPCS.map((npc) => {
                   const ready = nowMs >= (npcReadyAt[npc.id] ?? 0);
-                  const secLeft = Math.max(1, Math.ceil(((npcReadyAt[npc.id] ?? 0) - nowMs) / 1000));
+                  const secLeft = Math.max(
+                    1,
+                    Math.ceil(((npcReadyAt[npc.id] ?? 0) - nowMs) / 1000)
+                  );
+                  const isTalking = dialogueState?.npc.id === npc.id;
+                  const bubbleText = npcSpeech?.npcId === npc.id ? npcSpeech.text : null;
                   return (
                     <button
                       key={npc.id}
                       type="button"
-                      onClick={() => handleNpcTalk(npc)}
-                      style={{ left: `${npc.x}%`, top: `${npc.y}%` }}
-                      className="group absolute -translate-x-1/2 -translate-y-1/2 z-25 cursor-pointer flex flex-col items-center"
+                      onClick={() => openNpcDialogue(npc)}
+                      style={{
+                        left: `${npc.x}%`,
+                        top: `${npc.y}%`,
+                        zIndex: 200 + Math.round(npc.y * 10),
+                      }}
+                      className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer flex flex-col items-center"
                       title={`${npc.name} (${npc.role})`}
                     >
-                      <span
-                        className={`mb-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold border-2 shadow ${
-                          ready
-                            ? 'farm-float bg-[#fde047] border-[#713f12] text-[#451a03]'
-                            : 'bg-[#fae8be]/90 border-[#6b3818] text-[#5c3e1f]'
-                        }`}
+                      {bubbleText ? (
+                        <span className="farm-pop mb-1 px-2 py-0.5 rounded-lg bg-[#fff9ea] border-2 border-[#6b3818] text-[#361d0b] text-[10px] font-bold whitespace-nowrap shadow-md">
+                          {bubbleText}
+                        </span>
+                      ) : (
+                        <span
+                          className={`mb-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold border-2 shadow ${
+                            ready
+                              ? 'farm-float bg-[#fde047] border-[#713f12] text-[#451a03]'
+                              : 'bg-[#fae8be]/90 border-[#6b3818] text-[#5c3e1f]'
+                          }`}
+                        >
+                          {ready ? '! Nhiệm vụ' : `💬 ${secLeft}s`}
+                        </span>
+                      )}
+                      <div
+                        className={
+                          isTalking
+                            ? 'farm-npc-talk-hop'
+                            : 'farm-npc-idle transition-transform group-hover:scale-110'
+                        }
                       >
-                        {ready ? '! Nhiệm vụ' : `💬 ${secLeft}s`}
-                      </span>
-                      <div className="farm-npc-idle transition-transform group-hover:scale-110">
                         <NpcSprite npcId={npc.id} className="w-11 h-11 sm:w-14 sm:h-14" />
                       </div>
                       <div className="w-8 h-1.5 -mt-1 rounded-full bg-black/30 blur-[1px]" />
@@ -2003,20 +2587,30 @@ export const FarmView: React.FC = () => {
 
                 {WOODS_FORAGE_SPOTS.map((spot) => {
                   const ready = nowMs >= (forageReadyAt[spot.id] ?? 0);
-                  const secLeft = Math.max(1, Math.ceil(((forageReadyAt[spot.id] ?? 0) - nowMs) / 1000));
+                  const secLeft = Math.max(
+                    1,
+                    Math.ceil(((forageReadyAt[spot.id] ?? 0) - nowMs) / 1000)
+                  );
                   return (
                     <button
                       key={spot.id}
                       type="button"
                       onClick={() => handleForage(spot)}
-                      style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                      className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer flex flex-col items-center"
+                      style={{
+                        left: `${spot.x}%`,
+                        top: `${spot.y}%`,
+                        zIndex: 200 + Math.round(spot.y * 10),
+                      }}
+                      className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer flex flex-col items-center"
                       title={ready ? `Hái ${spot.label}` : `${spot.label} (${secLeft}s)`}
                     >
                       {ready ? (
                         <>
                           <div className="farm-float transition-transform group-hover:scale-115">
-                            <ProduceIcon produceId={spot.produceId} className="w-10 h-10 sm:w-12 sm:h-12" />
+                            <ProduceIcon
+                              produceId={spot.produceId}
+                              className="w-10 h-10 sm:w-12 sm:h-12"
+                            />
                           </div>
                           <div className="w-7 h-1.5 -mt-1 rounded-full bg-black/30 blur-[1px]" />
                           <span className="mt-0.5 px-1.5 rounded bg-[#14532d]/90 border border-[#86efac] text-[#dcfce7] text-[9px] font-bold whitespace-nowrap">
@@ -2034,31 +2628,184 @@ export const FarmView: React.FC = () => {
               </>
             )}
 
-            {/* Controllable Player Farmer Character (persists visually across all 3 zones!) */}
+            {/* In-World Action Particles & Reward Arcs */}
+            {worldEffects.map((fx) => (
+              <div
+                key={fx.id}
+                style={{ left: `${fx.x}%`, top: `${fx.y}%` }}
+                className="pointer-events-none absolute z-[1050]"
+              >
+                {fx.kind === 'item-arc' && fx.produceId && (
+                  <div className="farm-item-arc">
+                    <ProduceIcon produceId={fx.produceId} className="w-9 h-9 sm:w-11 sm:h-11" />
+                  </div>
+                )}
+
+                {fx.kind === 'text' && fx.text && (
+                  <div
+                    style={{ color: fx.color ?? '#fef08a' }}
+                    className="farm-float-reward text-xs sm:text-sm font-bold whitespace-nowrap drop-shadow-[0_2px_2px_rgba(0,0,0,0.95)]"
+                  >
+                    {fx.text}
+                  </div>
+                )}
+
+                {fx.kind === 'water-splash' && (
+                  <div className="relative w-0 h-0">
+                    {[-12, -4, 4, 12, 0].map((dx, i) => (
+                      <span
+                        key={i}
+                        style={
+                          {
+                            '--dx': `${dx}px`,
+                            animationDelay: `${i * 0.06}s`,
+                          } as React.CSSProperties
+                        }
+                        className="farm-water-drop absolute w-2 h-2 rounded-full bg-[#38bdf8] border border-white/80"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {fx.kind === 'sparkles' && (
+                  <div className="relative w-0 h-0">
+                    {[
+                      [-18, -14, -30, -28, '#fef08a'],
+                      [18, -16, 30, -32, '#86efac'],
+                      [0, -22, 0, -40, '#fde047'],
+                      [-10, -8, -22, -24, '#ffffff'],
+                      [12, -8, 22, -22, '#e9d5ff'],
+                    ].map(([dx, dy, dx2, dy2, c], i) => (
+                      <span
+                        key={i}
+                        style={
+                          {
+                            '--dx': `${dx}px`,
+                            '--dy': `${dy}px`,
+                            '--dx2': `${dx2}px`,
+                            '--dy2': `${dy2}px`,
+                            backgroundColor: String(c),
+                            animationDelay: `${i * 0.04}s`,
+                          } as React.CSSProperties
+                        }
+                        className="farm-sparkle-pop absolute w-2 h-2 rotate-45 shadow"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {fx.kind === 'dirt' && (
+                  <div className="relative w-0 h-0">
+                    {[
+                      [-14, -10, -22, -2, '#92400e'],
+                      [14, -12, 24, -4, '#78350f'],
+                      [-6, -16, -10, -20, '#b45309'],
+                      [8, -14, 14, -22, '#a16207'],
+                    ].map(([dx, dy, dx2, dy2, c], i) => (
+                      <span
+                        key={i}
+                        style={
+                          {
+                            '--dx': `${dx}px`,
+                            '--dy': `${dy}px`,
+                            '--dx2': `${dx2}px`,
+                            '--dy2': `${dy2}px`,
+                            backgroundColor: String(c),
+                          } as React.CSSProperties
+                        }
+                        className="farm-sparkle-pop absolute w-2 h-2 rounded-sm"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {fx.kind === 'hearts' && (
+                  <div className="relative w-0 h-0">
+                    <span className="farm-heart-rise absolute text-base">❤️</span>
+                    <span
+                      style={{ animationDelay: '0.18s', left: '12px' }}
+                      className="farm-heart-rise absolute text-xs"
+                    >
+                      💖
+                    </span>
+                  </div>
+                )}
+
+                {fx.kind === 'ripple' && (
+                  <span className="farm-ripple absolute w-12 h-6 rounded-full border-2 border-[#e0f2fe]" />
+                )}
+
+                {fx.kind === 'shrine-orbs' && (
+                  <div className="relative w-0 h-0">
+                    {[
+                      ['-18px', '-26px', '#7dd3fc'],
+                      ['18px', '28px', '#fde047'],
+                      ['0px', '4px', '#bae6fd'],
+                      ['-8px', '-14px', '#fef08a'],
+                    ].map(([dx, dx2, c], i) => (
+                      <span
+                        key={i}
+                        style={
+                          {
+                            '--dx': dx,
+                            '--dx2': dx2,
+                            backgroundColor: c,
+                            animationDelay: `${i * 0.1}s`,
+                          } as React.CSSProperties
+                        }
+                        className="farm-shrine-orb absolute w-2.5 h-2.5 rounded-full shadow-[0_0_10px_#7dd3fc]"
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* GPU-accelerated 4-Direction Controllable Farmer Character */}
             <div
               ref={playerDomRef}
-              style={{ left: `${playerPosRef.current.x}%`, top: `${playerPosRef.current.y}%` }}
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-[82%] z-30 flex flex-col items-center"
+              style={{
+                left: 0,
+                top: 0,
+                willChange: 'transform',
+                zIndex: 200 + Math.round(playerPosRef.current.y * 10),
+              }}
+              className="pointer-events-none absolute flex flex-col items-center"
             >
-              {nearbyPrompt && (
+              {nearbyPrompt && !dialogueState && (
                 <div className="mb-1 px-2 py-0.5 rounded-full bg-[#47250e]/95 border border-[#fde047] text-[#fef08a] text-[10px] font-bold whitespace-nowrap shadow-md">
                   {nearbyPrompt}
                 </div>
               )}
-              <div
-                style={{ transform: playerFlip ? 'scaleX(-1)' : 'scaleX(1)' }}
-                className="transition-transform duration-100"
-              >
-                <div className={playerWalking ? 'farm-walk-bob' : ''}>
-                  <FarmerSprite className="w-11 h-11 sm:w-14 sm:h-14" />
-                </div>
-              </div>
+              <FarmerSprite
+                facing={playerFacing}
+                walking={playerWalking}
+                stepFrame={stepFrame}
+                action={playerAction}
+                className="w-11 h-11 sm:w-14 sm:h-14"
+              />
               <div className="w-8 h-2 -mt-1 rounded-full bg-black/35 blur-[1px]" />
             </div>
 
+            {/* Authentic Stardew Valley RPG Dialogue Box Overlay */}
+            {dialogueState && (
+              <FarmDialogueBox
+                npc={dialogueState.npc}
+                lines={dialogueState.lines}
+                questReady={nowMs >= (npcReadyAt[dialogueState.npc.id] ?? 0)}
+                cooldownSec={Math.max(
+                  1,
+                  Math.ceil(((npcReadyAt[dialogueState.npc.id] ?? 0) - nowMs) / 1000)
+                )}
+                onAcceptQuest={() => startNpcQuest(dialogueState.npc)}
+                onAskMore={handleNpcAskMore}
+                onClose={() => setDialogueState(null)}
+              />
+            )}
+
             {/* Smooth Zone Transition Fade Curtain */}
             <div
-              className={`pointer-events-none absolute inset-0 bg-[#1c1108] z-50 transition-opacity duration-200 ${
+              className={`pointer-events-none absolute inset-0 bg-[#1c1108] z-[1300] transition-opacity duration-200 ${
                 zoneFading ? 'opacity-90' : 'opacity-0'
               }`}
             />
@@ -2066,14 +2813,20 @@ export const FarmView: React.FC = () => {
         </div>
 
         {/* Sleek Bottom Control Hint Pill */}
-        <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-40 hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
-          <span>Di chuyển: <b>WASD / Phím mũi tên</b> hoặc <b>bấm lên đất</b></span>
-          <span className="opacity-50">•</span>
-          <span>Tương tác: <b>Click / Phím E</b></span>
-        </div>
+        {!dialogueState && (
+          <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-[1150] hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
+            <span>
+              Di chuyển: <b>WASD / Phím mũi tên</b> hoặc <b>bấm lên đất</b>
+            </span>
+            <span className="opacity-50">•</span>
+            <span>
+              Tương tác: <b>Click / Phím E</b>
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* Bottom Stardew Valley Wooden Hotbar (tools for farming on farm, compact summary elsewhere) */}
+      {/* Bottom Stardew Valley Wooden Hotbar */}
       <div className="sdv-wood-panel rounded-xl p-2.5 space-y-2">
         {zone === 'farm' ? (
           <>
@@ -2098,7 +2851,9 @@ export const FarmView: React.FC = () => {
                       setTool(t.id);
                     }}
                     className={`relative h-12 rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all text-[#361d0b] ${
-                      active ? 'sdv-slot-active -translate-y-0.5' : 'sdv-slot opacity-90 hover:opacity-100'
+                      active
+                        ? 'sdv-slot-active -translate-y-0.5'
+                        : 'sdv-slot opacity-90 hover:opacity-100'
                     }`}
                   >
                     <span className="absolute top-0.5 left-1.5 text-[9px] font-mono font-bold opacity-70">
@@ -2191,7 +2946,9 @@ export const FarmView: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#fef3c7]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-[#fde047]">🏘️ Quảng trường Thị trấn:</span>
-              <span>Trò chuyện <b>Cô Lan</b> &amp; <b>Anh Minh</b> để nhận nhiệm vụ ôn từ tặng vàng &amp; hạt giống miễn phí!</span>
+              <span>
+                Trò chuyện <b>Cô Lan</b> &amp; <b>Anh Minh</b> để nghe mẹo tiếng Anh &amp; nhận nhiệm vụ tặng vàng + hạt giống!
+              </span>
             </div>
             <button
               type="button"
@@ -2209,12 +2966,15 @@ export const FarmView: React.FC = () => {
                 <ProduceIcon produceId="fish" className="w-5 h-5" /> x{farm.produce.fish ?? 0}
               </span>
               <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="mushroom" className="w-5 h-5" /> x{farm.produce.mushroom ?? 0}
+                <ProduceIcon produceId="mushroom" className="w-5 h-5" /> x
+                {farm.produce.mushroom ?? 0}
               </span>
               <span className="inline-flex items-center gap-1">
                 <ProduceIcon produceId="berry" className="w-5 h-5" /> x{farm.produce.berry ?? 0}
               </span>
-              <span className="opacity-80 hidden md:inline">• Câu cá ở Bến gỗ, hái nấm/quả mọng, cầu mưa tại Đền cổ!</span>
+              <span className="opacity-80 hidden md:inline">
+                • Câu cá ở Bến gỗ, hái nấm/quả mọng, cầu mưa tại Đền cổ!
+              </span>
             </div>
             <button
               type="button"

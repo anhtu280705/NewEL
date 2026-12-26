@@ -20,7 +20,14 @@ import decorAppleTree from '../../assets/farm/decor-apple_tree.png';
 import decorGazebo from '../../assets/farm/decor-gazebo.png';
 import decorLantern from '../../assets/farm/decor-lantern.png';
 
-import charFarmer from '../../assets/farm/char-farmer.png';
+import charFarmerDown0 from '../../assets/farm/char-farmer-down-0.png';
+import charFarmerDown1 from '../../assets/farm/char-farmer-down-1.png';
+import charFarmerDown2 from '../../assets/farm/char-farmer-down-2.png';
+import charFarmerUp0 from '../../assets/farm/char-farmer-up-0.png';
+import charFarmerUp1 from '../../assets/farm/char-farmer-up-1.png';
+import charFarmerSide1 from '../../assets/farm/char-farmer-side-1.png';
+import charFarmerSide2 from '../../assets/farm/char-farmer-side-2.png';
+import charFarmerAction from '../../assets/farm/char-farmer-action.png';
 import npcBaker from '../../assets/farm/npc-baker.png';
 import npcMerchant from '../../assets/farm/npc-merchant.png';
 
@@ -194,23 +201,196 @@ export const PestSprite: React.FC<{ className?: string }> = ({ className = 'w-6 
 );
 
 export type NpcId = 'baker' | 'merchant';
+export type FarmerDirection = 'down' | 'up' | 'left' | 'right';
+export type FarmerActionKind =
+  | 'plant'
+  | 'water'
+  | 'harvest'
+  | 'forage'
+  | 'dig'
+  | 'pest'
+  | 'fertilize'
+  | 'fish'
+  | 'pet'
+  | 'pray'
+  | 'celebrate';
 
 const NPC_IMAGES: Record<NpcId, string> = {
   baker: npcBaker,
   merchant: npcMerchant,
 };
 
-/** Controllable player Farmer sprite */
-export const FarmerSprite: React.FC<{ className?: string }> = ({
+/** 4-direction animated Farmer sprite with pixel tool overlays for actions */
+export const FarmerSprite: React.FC<{
+  className?: string;
+  facing?: FarmerDirection;
+  walking?: boolean;
+  stepFrame?: number;
+  action?: FarmerActionKind | null;
+}> = ({
   className = 'w-12 h-12',
-}) => (
-  <img
-    src={charFarmer}
-    alt="Nông dân"
-    draggable={false}
-    className={`pixel-art object-contain drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
-  />
-);
+  facing = 'down',
+  walking = false,
+  stepFrame = 0,
+  action = null,
+}) => {
+  let src = charFarmerDown0;
+  let mirror = false;
+
+  if (
+    action === 'harvest' ||
+    action === 'forage' ||
+    action === 'celebrate' ||
+    action === 'pray'
+  ) {
+    src = charFarmerAction;
+  } else if (facing === 'up') {
+    if (walking && stepFrame % 2 === 1) {
+      src = charFarmerUp1;
+      mirror = stepFrame % 4 === 3;
+    } else {
+      src = charFarmerUp0;
+    }
+  } else if (facing === 'left' || facing === 'right') {
+    mirror = facing === 'left';
+    if (walking) {
+      src = stepFrame % 2 === 0 ? charFarmerSide1 : charFarmerSide2;
+    } else {
+      src = charFarmerSide1;
+    }
+  } else {
+    if (walking) {
+      const cycle = [charFarmerDown1, charFarmerDown0, charFarmerDown2, charFarmerDown0];
+      src = cycle[stepFrame % 4];
+    } else {
+      src = charFarmerDown0;
+    }
+  }
+
+  let motionCls = '';
+  if (action === 'harvest' || action === 'forage' || action === 'celebrate') {
+    motionCls = 'farm-action-hop';
+  } else if (
+    action === 'plant' ||
+    action === 'water' ||
+    action === 'dig' ||
+    action === 'pet'
+  ) {
+    motionCls = 'farm-action-stoop';
+  } else if (!walking && !action) {
+    motionCls = 'farm-idle-breathe';
+  }
+
+  const toolSideCls = facing === 'left' ? '-left-6 scale-x-[-1]' : '-right-6';
+
+  return (
+    <div className="relative inline-flex items-end justify-center">
+      <div className={motionCls}>
+        <img
+          src={src}
+          alt="Nông dân"
+          draggable={false}
+          style={{ transform: mirror ? 'scaleX(-1)' : 'scaleX(1)' }}
+          className={`pixel-art object-contain drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
+        />
+      </div>
+
+      {/* Animated Pixel Tool Overlays */}
+      {action === 'water' && (
+        <div
+          className={`pointer-events-none absolute bottom-1 ${toolSideCls} z-20 flex flex-col items-center`}
+        >
+          <svg
+            viewBox="0 0 18 14"
+            shapeRendering="crispEdges"
+            className="w-8 h-6 pixel-art -rotate-12 drop-shadow"
+          >
+            <rect x="4" y="5" width="8" height="7" fill="#334155" />
+            <rect x="5" y="6" width="6" height="5" fill="#94a3b8" />
+            <rect x="5" y="6" width="6" height="1" fill="#e2e8f0" />
+            <rect x="1" y="6" width="3" height="2" fill="#475569" />
+            <rect x="1" y="8" width="3" height="3" fill="#64748b" />
+            <rect x="12" y="4" width="4" height="2" fill="#64748b" />
+            <rect x="15" y="3" width="2" height="4" fill="#38bdf8" />
+          </svg>
+          <div className="relative w-6 h-4 -mt-1 ml-3">
+            <span
+              className="farm-water-drop absolute w-1.5 h-1.5 rounded-full bg-[#38bdf8]"
+              style={{ '--dx': '0px' } as React.CSSProperties}
+            />
+            <span
+              className="farm-water-drop absolute w-1.5 h-1.5 rounded-full bg-[#bae6fd]"
+              style={{ '--dx': '5px', animationDelay: '0.1s' } as React.CSSProperties}
+            />
+            <span
+              className="farm-water-drop absolute w-1.5 h-1.5 rounded-full bg-[#0ea5e9]"
+              style={{ '--dx': '-3px', animationDelay: '0.18s' } as React.CSSProperties}
+            />
+          </div>
+        </div>
+      )}
+
+      {action === 'dig' && (
+        <svg
+          viewBox="0 0 16 16"
+          shapeRendering="crispEdges"
+          className={`pointer-events-none absolute bottom-3 ${toolSideCls} w-8 h-8 pixel-art farm-hoe-swing z-20 drop-shadow`}
+        >
+          <rect x="3" y="11" width="2" height="3" fill="#5c3114" />
+          <rect x="5" y="9" width="2" height="3" fill="#8b4d23" />
+          <rect x="7" y="7" width="2" height="3" fill="#a86432" />
+          <rect x="9" y="5" width="2" height="3" fill="#8b4d23" />
+          <rect x="10" y="2" width="5" height="3" fill="#475569" />
+          <rect x="11" y="3" width="4" height="3" fill="#cbd5e1" />
+          <rect x="13" y="5" width="2" height="2" fill="#94a3b8" />
+        </svg>
+      )}
+
+      {action === 'pest' && (
+        <svg
+          viewBox="0 0 18 18"
+          shapeRendering="crispEdges"
+          className={`pointer-events-none absolute bottom-3 ${toolSideCls} w-9 h-9 pixel-art farm-net-swipe z-20 drop-shadow`}
+        >
+          <rect x="2" y="12" width="2" height="4" fill="#5c3114" />
+          <rect x="4" y="10" width="2" height="3" fill="#a86432" />
+          <rect x="6" y="8" width="2" height="3" fill="#8b4d23" />
+          <rect x="8" y="3" width="8" height="6" fill="#e2e8f0" />
+          <rect x="9" y="4" width="6" height="4" fill="#dcfce7" />
+          <rect x="8" y="2" width="8" height="1" fill="#16a34a" />
+          <rect x="8" y="9" width="8" height="1" fill="#16a34a" />
+        </svg>
+      )}
+
+      {action === 'fish' && (
+        <svg
+          viewBox="0 0 42 26"
+          shapeRendering="crispEdges"
+          className="pointer-events-none absolute bottom-1 -right-12 sm:-right-16 w-20 sm:w-24 h-12 sm:h-14 pixel-art farm-rod-cast z-20 drop-shadow"
+        >
+          <rect x="0" y="12" width="5" height="2" fill="#5c3114" />
+          <rect x="4" y="11" width="6" height="2" fill="#8b4d23" />
+          <rect x="10" y="9" width="6" height="2" fill="#a86432" />
+          <rect x="16" y="7" width="6" height="2" fill="#b67332" />
+          <rect x="22" y="5" width="7" height="2" fill="#d99f5e" />
+          {/* Fishing line & bobber */}
+          <rect x="28" y="7" width="1" height="14" fill="#f8fafc" opacity="0.9" />
+          <rect x="26" y="20" width="5" height="2" fill="#ef4444" />
+          <rect x="26" y="22" width="5" height="2" fill="#f8fafc" />
+          <rect x="24" y="23" width="9" height="1" fill="#bae6fd" opacity="0.7" />
+        </svg>
+      )}
+
+      {(action === 'plant' || action === 'fertilize') && (
+        <div
+          className={`pointer-events-none absolute bottom-2 ${toolSideCls} z-20 flex items-center gap-0.5 text-sm`}
+        >
+          <span className="animate-bounce">{action === 'plant' ? '🌱' : '✨'}</span>
+        </div>
+      )}
+    </div>
+  );
+};
 
 /** Town NPC character sprites */
 export const NpcSprite: React.FC<{
