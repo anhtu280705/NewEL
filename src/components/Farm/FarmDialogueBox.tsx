@@ -82,7 +82,7 @@ export const FarmDialogueBox: React.FC<{
     <div
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
-      className="farm-dialogue-enter absolute inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-4 z-50"
+      className="farm-dialogue-enter absolute inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-4 z-[245]"
     >
       <div
         onClick={advanceDialogue}

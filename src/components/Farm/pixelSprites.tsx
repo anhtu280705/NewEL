@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimalId, CropId, DecorId, ProduceId } from '../../types';
 
 import cropTurnip from '../../assets/farm/crop-turnip.png';
@@ -215,12 +215,23 @@ export type FarmerActionKind =
   | 'pray'
   | 'celebrate';
 
+export const FARMER_SPRITE_URLS: string[] = [
+  charFarmerDown0,
+  charFarmerDown1,
+  charFarmerDown2,
+  charFarmerUp0,
+  charFarmerUp1,
+  charFarmerSide1,
+  charFarmerSide2,
+  charFarmerAction,
+];
+
 const NPC_IMAGES: Record<NpcId, string> = {
   baker: npcBaker,
   merchant: npcMerchant,
 };
 
-/** 4-direction animated Farmer sprite with pixel tool overlays for actions */
+/** 4-direction self-animated Farmer sprite with pixel tool overlays for actions */
 export const FarmerSprite: React.FC<{
   className?: string;
   facing?: FarmerDirection;
@@ -231,11 +242,26 @@ export const FarmerSprite: React.FC<{
   className = 'w-12 h-12',
   facing = 'down',
   walking = false,
-  stepFrame = 0,
+  stepFrame,
   action = null,
 }) => {
+  const [internalFrame, setInternalFrame] = useState(0);
+
+  useEffect(() => {
+    if (!walking || stepFrame !== undefined) {
+      setInternalFrame(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setInternalFrame((f) => (f + 1) % 4);
+    }, 125);
+    return () => window.clearInterval(id);
+  }, [walking, stepFrame]);
+
+  const frame = stepFrame ?? internalFrame;
   let src = charFarmerDown0;
   let mirror = false;
+  let strideLift = false;
 
   if (
     action === 'harvest' ||
@@ -244,27 +270,28 @@ export const FarmerSprite: React.FC<{
     action === 'pray'
   ) {
     src = charFarmerAction;
-  } else if (facing === 'up') {
-    if (walking && stepFrame % 2 === 1) {
-      src = charFarmerUp1;
-      mirror = stepFrame % 4 === 3;
-    } else {
-      src = charFarmerUp0;
-    }
-  } else if (facing === 'left' || facing === 'right') {
+  } else if (action === 'fish') {
+    src = charFarmerSide1;
     mirror = facing === 'left';
-    if (walking) {
-      src = stepFrame % 2 === 0 ? charFarmerSide1 : charFarmerSide2;
+  } else if (walking) {
+    strideLift = frame % 2 === 1;
+    if (facing === 'up') {
+      if (frame % 2 === 1) {
+        src = charFarmerUp1;
+        mirror = frame % 4 === 3;
+      } else {
+        src = charFarmerUp0;
+      }
+    } else if (facing === 'left' || facing === 'right') {
+      mirror = facing === 'left';
+      src = frame % 2 === 0 ? charFarmerSide1 : charFarmerSide2;
     } else {
-      src = charFarmerSide1;
+      const cycle = [charFarmerDown1, charFarmerDown0, charFarmerDown2, charFarmerDown0];
+      src = cycle[frame % 4];
     }
   } else {
-    if (walking) {
-      const cycle = [charFarmerDown1, charFarmerDown0, charFarmerDown2, charFarmerDown0];
-      src = cycle[stepFrame % 4];
-    } else {
-      src = charFarmerDown0;
-    }
+    // Clean feet-together standing idle pose (never freeze mid-stride with legs wide!)
+    src = facing === 'up' ? charFarmerUp0 : charFarmerDown0;
   }
 
   let motionCls = '';
@@ -282,6 +309,7 @@ export const FarmerSprite: React.FC<{
   }
 
   const toolSideCls = facing === 'left' ? '-left-6 scale-x-[-1]' : '-right-6';
+  const imgTransform = `${mirror ? 'scaleX(-1)' : 'scaleX(1)'}${strideLift ? ' translateY(-2px)' : ''}`;
 
   return (
     <div className="relative inline-flex items-end justify-center">
@@ -290,7 +318,7 @@ export const FarmerSprite: React.FC<{
           src={src}
           alt="Nông dân"
           draggable={false}
-          style={{ transform: mirror ? 'scaleX(-1)' : 'scaleX(1)' }}
+          style={{ transform: imgTransform }}
           className={`pixel-art object-contain drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
         />
       </div>

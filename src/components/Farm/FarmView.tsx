@@ -44,6 +44,7 @@ import {
   AnimalSprite,
   CropSprite,
   DecorSprite,
+  FARMER_SPRITE_URLS,
   FarmerActionKind,
   FarmerDirection,
   FarmerSprite,
@@ -59,12 +60,6 @@ interface ToastItem {
   id: number;
   text: string;
   color: string;
-}
-
-interface DustPuff {
-  id: number;
-  x: number;
-  y: number;
 }
 
 type WorldEffectKind =
@@ -309,13 +304,11 @@ export const FarmView: React.FC = () => {
   const [zoneFading, setZoneFading] = useState(false);
   const [playerWalking, setPlayerWalking] = useState(false);
   const [playerFacing, setPlayerFacing] = useState<FarmerDirection>('down');
-  const [stepFrame, setStepFrame] = useState(0);
   const [playerAction, setPlayerAction] = useState<FarmerActionKind | null>(null);
   const [nearbyPrompt, setNearbyPrompt] = useState<string | null>(null);
   const [walkMarker, setWalkMarker] = useState<{ x: number; y: number; key: number } | null>(null);
   const [npcReadyAt, setNpcReadyAt] = useState<Record<string, number>>({});
   const [forageReadyAt, setForageReadyAt] = useState<Record<string, number>>({});
-  const [dustPuffs, setDustPuffs] = useState<DustPuff[]>([]);
   const [worldEffects, setWorldEffects] = useState<WorldEffect[]>([]);
   const [bouncingAnimalId, setBouncingAnimalId] = useState<string | null>(null);
   const [npcSpeech, setNpcSpeech] = useState<{ npcId: NpcId; text: string } | null>(null);
@@ -330,18 +323,18 @@ export const FarmView: React.FC = () => {
   const velRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const stageSizeRef = useRef<{ w: number; h: number }>({ w: 960, h: 540 });
   const playerDomRef = useRef<HTMLDivElement | null>(null);
+  const dustLayerRef = useRef<HTMLDivElement | null>(null);
   const keysRef = useRef<Set<string>>(new Set());
   const walkTargetRef = useRef<{ x: number; y: number } | null>(null);
   const pendingActionRef = useRef<PendingWalkAction | null>(null);
   const portalLockRef = useRef<number>(0);
   const walkingStateRef = useRef(false);
   const facingRef = useRef<FarmerDirection>('down');
-  const stepFrameRef = useRef(0);
-  const stepFrameTimerRef = useRef(0);
   const stepSfxAccumRef = useRef(0.22);
   const dustAccumRef = useRef(0.16);
   const actionTimerRef = useRef<number | null>(null);
   const actionLockUntilRef = useRef(0);
+  const fadeTimerRef = useRef<number | null>(null);
   const nearestInteractRef = useRef<InteractableTarget | null>(null);
   const nearestLabelRef = useRef<string | null>(null);
   const mapStageRef = useRef<HTMLDivElement | null>(null);
@@ -375,8 +368,36 @@ export const FarmView: React.FC = () => {
     const px = (x / 100) * w;
     const py = (y / 100) * h;
     el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -82%)`;
-    el.style.zIndex = String(200 + Math.round(y * 10));
+    el.style.zIndex = String(100 + Math.round(y));
   }, []);
+
+  // Preload & decode all 3 zone backgrounds + 8 farmer frames once for 0ms switching!
+  useEffect(() => {
+    const urls = [farmMapBg, townMapBg, woodsMapBg, ...FARMER_SPRITE_URLS];
+    urls.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+      img.decode?.().catch(() => {});
+    });
+  }, []);
+
+  // Ensure Farmer DOM transform stays synced on zone change
+  useEffect(() => {
+    applyPlayerDomTransform(playerPosRef.current.x, playerPosRef.current.y);
+  }, [zone, applyPlayerDomTransform]);
+
+  // Immediately halt Farmer movement & velocity when any modal or dialogue opens
+  useEffect(() => {
+    if (!modalOpen) return;
+    keysRef.current.clear();
+    velRef.current = { x: 0, y: 0 };
+    walkTargetRef.current = null;
+    pendingActionRef.current = null;
+    if (walkingStateRef.current) {
+      walkingStateRef.current = false;
+      setPlayerWalking(false);
+    }
+  }, [modalOpen]);
 
   // Measure map stage size via ResizeObserver for pixel-accurate translate3d movement
   useEffect(() => {
@@ -396,11 +417,14 @@ export const FarmView: React.FC = () => {
     return () => ro.disconnect();
   }, [applyPlayerDomTransform]);
 
-  // Clean up action timer on unmount
+  // Clean up action & fade timers on unmount
   useEffect(() => {
     return () => {
       if (actionTimerRef.current !== null) {
         window.clearTimeout(actionTimerRef.current);
+      }
+      if (fadeTimerRef.current !== null) {
+        window.clearTimeout(fadeTimerRef.current);
       }
     };
   }, []);
@@ -432,11 +456,17 @@ export const FarmView: React.FC = () => {
     []
   );
 
+  // Direct DOM dust puff spawning (0 React re-renders during running!)
   const spawnDustPuff = useCallback((x: number, y: number) => {
-    const id = ++fxIdRef.current;
-    setDustPuffs((prev) => [...prev.slice(-5), { id, x, y }]);
+    const layer = dustLayerRef.current;
+    if (!layer) return;
+    const span = document.createElement('span');
+    span.className = 'farm-dust-puff absolute w-3.5 h-2 rounded-full bg-[#fef3c7]/80';
+    span.style.left = `${x}%`;
+    span.style.top = `${y}%`;
+    layer.appendChild(span);
     window.setTimeout(() => {
-      setDustPuffs((prev) => prev.filter((p) => p.id !== id));
+      if (span.parentNode) span.parentNode.removeChild(span);
     }, 440);
   }, []);
 
@@ -567,25 +597,33 @@ export const FarmView: React.FC = () => {
         spawnX !== undefined && spawnY !== undefined ? [spawnX, spawnY] : defaultSpawn[target];
 
       if (playSound) playFarmSfx('portal');
-      portalLockRef.current = Date.now() + 950;
+      portalLockRef.current = Date.now() + 450;
       walkTargetRef.current = null;
       pendingActionRef.current = null;
       velRef.current = { x: 0, y: 0 };
+      keysRef.current.clear();
+      if (walkingStateRef.current) {
+        walkingStateRef.current = false;
+        setPlayerWalking(false);
+      }
       setDialogueState(null);
       setNpcSpeech(null);
       setWalkMarker(null);
       setPlayerAction(null);
-      setZoneFading(true);
-      keysRef.current.clear();
 
-      window.setTimeout(() => {
-        playerPosRef.current = { x: sx, y: sy };
-        setZone(target);
-        setFacingSafe(target === 'town' ? 'up' : target === 'woods' ? 'right' : 'down');
-        applyPlayerDomTransform(sx, sy);
-        pushToast(`${ZONE_META[target].icon} Đã đến ${ZONE_META[target].name}`);
-        window.setTimeout(() => setZoneFading(false), 180);
-      }, 150);
+      // Instant zero-delay zone switch with non-blocking quick fade flash
+      playerPosRef.current = { x: sx, y: sy };
+      setZone(target);
+      setFacingSafe(target === 'town' ? 'up' : target === 'woods' ? 'right' : 'down');
+      applyPlayerDomTransform(sx, sy);
+      pushToast(`${ZONE_META[target].icon} Đã đến ${ZONE_META[target].name}`);
+
+      setZoneFading(true);
+      if (fadeTimerRef.current !== null) window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = window.setTimeout(() => {
+        setZoneFading(false);
+        fadeTimerRef.current = null;
+      }, 120);
     },
     [zone, pushToast, applyPlayerDomTransform, setFacingSafe]
   );
@@ -1580,7 +1618,7 @@ export const FarmView: React.FC = () => {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
 
-      if (!modalOpen && !zoneFading) {
+      if (!modalOpen) {
         const keys = keysRef.current;
         const locked = Date.now() < actionLockUntilRef.current;
         let ix = 0;
@@ -1615,7 +1653,7 @@ export const FarmView: React.FC = () => {
               pendingActionRef.current = null;
             }
           } else {
-            const boost = pendingActionRef.current ? 1.38 : 1.05;
+            const boost = pendingActionRef.current ? 1.42 : 1.08;
             const nx = dx / distVisual;
             const ny = (dy * 0.5625) / distVisual;
             targetVx = nx * speedX * boost;
@@ -1623,14 +1661,14 @@ export const FarmView: React.FC = () => {
           }
         }
 
-        // Smooth acceleration & crisp deceleration
-        const accel = targetVx !== 0 || targetVy !== 0 ? 14 : 18;
+        // Crisp Stardew acceleration & snappy friction deceleration
+        const accel = targetVx !== 0 || targetVy !== 0 ? 20 : 26;
         const blend = 1 - Math.exp(-accel * dt);
         velRef.current.x += (targetVx - velRef.current.x) * blend;
         velRef.current.y += (targetVy - velRef.current.y) * blend;
 
         const vMag = Math.hypot(velRef.current.x, velRef.current.y * 0.5625);
-        const isMoving = vMag > 1.3;
+        const isMoving = vMag > 0.9;
 
         if (isMoving) {
           playerPosRef.current.x += velRef.current.x * dt;
@@ -1657,21 +1695,9 @@ export const FarmView: React.FC = () => {
         if (isMoving !== walkingStateRef.current) {
           walkingStateRef.current = isMoving;
           setPlayerWalking(isMoving);
-          if (!isMoving) {
-            stepFrameRef.current = 0;
-            setStepFrame(0);
-          }
         }
 
         if (isMoving) {
-          // 4-frame stride cycle synced closely with footsteps
-          stepFrameTimerRef.current += dt;
-          if (stepFrameTimerRef.current >= 0.135) {
-            stepFrameTimerRef.current = 0;
-            stepFrameRef.current = (stepFrameRef.current + 1) % 4;
-            setStepFrame(stepFrameRef.current);
-          }
-
           stepSfxAccumRef.current += dt;
           if (stepSfxAccumRef.current >= 0.27) {
             stepSfxAccumRef.current = 0;
@@ -1684,7 +1710,6 @@ export const FarmView: React.FC = () => {
             spawnDustPuff(playerPosRef.current.x, playerPosRef.current.y + 0.5);
           }
         } else {
-          stepFrameTimerRef.current = 0.08;
           stepSfxAccumRef.current = 0.22;
           dustAccumRef.current = 0.16;
         }
@@ -1743,7 +1768,7 @@ export const FarmView: React.FC = () => {
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [zone, modalOpen, zoneFading, travelToZone, applyPlayerDomTransform, setFacingSafe, spawnDustPuff]);
+  }, [zone, modalOpen, travelToZone, applyPlayerDomTransform, setFacingSafe, spawnDustPuff]);
 
   // Clear stuck fishing rod pose if quiz is dismissed via X button
   useEffect(() => {
@@ -2136,8 +2161,8 @@ export const FarmView: React.FC = () => {
         </div>
       </div>
 
-      {/* Playable 3-Zone Top-Down Stardew Valley RPG Canvas */}
-      <div className="sdv-wood-frame relative rounded-xl overflow-hidden bg-[#2b4d1b] select-none">
+      {/* Playable 3-Zone Top-Down Stardew Valley RPG Canvas (strict stacking isolation!) */}
+      <div className="sdv-wood-frame relative isolate rounded-xl overflow-hidden bg-[#2b4d1b] select-none">
         <div className="overflow-x-auto">
           <div
             ref={mapStageRef}
@@ -2145,16 +2170,23 @@ export const FarmView: React.FC = () => {
             data-walkable="true"
             className="relative w-full min-w-[680px] aspect-[16/9] cursor-pointer"
           >
-            <img
-              src={ZONE_META[zone].bg}
-              alt={ZONE_META[zone].name}
-              draggable={false}
-              data-walkable="true"
-              className="absolute inset-0 w-full h-full object-cover pixel-art"
-            />
+            {/* All 3 zone backgrounds stay pre-mounted for 0ms instant switching! */}
+            {(['farm', 'town', 'woods'] as FarmZoneId[]).map((zId) => (
+              <img
+                key={zId}
+                src={ZONE_META[zId].bg}
+                alt={ZONE_META[zId].name}
+                draggable={false}
+                decoding="sync"
+                data-walkable={zone === zId ? 'true' : undefined}
+                className={`absolute inset-0 w-full h-full object-cover pixel-art ${
+                  zone === zId ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              />
+            ))}
 
             {/* Floating Action Toasts */}
-            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-[1200] flex flex-col items-center gap-1.5">
+            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-[255] flex flex-col items-center gap-1.5">
               {toasts.map((t) => (
                 <div
                   key={t.id}
@@ -2169,13 +2201,13 @@ export const FarmView: React.FC = () => {
             {farm.weather === 'rainy' && (
               <>
                 <div className="pointer-events-none absolute inset-0 bg-[#1e3a5f]/35 z-10" />
-                <div className="pointer-events-none absolute inset-0 farm-rain opacity-65 z-[1100]" />
+                <div className="pointer-events-none absolute inset-0 farm-rain opacity-65 z-[230]" />
               </>
             )}
             {farm.weather === 'sunset' && (
               <>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#7c2d12]/35 via-[#f97316]/18 to-[#431407]/22 z-10" />
-                <div className="pointer-events-none absolute inset-0 z-[1100]">
+                <div className="pointer-events-none absolute inset-0 z-[230]">
                   {[
                     ['22%', '30%', '0s'],
                     ['42%', '56%', '1.1s'],
@@ -2194,21 +2226,15 @@ export const FarmView: React.FC = () => {
               </>
             )}
 
-            {/* Footstep Dust Puffs */}
-            {dustPuffs.map((p) => (
-              <span
-                key={p.id}
-                style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                className="pointer-events-none farm-dust-puff absolute w-3.5 h-2 rounded-full bg-[#fef3c7]/80 z-[180]"
-              />
-            ))}
+            {/* Direct DOM Footstep Dust Layer (0 React re-renders!) */}
+            <div ref={dustLayerRef} className="pointer-events-none absolute inset-0 z-[95]" />
 
             {/* Click-to-Walk Target Ripple */}
             {walkMarker && (
               <span
                 key={walkMarker.key}
                 style={{ left: `${walkMarker.x}%`, top: `${walkMarker.y}%` }}
-                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-[185] w-7 h-4 rounded-full border-2 border-[#fde047] bg-[#fef08a]/30 animate-ping"
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-[96] w-7 h-4 rounded-full border-2 border-[#fde047] bg-[#fef08a]/30 animate-ping"
               />
             )}
 
@@ -2222,7 +2248,7 @@ export const FarmView: React.FC = () => {
                   travelToZone(p.targetZone, p.spawnX, p.spawnY);
                 }}
                 style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                className="farm-portal-pulse absolute z-[900] px-2.5 py-1 rounded-full bg-[#47250e]/90 border-2 border-[#fde047] text-[#fef08a] text-[10px] sm:text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#713f12]"
+                className="farm-portal-pulse absolute z-[220] px-2.5 py-1 rounded-full bg-[#47250e]/90 border-2 border-[#fde047] text-[#fef08a] text-[10px] sm:text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#713f12]"
                 title={`Đi tới ${p.label}`}
               >
                 {p.arrow} {p.label}
@@ -2413,7 +2439,7 @@ export const FarmView: React.FC = () => {
                       style={{
                         left: `${coord.x}%`,
                         top: `${coord.y}%`,
-                        zIndex: 200 + Math.round(coord.y * 10),
+                        zIndex: 100 + Math.round(coord.y),
                         transition: 'left 3.2s linear, top 3.2s linear',
                       }}
                       className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer flex flex-col items-center group"
@@ -2511,7 +2537,7 @@ export const FarmView: React.FC = () => {
                       style={{
                         left: `${npc.x}%`,
                         top: `${npc.y}%`,
-                        zIndex: 200 + Math.round(npc.y * 10),
+                        zIndex: 100 + Math.round(npc.y),
                       }}
                       className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer flex flex-col items-center"
                       title={`${npc.name} (${npc.role})`}
@@ -2599,7 +2625,7 @@ export const FarmView: React.FC = () => {
                       style={{
                         left: `${spot.x}%`,
                         top: `${spot.y}%`,
-                        zIndex: 200 + Math.round(spot.y * 10),
+                        zIndex: 100 + Math.round(spot.y),
                       }}
                       className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer flex flex-col items-center"
                       title={ready ? `Hái ${spot.label}` : `${spot.label} (${secLeft}s)`}
@@ -2633,7 +2659,7 @@ export const FarmView: React.FC = () => {
               <div
                 key={fx.id}
                 style={{ left: `${fx.x}%`, top: `${fx.y}%` }}
-                className="pointer-events-none absolute z-[1050]"
+                className="pointer-events-none absolute z-[220]"
               >
                 {fx.kind === 'item-arc' && fx.produceId && (
                   <div className="farm-item-arc">
@@ -2768,7 +2794,7 @@ export const FarmView: React.FC = () => {
                 left: 0,
                 top: 0,
                 willChange: 'transform',
-                zIndex: 200 + Math.round(playerPosRef.current.y * 10),
+                zIndex: 100 + Math.round(playerPosRef.current.y),
               }}
               className="pointer-events-none absolute flex flex-col items-center"
             >
@@ -2780,7 +2806,6 @@ export const FarmView: React.FC = () => {
               <FarmerSprite
                 facing={playerFacing}
                 walking={playerWalking}
-                stepFrame={stepFrame}
                 action={playerAction}
                 className="w-11 h-11 sm:w-14 sm:h-14"
               />
@@ -2803,10 +2828,10 @@ export const FarmView: React.FC = () => {
               />
             )}
 
-            {/* Smooth Zone Transition Fade Curtain */}
+            {/* Quick Non-Blocking Zone Transition Flash */}
             <div
-              className={`pointer-events-none absolute inset-0 bg-[#1c1108] z-[1300] transition-opacity duration-200 ${
-                zoneFading ? 'opacity-90' : 'opacity-0'
+              className={`pointer-events-none absolute inset-0 bg-[#1c1108] z-[255] transition-opacity duration-150 ${
+                zoneFading ? 'opacity-55' : 'opacity-0'
               }`}
             />
           </div>
@@ -2814,7 +2839,7 @@ export const FarmView: React.FC = () => {
 
         {/* Sleek Bottom Control Hint Pill */}
         {!dialogueState && (
-          <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-[1150] hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
+          <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-[240] hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
             <span>
               Di chuyển: <b>WASD / Phím mũi tên</b> hoặc <b>bấm lên đất</b>
             </span>
