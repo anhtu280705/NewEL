@@ -2819,7 +2819,7 @@ export const FarmView: React.FC = () => {
         value={selectedTopicId}
         onChange={(e) => handleChangeTopic(e.target.value)}
         aria-label="Chủ đề ôn từ vựng toàn bản đồ"
-        className="h-8 px-2 rounded-md bg-[#3f200b] border border-[#facc15]/60 text-[#fef3c7] text-xs outline-none cursor-pointer"
+        className="h-7 px-2 rounded-md bg-[#3f200b] border border-[#facc15]/60 text-[#fef3c7] text-xs outline-none cursor-pointer"
       >
         <option value={RANDOM_TOPIC_ID}>🎲 Ngẫu nhiên (Toàn map)</option>
         {topicOptions.map((t) => (
@@ -2832,14 +2832,14 @@ export const FarmView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-3" onPointerDown={ensureBgmStarted}>
+    <div className="space-y-2" onPointerDown={ensureBgmStarted}>
       {/* Compact Stardew Valley Wooden Top HUD */}
-      <div className="sdv-wood-panel rounded-xl px-3.5 py-2.5 text-[#fef3c7] space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-lg bg-[#47250e] border-2 border-[#facc15] flex flex-col items-center justify-center leading-none shrink-0">
+      <div className="sdv-wood-panel rounded-xl px-3 py-1.5 text-[#fef3c7] space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-lg bg-[#47250e] border-2 border-[#facc15] flex flex-col items-center justify-center leading-none shrink-0">
               <span className="text-[8px] font-mono text-[#fde68a]">LV</span>
-              <span className="text-base font-bold font-mono text-[#fef08a]">{farm.level}</span>
+              <span className="text-sm font-bold font-mono text-[#fef08a]">{farm.level}</span>
             </div>
             <div>
               <div className="text-xs sm:text-sm font-bold leading-tight">
@@ -2924,28 +2924,28 @@ export const FarmView: React.FC = () => {
             <button
               type="button"
               onClick={openShop}
-              className="h-8 px-2.5 rounded-md bg-[#facc15] hover:bg-[#eab308] text-[#451a03] border-2 border-[#713f12] text-xs font-bold cursor-pointer"
+              className="h-7 px-2 rounded-md bg-[#facc15] hover:bg-[#eab308] text-[#451a03] border-2 border-[#713f12] text-xs font-bold cursor-pointer"
             >
               🏪 Shop
             </button>
             <button
               type="button"
               onClick={() => openKitchen('kitchen')}
-              className="h-8 px-2.5 rounded-md bg-[#fda4af] hover:bg-[#fb7185] text-[#4c0519] border-2 border-[#881337] text-xs font-bold cursor-pointer"
+              className="h-7 px-2 rounded-md bg-[#fda4af] hover:bg-[#fb7185] text-[#4c0519] border-2 border-[#881337] text-xs font-bold cursor-pointer"
             >
               🍳 Bếp &amp; Rèn
             </button>
             <button
               type="button"
               onClick={() => openMuseum('museum')}
-              className="h-8 px-2.5 rounded-md bg-[#c4b5fd] hover:bg-[#a78bfa] text-[#2e1065] border-2 border-[#4c1d95] text-xs font-bold cursor-pointer"
+              className="h-7 px-2 rounded-md bg-[#c4b5fd] hover:bg-[#a78bfa] text-[#2e1065] border-2 border-[#4c1d95] text-xs font-bold cursor-pointer"
             >
               🏛️ Bảo tàng
             </button>
             <button
               type="button"
               onClick={() => openOrders('orders')}
-              className="h-8 px-2.5 rounded-md bg-[#fb923c] hover:bg-[#f97316] text-[#431407] border-2 border-[#7c2d12] text-xs font-bold cursor-pointer"
+              className="h-7 px-2 rounded-md bg-[#fb923c] hover:bg-[#f97316] text-[#431407] border-2 border-[#7c2d12] text-xs font-bold cursor-pointer"
             >
               🚚 Đơn
               {readyOrderCount > 0 && (
@@ -2957,7 +2957,7 @@ export const FarmView: React.FC = () => {
             <button
               type="button"
               onClick={() => openOrders('barn')}
-              className="h-8 px-2.5 rounded-md bg-[#fae8be] hover:bg-[#fde68a] text-[#361d0b] border-2 border-[#6b3818] text-xs font-bold cursor-pointer"
+              className="h-7 px-2 rounded-md bg-[#fae8be] hover:bg-[#fde68a] text-[#361d0b] border-2 border-[#6b3818] text-xs font-bold cursor-pointer"
             >
               🎒 Kho
             </button>
@@ -2965,7 +2965,7 @@ export const FarmView: React.FC = () => {
         </div>
 
         {/* Multi-Zone World Map Quick-Travel Bar (4 Zones!) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#47250e]/60">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#47250e]/60">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -2986,7 +2986,7 @@ export const FarmView: React.FC = () => {
                   key={z.id}
                   type="button"
                   onClick={() => travelToZone(z.id)}
-                  className={`h-8 px-3 rounded-md inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-all ${
+                  className={`h-7 px-2.5 rounded-md inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-all ${
                     active
                       ? 'sdv-slot-active text-[#361d0b]'
                       : 'bg-[#562c0f] hover:bg-[#3f200b] text-[#fef3c7] border border-[#facc15]/30'
@@ -3015,13 +3015,16 @@ export const FarmView: React.FC = () => {
       </div>
 
       {/* Playable 4-Zone Top-Down Stardew Valley RPG Canvas (strict stacking isolation!) */}
-      <div className="sdv-wood-frame relative isolate rounded-xl overflow-hidden bg-[#2b4d1b] select-none">
+      <div
+        className="sdv-wood-frame relative isolate mx-auto w-full rounded-xl overflow-hidden bg-[#2b4d1b] select-none"
+        style={{ maxWidth: 'min(100%, max(560px, calc((100dvh - 228px) * 16 / 9)))' }}
+      >
         <div className="overflow-x-auto">
           <div
             ref={mapStageRef}
             onClick={handleStageClick}
             data-walkable="true"
-            className="relative w-full min-w-[680px] aspect-[16/9] cursor-pointer"
+            className="relative w-full min-w-[540px] sm:min-w-0 aspect-[16/9] cursor-pointer"
           >
             {/* All 4 zone backgrounds stay pre-mounted for 0ms instant switching! */}
             {(['farm', 'town', 'woods', 'mines'] as FarmZoneId[]).map((zId) => (
@@ -3863,10 +3866,10 @@ export const FarmView: React.FC = () => {
       </div>
 
       {/* Bottom Stardew Valley Wooden Hotbar */}
-      <div className="sdv-wood-panel rounded-xl p-2.5 space-y-2">
+      <div className="sdv-wood-panel rounded-xl p-2 space-y-1.5">
         {zone === 'farm' ? (
           <>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
               {(
                 [
                   { id: 'hand', key: '1', label: 'Tay tự động', icon: '✋' },
@@ -3891,7 +3894,7 @@ export const FarmView: React.FC = () => {
                       playFarmSfx('ui-click');
                       setTool(t.id);
                     }}
-                    className={`relative h-12 rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all text-[#361d0b] ${
+                    className={`relative h-10 rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all text-[#361d0b] ${
                       active
                         ? 'sdv-slot-active -translate-y-0.5'
                         : 'sdv-slot opacity-90 hover:opacity-100'
@@ -3900,7 +3903,7 @@ export const FarmView: React.FC = () => {
                     <span className="absolute top-0.5 left-1.5 text-[9px] font-mono font-bold opacity-70">
                       {t.key}
                     </span>
-                    <span className="text-base leading-none">{t.icon}</span>
+                    <span className="text-sm leading-none">{t.icon}</span>
                     <span className="text-[10px] font-bold mt-0.5 truncate max-w-full px-1">
                       {t.label}
                     </span>
@@ -3910,7 +3913,7 @@ export const FarmView: React.FC = () => {
             </div>
 
             {(tool === 'seed' || tool === 'hand') && (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#47250e]/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#47250e]/60">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {FARM_CROPS.map((c) => {
                     const count = farm.seeds[c.id] ?? 0;
@@ -3923,7 +3926,7 @@ export const FarmView: React.FC = () => {
                           playFarmSfx('ui-click');
                           setSelectedSeed(c.id);
                         }}
-                        className={`h-8 px-2 rounded-md inline-flex items-center gap-1 text-xs font-bold text-[#361d0b] cursor-pointer ${
+                        className={`h-7 px-2 rounded-md inline-flex items-center gap-1 text-xs font-bold text-[#361d0b] cursor-pointer ${
                           active ? 'sdv-slot-active' : 'sdv-slot opacity-85 hover:opacity-100'
                         }`}
                       >
@@ -3939,7 +3942,7 @@ export const FarmView: React.FC = () => {
             )}
 
             {(tool === 'water' || tool === 'pest' || tool === 'fertilize') && (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#47250e]/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#47250e]/60">
                 <span className="text-xs text-[#fde68a]">
                   {tool === 'water'
                     ? `💧 Bấm vào ô đất có cây để tưới lan (${WATERING_CAN_TIERS[farm.wateringCanTier - 1].rangeLabel})`
@@ -3952,7 +3955,7 @@ export const FarmView: React.FC = () => {
             )}
 
             {tool === 'decor' && (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#47250e]/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#47250e]/60">
                 <div className="flex flex-wrap items-center gap-2">
                   {ownedDecorList.length === 0 ? (
                     <span className="text-xs text-[#fde68a]">
@@ -3970,7 +3973,7 @@ export const FarmView: React.FC = () => {
                             playFarmSfx('ui-click');
                             setSelectedDecor(d.id);
                           }}
-                          className={`h-9 px-2.5 rounded-md inline-flex items-center gap-1.5 text-xs font-bold text-[#361d0b] cursor-pointer ${
+                          className={`h-8 px-2.5 rounded-md inline-flex items-center gap-1.5 text-xs font-bold text-[#361d0b] cursor-pointer ${
                             active ? 'sdv-slot-active' : 'sdv-slot opacity-90 hover:opacity-100'
                           }`}
                         >
@@ -3999,7 +4002,7 @@ export const FarmView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openMuseum('night-market')}
-                className="h-8 px-3 rounded-md bg-[#7c3aed] hover:bg-[#6d28d9] border border-[#ddd6fe] text-white text-xs font-bold cursor-pointer"
+                className="h-7 px-3 rounded-md bg-[#7c3aed] hover:bg-[#6d28d9] border border-[#ddd6fe] text-white text-xs font-bold cursor-pointer"
               >
                 🌙 Chợ Đêm
               </button>
@@ -4026,7 +4029,7 @@ export const FarmView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => travelToZone('mines')}
-                className="h-8 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
+                className="h-7 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
               >
                 ⛏️ Vào Hang Mỏ
               </button>
@@ -4058,7 +4061,7 @@ export const FarmView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openKitchen('forge')}
-                className="h-8 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
+                className="h-7 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
               >
                 🔥 Lò Rèn
               </button>
