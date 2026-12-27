@@ -335,6 +335,17 @@ const SPRINKLER_POSITIONS: Array<{ left: string; top: string }> = [
 const FORAGE_RESPAWN_MS = 45_000;
 const ORE_RESPAWN_MS = 35_000;
 const NPC_COOLDOWN_MS = 60_000;
+const RANDOM_TOPIC_ID = 'random';
+const FARM_TOPIC_STORAGE_KEY = 'newel_farm_topic_v1';
+
+function shuffleWords(list: VocabWord[]): VocabWord[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 function getPlotCenter(index: number): { x: number; y: number } {
   const col = index % 4;
@@ -453,7 +464,13 @@ export const FarmView: React.FC = () => {
 
   const [tool, setTool] = useState<FarmTool>('hand');
   const [selectedSeed, setSelectedSeed] = useState<CropId>('turnip');
-  const [selectedTopicId, setSelectedTopicId] = useState<string>('daily');
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(FARM_TOPIC_STORAGE_KEY) || RANDOM_TOPIC_ID;
+    } catch {
+      return RANDOM_TOPIC_ID;
+    }
+  });
   const [selectedDecor, setSelectedDecor] = useState<DecorId | null>(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [ordersModal, setOrdersModal] = useState<'orders' | 'barn' | null>(null);
@@ -677,6 +694,27 @@ export const FarmView: React.FC = () => {
       }, 2500);
     },
     []
+  );
+
+  const handleChangeTopic = useCallback(
+    (nextId: string) => {
+      setSelectedTopicId(nextId);
+      try {
+        window.localStorage.setItem(FARM_TOPIC_STORAGE_KEY, nextId);
+      } catch {
+        // Ignore storage errors (private mode / quota)
+      }
+      playFarmSfx('ui-click');
+      if (nextId === RANDOM_TOPIC_ID) {
+        pushToast('🎲 Chế độ ôn ngẫu nhiên toàn bộ chủ đề trên cả 4 bản đồ!');
+      } else {
+        const topic = allTopics.find((t) => t.id === nextId);
+        if (topic) {
+          pushToast(`📚 Đã chọn chủ đề ôn: ${topic.titleVi}`);
+        }
+      }
+    },
+    [allTopics, pushToast]
   );
 
   const ensureBgmStarted = useCallback(() => {
@@ -936,17 +974,30 @@ export const FarmView: React.FC = () => {
   }, [showFollowingPet, updateFarm, spawnWorldEffect, pushToast]);
 
   const pickWords = useCallback(
-    (count: number, topicId?: string | null, preferDue = false): VocabWord[] => {
-      let pool: VocabWord[] = [];
-      if (preferDue) pool = [...dueWordsToday, ...bookmarkedWords];
-      if (pool.length < count && topicId) {
-        pool = [...pool, ...allWords.filter((w) => w.topicId === topicId)];
+    (count: number, _topicId?: string | null, preferDue = false): VocabWord[] => {
+      if (selectedTopicId === RANDOM_TOPIC_ID) {
+        return shuffleWords(allWords).slice(0, count);
       }
-      if (pool.length < count) pool = [...pool, ...allWords];
-      const unique = Array.from(new Map(pool.map((w) => [w.id, w])).values());
-      return unique.sort(() => Math.random() - 0.5).slice(0, count);
+
+      const topicWords = allWords.filter((w) => w.topicId === selectedTopicId);
+      const pool: VocabWord[] = preferDue
+        ? [
+            ...shuffleWords(
+              [...dueWordsToday, ...bookmarkedWords].filter((w) => w.topicId === selectedTopicId)
+            ),
+            ...shuffleWords(topicWords),
+          ]
+        : shuffleWords(topicWords);
+
+      let unique = Array.from(new Map(pool.map((w) => [w.id, w])).values());
+      if (unique.length < count) {
+        const existingIds = new Set(unique.map((w) => w.id));
+        const fallback = shuffleWords(allWords).filter((w) => !existingIds.has(w.id));
+        unique = [...unique, ...fallback];
+      }
+      return unique.slice(0, count);
     },
-    [allWords, dueWordsToday, bookmarkedWords]
+    [allWords, dueWordsToday, bookmarkedWords, selectedTopicId]
   );
 
   const readyOrderCount = useMemo(
@@ -1022,7 +1073,7 @@ export const FarmView: React.FC = () => {
           ? {
               ...p,
               cropId: selectedSeed,
-              topicId: selectedTopicId,
+              topicId: selectedTopicId === RANDOM_TOPIC_ID ? null : selectedTopicId,
               stage: 0,
               maxStage: crop.stages,
               watered: prev.weather === 'rainy' || coveredPlots.has(plot.index),
@@ -2761,6 +2812,25 @@ export const FarmView: React.FC = () => {
   const seasonMeta = SEASON_MAP[farm.season];
   const isOutdoor = zone !== 'mines';
 
+  const topicSelectorNode = (
+    <div className="flex items-center gap-1.5 text-xs text-[#fde68a] font-semibold">
+      <span className="hidden sm:inline">Chủ đề ôn:</span>
+      <select
+        value={selectedTopicId}
+        onChange={(e) => handleChangeTopic(e.target.value)}
+        aria-label="Chủ đề ôn từ vựng toàn bản đồ"
+        className="h-8 px-2 rounded-md bg-[#3f200b] border border-[#facc15]/60 text-[#fef3c7] text-xs outline-none cursor-pointer"
+      >
+        <option value={RANDOM_TOPIC_ID}>🎲 Ngẫu nhiên (Toàn map)</option>
+        {topicOptions.map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.titleVi}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
   return (
     <div className="space-y-3" onPointerDown={ensureBgmStarted}>
       {/* Compact Stardew Valley Wooden Top HUD */}
@@ -3864,52 +3934,55 @@ export const FarmView: React.FC = () => {
                   })}
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-[#fde68a] font-semibold">
-                  <span className="hidden sm:inline">Chủ đề ôn:</span>
-                  <select
-                    value={selectedTopicId}
-                    onChange={(e) => setSelectedTopicId(e.target.value)}
-                    className="h-8 px-2 rounded-md bg-[#3f200b] border border-[#facc15]/60 text-[#fef3c7] text-xs outline-none"
-                  >
-                    {topicOptions.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.titleVi}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {topicSelectorNode}
+              </div>
+            )}
+
+            {(tool === 'water' || tool === 'pest' || tool === 'fertilize') && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#47250e]/60">
+                <span className="text-xs text-[#fde68a]">
+                  {tool === 'water'
+                    ? `💧 Bấm vào ô đất có cây để tưới lan (${WATERING_CAN_TIERS[farm.wateringCanTier - 1].rangeLabel})`
+                    : tool === 'pest'
+                      ? '🐛 Bấm vào ô cây có sâu để bắt sâu & ôn từ nhanh'
+                      : '✨ Bấm vào ô cây để bón phân giúp cây lớn nhanh'}
+                </span>
+                {topicSelectorNode}
               </div>
             )}
 
             {tool === 'decor' && (
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#47250e]/60">
-                {ownedDecorList.length === 0 ? (
-                  <span className="text-xs text-[#fde68a]">
-                    Kho đồ trang trí đang trống — ghé <b>Shop → Trang trí</b> để mua thêm!
-                  </span>
-                ) : (
-                  ownedDecorList.map((d) => {
-                    const qty = farm.ownedDecors[d.id] ?? 0;
-                    const active = selectedDecor === d.id;
-                    return (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => {
-                          playFarmSfx('ui-click');
-                          setSelectedDecor(d.id);
-                        }}
-                        className={`h-9 px-2.5 rounded-md inline-flex items-center gap-1.5 text-xs font-bold text-[#361d0b] cursor-pointer ${
-                          active ? 'sdv-slot-active' : 'sdv-slot opacity-90 hover:opacity-100'
-                        }`}
-                      >
-                        <DecorSprite decorId={d.id} className="w-6 h-6" />
-                        <span>{d.name}</span>
-                        <span className="font-mono opacity-80">x{qty}</span>
-                      </button>
-                    );
-                  })
-                )}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#47250e]/60">
+                <div className="flex flex-wrap items-center gap-2">
+                  {ownedDecorList.length === 0 ? (
+                    <span className="text-xs text-[#fde68a]">
+                      Kho đồ trang trí đang trống — ghé <b>Shop → Trang trí</b> để mua thêm!
+                    </span>
+                  ) : (
+                    ownedDecorList.map((d) => {
+                      const qty = farm.ownedDecors[d.id] ?? 0;
+                      const active = selectedDecor === d.id;
+                      return (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            playFarmSfx('ui-click');
+                            setSelectedDecor(d.id);
+                          }}
+                          className={`h-9 px-2.5 rounded-md inline-flex items-center gap-1.5 text-xs font-bold text-[#361d0b] cursor-pointer ${
+                            active ? 'sdv-slot-active' : 'sdv-slot opacity-90 hover:opacity-100'
+                          }`}
+                        >
+                          <DecorSprite decorId={d.id} className="w-6 h-6" />
+                          <span>{d.name}</span>
+                          <span className="font-mono opacity-80">x{qty}</span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+                {topicSelectorNode}
               </div>
             )}
           </>
@@ -3921,13 +3994,16 @@ export const FarmView: React.FC = () => {
                 Nói chuyện <b>Cô Lan / Anh Minh</b> để điền câu nhận thưởng · Đổi sang <b>Chiều</b> để gặp <b>Chợ Đêm</b>!
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => openMuseum('night-market')}
-              className="h-8 px-3 rounded-md bg-[#7c3aed] hover:bg-[#6d28d9] border border-[#ddd6fe] text-white text-xs font-bold cursor-pointer"
-            >
-              🌙 Chợ Đêm
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {topicSelectorNode}
+              <button
+                type="button"
+                onClick={() => openMuseum('night-market')}
+                className="h-8 px-3 rounded-md bg-[#7c3aed] hover:bg-[#6d28d9] border border-[#ddd6fe] text-white text-xs font-bold cursor-pointer"
+              >
+                🌙 Chợ Đêm
+              </button>
+            </div>
           </div>
         ) : zone === 'woods' ? (
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#fef3c7]">
@@ -3945,13 +4021,16 @@ export const FarmView: React.FC = () => {
                 {farm.produce.rain_catfish ?? 0}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => travelToZone('mines')}
-              className="h-8 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
-            >
-              ⛏️ Vào Hang Mỏ
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {topicSelectorNode}
+              <button
+                type="button"
+                onClick={() => travelToZone('mines')}
+                className="h-8 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
+              >
+                ⛏️ Vào Hang Mỏ
+              </button>
+            </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#fef3c7]">
@@ -3974,13 +4053,16 @@ export const FarmView: React.FC = () => {
                 {farm.produce.ancient_relic ?? 0}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => openKitchen('forge')}
-              className="h-8 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
-            >
-              🔥 Lò Rèn
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {topicSelectorNode}
+              <button
+                type="button"
+                onClick={() => openKitchen('forge')}
+                className="h-8 px-3 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
+              >
+                🔥 Lò Rèn
+              </button>
+            </div>
           </div>
         )}
       </div>
