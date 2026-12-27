@@ -415,9 +415,6 @@ export const FarmView: React.FC = () => {
   // Ephemeral RPG exploration & animation state (never spams Supabase!)
   const farmShellRef = useRef<HTMLDivElement | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showTouchPad, setShowTouchPad] = useState<boolean>(
-    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
-  );
   const [zone, setZone] = useState<FarmZoneId>('farm');
   const [zoneFading, setZoneFading] = useState(false);
   const [playerWalking, setPlayerWalking] = useState(false);
@@ -807,31 +804,6 @@ export const FarmView: React.FC = () => {
     audioUnlockedRef.current = true;
     if (bgmEnabled) startFarmBgm(zone, farm.weather);
   }, [bgmEnabled, zone, farm.weather]);
-
-  const bindDpadKey = useCallback(
-    (key: 'w' | 'a' | 's' | 'd') => ({
-      onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
-        e.stopPropagation();
-        e.preventDefault();
-        ensureBgmStarted();
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        waypointsRef.current = [];
-        pendingActionRef.current = null;
-        keysRef.current.add(key);
-      },
-      onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
-        e.stopPropagation();
-        keysRef.current.delete(key);
-      },
-      onPointerCancel: () => {
-        keysRef.current.delete(key);
-      },
-      onLostPointerCapture: () => {
-        keysRef.current.delete(key);
-      },
-    }),
-    [ensureBgmStarted]
-  );
 
   useEffect(() => {
     if (audioUnlockedRef.current && bgmEnabled) {
@@ -2943,22 +2915,25 @@ export const FarmView: React.FC = () => {
       }
       onPointerDown={ensureBgmStarted}
     >
-      {/* Slim Single-Row Stardew Valley Wooden Top HUD (never wraps on mobile!) */}
-      <div className="shrink-0 sdv-wood-panel rounded-xl px-2 py-1 text-[#fef3c7]">
-        <div className="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
-          {/* Left: Exit + Compact Level + 4 Zone Tabs */}
+      {/* Slim Single-Row Stardew Valley Wooden Top HUD (Exit & Fullscreen pinned!) */}
+      <div className="shrink-0 sdv-wood-panel rounded-xl px-2 py-1 text-[#fef3c7] flex items-center gap-1.5">
+        {/* Pinned Left: Exit */}
+        <button
+          type="button"
+          onClick={handleExitFarm}
+          title="Quay lại NewEL"
+          className={`${
+            isFullscreen ? 'inline-flex' : 'inline-flex lg:hidden'
+          } h-7 px-2 rounded-md bg-[#3f200b] hover:bg-[#562c0f] border border-[#facc15]/45 text-[#fde68a] items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0 whitespace-nowrap`}
+        >
+          <span>←</span>
+          <span className="hidden sm:inline">Thoát</span>
+        </button>
+
+        {/* Scrollable Middle Strip: LV/Zones, Stats/Weather/Audio, Modals */}
+        <div className="flex-1 min-w-0 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
+          {/* Left: Compact Level + 4 Zone Tabs */}
           <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={handleExitFarm}
-              title="Quay lại NewEL"
-              className={`${
-                isFullscreen ? 'inline-flex' : 'inline-flex lg:hidden'
-              } h-7 px-2 rounded-md bg-[#3f200b] hover:bg-[#562c0f] border border-[#facc15]/45 text-[#fde68a] items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0`}
-            >
-              <span>←</span>
-              <span className="hidden sm:inline">Thoát</span>
-            </button>
             <div
               title={`${getFarmerTitle(farm.level)} · ${farm.xp}/${xpNeed} XP`}
               className="h-7 px-1.5 rounded bg-[#47250e] border border-[#facc15] inline-flex items-center gap-1.5 shrink-0"
@@ -3142,34 +3117,25 @@ export const FarmView: React.FC = () => {
             >
               🎒 Kho
             </button>
-            <button
-              type="button"
-              onClick={() => setShowTouchPad((v) => !v)}
-              title="Bật/tắt phím di chuyển cảm ứng"
-              aria-label="Bật/tắt phím di chuyển cảm ứng"
-              className={`h-7 px-1.5 rounded-md border text-[11px] font-bold cursor-pointer transition-colors ${
-                showTouchPad
-                  ? 'bg-[#b45309] border-[#fde047] text-[#fef3c7]'
-                  : 'bg-[#3f200b] hover:bg-[#562c0f] border-[#fef3c7]/30 text-[#fef3c7]/75'
-              }`}
-            >
-              🕹️
-            </button>
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
-              aria-label={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
-              className={`h-7 px-2 rounded-md border text-[11px] font-bold cursor-pointer transition-colors ${
-                isFullscreen
-                  ? 'bg-[#dc2626] hover:bg-[#b91c1c] border-[#fecaca] text-white'
-                  : 'bg-[#22c55e] hover:bg-[#16a34a] border-[#bbf7d0] text-[#052e16]'
-              }`}
-            >
-              {isFullscreen ? '✕' : '⛶'}
-            </button>
           </div>
         </div>
+
+        {/* Pinned Right: Always-visible Fullscreen Toggle */}
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
+          aria-label={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
+          className={`h-7 px-2.5 rounded-md border text-[11px] font-bold cursor-pointer transition-colors shrink-0 whitespace-nowrap inline-flex items-center gap-1 ${
+            isFullscreen
+              ? 'bg-[#dc2626] hover:bg-[#b91c1c] border-[#fecaca] text-white'
+              : 'bg-[#22c55e] hover:bg-[#16a34a] border-[#bbf7d0] text-[#052e16]'
+          }`}
+        >
+          <span>{isFullscreen ? '✕' : '⛶'}</span>
+          <span className="hidden sm:inline">{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
+          <span className="sm:hidden">{isFullscreen ? 'Thoát' : 'Full'}</span>
+        </button>
       </div>
 
       {/* Main Workspace: Mobile Portrait (Stack) / Landscape & Desktop (Map Left + Dock Right) */}
@@ -4010,76 +3976,8 @@ export const FarmView: React.FC = () => {
             />
           </div>
 
-          {/* On-Screen Touch Gamepad (D-Pad + Interact Button for mobile/touch) */}
-          {showTouchPad && !modalOpen && !dialogueState && (
-            <>
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="absolute bottom-2.5 left-2.5 z-[250] grid grid-cols-3 grid-rows-3 gap-1 w-[108px] h-[108px] touch-none select-none opacity-85"
-              >
-                <span />
-                <button
-                  type="button"
-                  aria-label="Đi lên"
-                  {...bindDpadKey('w')}
-                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
-                >
-                  ▲
-                </button>
-                <span />
-                <button
-                  type="button"
-                  aria-label="Đi trái"
-                  {...bindDpadKey('a')}
-                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
-                >
-                  ◀
-                </button>
-                <span className="rounded-full bg-[#2d1607]/45 border border-[#facc15]/25" />
-                <button
-                  type="button"
-                  aria-label="Đi phải"
-                  {...bindDpadKey('d')}
-                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
-                >
-                  ▶
-                </button>
-                <span />
-                <button
-                  type="button"
-                  aria-label="Đi xuống"
-                  {...bindDpadKey('s')}
-                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
-                >
-                  ▼
-                </button>
-                <span />
-              </div>
-
-              <button
-                type="button"
-                aria-label="Tương tác"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  ensureBgmStarted();
-                  nearestInteractRef.current?.run();
-                }}
-                className={`absolute bottom-3.5 right-3.5 z-[250] h-14 min-w-[56px] px-2.5 rounded-full flex flex-col items-center justify-center touch-none select-none cursor-pointer shadow-lg transition-all ${
-                  nearbyPrompt
-                    ? 'bg-[#eab308]/95 border-2 border-[#fef9c3] text-[#451a03] scale-105'
-                    : 'bg-[#2d1607]/75 border-2 border-[#facc15]/45 text-[#fde68a]/85'
-                }`}
-              >
-                <span className="text-lg leading-none">✋</span>
-                <span className="text-[9px] font-bold leading-tight mt-0.5 max-w-[68px] truncate">
-                  {nearbyPrompt ? nearbyPrompt.replace(/^\[E\]\s*/i, '') : 'Dùng'}
-                </span>
-              </button>
-            </>
-          )}
-
-          {/* Sleek Bottom Control Hint Pill (hidden when touch pad is visible) */}
-          {!dialogueState && !showTouchPad && (
+          {/* Sleek Bottom Control Hint Pill */}
+          {!dialogueState && (
             <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-[240] hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
               <span>
                 Di chuyển: <b>WASD / Mũi tên</b> hoặc <b>bấm lên đất</b>
@@ -4095,10 +3993,18 @@ export const FarmView: React.FC = () => {
 
         {/* Right Vertical Wooden Control Panel (3-col in mobile portrait, 2-col in landscape & desktop) */}
         <aside className="w-full flex-1 min-h-0 landscape:flex-none landscape:w-[184px] md:landscape:w-[208px] lg:flex-none lg:w-[228px] xl:w-[244px] shrink-0 sdv-wood-panel rounded-xl p-2 lg:p-2.5 flex flex-col gap-2 overflow-y-auto text-[#fef3c7]">
-          {/* Rotate/Fullscreen tip on mobile portrait only */}
-          <div className="landscape:hidden lg:hidden rounded-lg bg-[#3f200b]/85 border border-[#facc15]/40 px-2.5 py-1.5 text-[11px] text-[#fde68a] text-center shrink-0">
-            📱 Xoay ngang hoặc bấm <b>⛶ Toàn màn hình</b> để chơi rộng nhất!
-          </div>
+          {/* Clickable Fullscreen button on mobile portrait */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className={`landscape:hidden lg:hidden w-full h-8 rounded-lg border text-xs font-bold cursor-pointer shrink-0 ${
+              isFullscreen
+                ? 'bg-[#dc2626] hover:bg-[#b91c1c] border-[#fecaca] text-white'
+                : 'bg-[#22c55e] hover:bg-[#16a34a] border-[#bbf7d0] text-[#052e16]'
+            }`}
+          >
+            {isFullscreen ? '✕ Thu nhỏ màn hình' : '⛶ Mở Toàn màn hình (Xoay ngang)'}
+          </button>
 
           {/* Block 1: Topic Selector & Quick Water Refill */}
           <div className="space-y-1.5">
