@@ -1,4 +1,4 @@
-const CACHE_NAME = 'newel-static-v1';
+const CACHE_NAME = 'atus-static-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());

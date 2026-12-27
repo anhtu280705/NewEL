@@ -58,7 +58,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ onClose }) => 
             </div>
             <div>
               <h3 className="font-semibold text-[var(--text-primary)] text-sm sm:text-base leading-tight">
-                Cài NewEL về iPhone
+                Cài ATUS về iPhone
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
                 Mở toàn màn hình như app thật, không thanh địa chỉ
@@ -134,7 +134,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ onClose }) => 
                 3
               </div>
               <div className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
-                Bấm <b>Thêm (Add)</b> ở góc trên phải — icon <b>NewEL</b> sẽ xuất hiện ngoài màn hình chính và mở full màn hình như một app game thật!
+                Bấm <b>Thêm (Add)</b> ở góc trên phải — icon <b>ATUS</b> sẽ xuất hiện ngoài màn hình chính và mở full màn hình như một app game thật!
               </div>
             </div>
           </div>

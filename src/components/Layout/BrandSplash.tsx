@@ -72,7 +72,7 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({ onComplete }) => {
       data-brand-splash="true"
       onClick={handleClickSkip}
       role="status"
-      aria-label="Đang mở NewEL"
+      aria-label="Đang mở ATUS"
       style={{
         transition:
           'opacity 320ms var(--ease-out), transform 320ms var(--ease-out)',
@@ -85,7 +85,7 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({ onComplete }) => {
       className="fixed inset-0 z-[100] bg-[var(--bg-sidebar)] flex flex-col items-center justify-center gap-4 select-none cursor-pointer"
     >
       <div className="ui-splash-logo relative overflow-hidden w-14 h-14 rounded-2xl bg-[var(--accent)] text-white flex items-center justify-center text-2xl font-semibold shadow-lg">
-        <span>N</span>
+        <span>A</span>
         <div className="ui-splash-sheen absolute inset-y-0 w-7 bg-white/35" />
       </div>
 
@@ -94,7 +94,7 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({ onComplete }) => {
         style={{ '--stagger-delay': '100ms' } as React.CSSProperties}
       >
         <div className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-          NewEL
+          ATUS
         </div>
         <div className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
           {streak > 0

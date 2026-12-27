@@ -2911,7 +2911,7 @@ export const FarmView: React.FC = () => {
         <button
           type="button"
           onClick={handleExitFarm}
-          title="Quay lại NewEL"
+          title="Quay lại ATUS"
           className={`${
             isFullscreen ? 'inline-flex' : 'inline-flex lg:hidden'
           } h-7 px-2 rounded-md bg-[#3f200b] hover:bg-[#562c0f] border border-[#facc15]/45 text-[#fde68a] items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0 whitespace-nowrap`}
@@ -3003,18 +3003,19 @@ export const FarmView: React.FC = () => {
           </div>
 
           {/* Middle: Resources, Season, Weather & Audio */}
-          <div className="flex items-center gap-1 text-[11px] font-mono font-bold shrink-0">
-            <span className="h-7 px-1.5 inline-flex items-center rounded bg-[#3f200b] border border-[#facc15]/70 text-[#fde047]">
+          <div className="h-4 w-px bg-[#facc15]/20 shrink-0 hidden sm:block" />
+          <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-mono font-semibold shrink-0">
+            <span className="h-7 px-1.5 inline-flex items-center gap-0.5 rounded bg-[#3f200b] border border-[#facc15]/60 text-[#fde047]">
               🪙{farm.gold}g
             </span>
-            <span className="h-7 px-1.5 inline-flex items-center rounded bg-[#3f200b] border border-[#38bdf8]/70 text-[#7dd3fc]">
+            <span className="h-7 px-1.5 inline-flex items-center gap-0.5 rounded bg-[#3f200b] border border-[#38bdf8]/60 text-[#7dd3fc]">
               💧{farm.water}/{farm.maxWater}
             </span>
-            <span className="h-7 px-1.5 inline-flex items-center rounded bg-[#3f200b] border border-[#c084fc]/70 text-[#e9d5ff]">
+            <span className="h-7 px-1.5 inline-flex items-center gap-0.5 rounded bg-[#3f200b] border border-[#c084fc]/60 text-[#e9d5ff]">
               ✨{farm.fertilizer}
             </span>
             {activeBuff && (
-              <span className="h-7 px-1.5 inline-flex items-center rounded bg-[#7e22ce] border border-[#f0abfc] text-[#fae8ff] animate-pulse">
+              <span className="h-7 px-1.5 inline-flex items-center gap-1 rounded bg-[#7e22ce] border border-[#f0abfc] text-[#fae8ff] animate-pulse">
                 {activeBuff.type === 'double_yield' ? '⚡ X2' : '🍀 Sao Tím'} ·{' '}
                 {formatMmSs(activeBuff.expiresAt - nowMs)}
               </span>
@@ -3023,14 +3024,14 @@ export const FarmView: React.FC = () => {
               type="button"
               onClick={cycleSeason}
               title={seasonMeta.description}
-              className="h-7 px-1.5 rounded bg-[#562c0f] hover:bg-[#3f200b] border border-[#fef3c7]/35 cursor-pointer"
+              className="h-7 px-1.5 inline-flex items-center justify-center gap-1 rounded bg-[#562c0f] hover:bg-[#3f200b] border border-[#fef3c7]/30 cursor-pointer"
             >
               {seasonMeta.icon} {seasonMeta.label.replace('Mùa ', '')}
             </button>
             <button
               type="button"
               onClick={toggleWeatherAmbiance}
-              className="h-7 px-1.5 rounded bg-[#562c0f] hover:bg-[#3f200b] border border-[#fef3c7]/35 cursor-pointer"
+              className="h-7 px-1.5 inline-flex items-center justify-center gap-1 rounded bg-[#562c0f] hover:bg-[#3f200b] border border-[#fef3c7]/30 cursor-pointer"
             >
               {farm.weather === 'rainy'
                 ? '🌧️ Mưa'
@@ -3042,9 +3043,9 @@ export const FarmView: React.FC = () => {
               type="button"
               onClick={handleToggleBgm}
               aria-label="Nhạc nền"
-              className={`h-7 px-1.5 rounded border cursor-pointer transition-colors ${
+              className={`h-7 w-7 inline-flex items-center justify-center rounded border cursor-pointer transition-colors ${
                 bgmEnabled
-                  ? 'bg-[#15803d] hover:bg-[#166534] border-[#86efac] text-[#dcfce7]'
+                  ? 'bg-[#15803d] hover:bg-[#166534] border-[#86efac]/80 text-[#dcfce7]'
                   : 'bg-[#3f200b] hover:bg-[#562c0f] border-[#fef3c7]/25 text-[#fef3c7]/55'
               }`}
             >
@@ -3054,9 +3055,9 @@ export const FarmView: React.FC = () => {
               type="button"
               onClick={handleToggleSfx}
               aria-label="Hiệu ứng âm thanh"
-              className={`h-7 px-1.5 rounded border cursor-pointer transition-colors ${
+              className={`h-7 w-7 inline-flex items-center justify-center rounded border cursor-pointer transition-colors ${
                 sfxEnabled
-                  ? 'bg-[#b45309] hover:bg-[#92400e] border-[#fde047] text-[#fef3c7]'
+                  ? 'bg-[#b45309] hover:bg-[#92400e] border-[#fde047]/80 text-[#fef3c7]'
                   : 'bg-[#3f200b] hover:bg-[#562c0f] border-[#fef3c7]/25 text-[#fef3c7]/55'
               }`}
             >
@@ -3064,12 +3065,13 @@ export const FarmView: React.FC = () => {
             </button>
           </div>
 
-          {/* Right: Modals + Touchpad & Fullscreen toggles */}
+          {/* Right: Modals */}
+          <div className="h-4 w-px bg-[#facc15]/20 shrink-0 hidden sm:block" />
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={openShop}
-              className="h-7 px-1.5 rounded-md bg-[#facc15] hover:bg-[#eab308] text-[#451a03] border border-[#713f12] text-[11px] font-bold cursor-pointer"
+              className="h-7 px-2 inline-flex items-center justify-center gap-1 rounded-md bg-[#facc15] hover:bg-[#eab308] text-[#451a03] border border-[#713f12]/80 text-[10px] sm:text-[11px] font-semibold cursor-pointer"
             >
               🏪 Shop
             </button>
@@ -3077,25 +3079,25 @@ export const FarmView: React.FC = () => {
               type="button"
               onClick={() => openKitchen('kitchen')}
               title="Xưởng Bếp & Lò Rèn"
-              className="h-7 px-1.5 rounded-md bg-[#fda4af] hover:bg-[#fb7185] text-[#4c0519] border border-[#881337] text-[11px] font-bold cursor-pointer"
+              className="h-7 px-2 inline-flex items-center justify-center gap-1 rounded-md bg-[#fda4af] hover:bg-[#fb7185] text-[#4c0519] border border-[#881337]/70 text-[10px] sm:text-[11px] font-semibold cursor-pointer"
             >
               🍳 Bếp
             </button>
             <button
               type="button"
               onClick={() => openMuseum('museum')}
-              className="h-7 px-1.5 rounded-md bg-[#c4b5fd] hover:bg-[#a78bfa] text-[#2e1065] border border-[#4c1d95] text-[11px] font-bold cursor-pointer"
+              className="h-7 px-2 inline-flex items-center justify-center gap-1 rounded-md bg-[#c4b5fd] hover:bg-[#a78bfa] text-[#2e1065] border border-[#4c1d95]/70 text-[10px] sm:text-[11px] font-semibold cursor-pointer"
             >
               🏛️ Bảo tàng
             </button>
             <button
               type="button"
               onClick={() => openOrders('orders')}
-              className="h-7 px-1.5 rounded-md bg-[#fb923c] hover:bg-[#f97316] text-[#431407] border border-[#7c2d12] text-[11px] font-bold cursor-pointer"
+              className="h-7 px-2 inline-flex items-center justify-center gap-1 rounded-md bg-[#fb923c] hover:bg-[#f97316] text-[#431407] border border-[#7c2d12]/70 text-[10px] sm:text-[11px] font-semibold cursor-pointer"
             >
               🚚 Đơn
               {readyOrderCount > 0 && (
-                <span className="ml-1 px-1 rounded-full bg-[#dc2626] text-white text-[10px] font-mono">
+                <span className="ml-0.5 px-1 rounded-full bg-[#dc2626] text-white text-[9px] font-mono leading-tight">
                   {readyOrderCount}
                 </span>
               )}
@@ -3103,7 +3105,7 @@ export const FarmView: React.FC = () => {
             <button
               type="button"
               onClick={() => openOrders('barn')}
-              className="h-7 px-1.5 rounded-md bg-[#fae8be] hover:bg-[#fde68a] text-[#361d0b] border border-[#6b3818] text-[11px] font-bold cursor-pointer"
+              className="h-7 px-2 inline-flex items-center justify-center gap-1 rounded-md bg-[#fae8be] hover:bg-[#fde68a] text-[#361d0b] border border-[#6b3818]/70 text-[10px] sm:text-[11px] font-semibold cursor-pointer"
             >
               🎒 Kho
             </button>
@@ -3162,7 +3164,7 @@ export const FarmView: React.FC = () => {
               {toasts.map((t) => (
                 <div
                   key={t.id}
-                  className={`farm-pop px-3.5 py-1.5 rounded-md border-2 text-xs font-bold shadow-lg whitespace-nowrap ${t.color}`}
+                  className={`farm-pop px-2.5 py-1 rounded-md border text-[11px] font-semibold shadow-md whitespace-nowrap ${t.color}`}
                 >
                   {t.text}
                 </div>
@@ -3251,7 +3253,7 @@ export const FarmView: React.FC = () => {
                   travelToZone(p.targetZone, p.spawnX, p.spawnY);
                 }}
                 style={{ left: `${Math.min(90, Math.max(10, p.x))}%`, top: `${p.y}%` }}
-                className="farm-portal-pulse absolute z-[220] px-2.5 py-1 rounded-full bg-[#47250e]/90 border-2 border-[#fde047] text-[#fef08a] text-[10px] sm:text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-[#713f12]"
+                className="farm-portal-pulse absolute z-[220] px-1.5 py-0.5 rounded-full bg-[#361b08]/88 border border-[#facc15]/80 text-[#fef08a] text-[9px] sm:text-[10px] font-semibold tracking-tight leading-none whitespace-nowrap cursor-pointer hover:bg-[#5c2e0e] shadow-sm"
                 title={`Đi tới ${p.label}`}
               >
                 {p.arrow} {p.label}
@@ -3929,7 +3931,7 @@ export const FarmView: React.FC = () => {
               className="pointer-events-none absolute flex flex-col items-center"
             >
               {nearbyPrompt && !dialogueState && (
-                <div className="mb-1 px-2 py-0.5 rounded-full bg-[#47250e]/95 border border-[#fde047] text-[#fef08a] text-[10px] font-bold whitespace-nowrap shadow-md">
+                <div className="mb-1 px-1.5 py-0.5 rounded-full bg-[#361b08]/92 border border-[#fde047]/80 text-[#fef08a] text-[9px] font-semibold leading-none whitespace-nowrap shadow-sm">
                   {nearbyPrompt}
                 </div>
               )}
@@ -3965,19 +3967,6 @@ export const FarmView: React.FC = () => {
               }`}
             />
           </div>
-
-          {/* Sleek Bottom Control Hint Pill */}
-          {!dialogueState && (
-            <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-[240] hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
-              <span>
-                Di chuyển: <b>WASD / Mũi tên</b> hoặc <b>bấm lên đất</b>
-              </span>
-              <span className="opacity-50">•</span>
-              <span>
-                Tương tác: <b>Click / Phím E</b>
-              </span>
-            </div>
-          )}
         </div>
         </div>
 
@@ -3998,14 +3987,14 @@ export const FarmView: React.FC = () => {
 
           {/* Block 1: Topic Selector & Quick Water Refill */}
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold text-[#fde68a]">
+            <label className="block text-[10px] uppercase tracking-wider font-bold text-[#fde68a]/80">
               📚 Chủ đề ôn (Toàn map)
             </label>
             <select
               value={selectedTopicId}
               onChange={(e) => handleChangeTopic(e.target.value)}
               aria-label="Chủ đề ôn từ vựng toàn bản đồ"
-              className="w-full h-8 px-2 rounded-md bg-[#3f200b] border border-[#facc15]/60 text-[#fef3c7] text-xs outline-none cursor-pointer"
+              className="w-full h-8 px-2 rounded-md bg-[#3f200b] border border-[#facc15]/50 text-[#fef3c7] text-[11px] outline-none cursor-pointer"
             >
               <option value={RANDOM_TOPIC_ID}>🎲 Ngẫu nhiên (Toàn map)</option>
               {topicOptions.map((t) => (
@@ -4017,18 +4006,20 @@ export const FarmView: React.FC = () => {
             <button
               type="button"
               onClick={handleQuickRefillQuiz}
-              className="w-full h-8 rounded-md bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#082f49] border border-[#0369a1] text-xs font-bold cursor-pointer"
+              className="w-full h-8 rounded-md bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#082f49] border border-[#0369a1] text-[11px] font-bold cursor-pointer inline-flex items-center justify-center gap-1"
             >
               💦 Ôn 3 từ (+4 Nước)
             </button>
           </div>
 
           {/* Block 2: Zone-Specific Controls */}
-          <div className="pt-2 border-t border-[#47250e]/60 flex flex-col gap-2.5">
+          <div className="pt-2 border-t border-[#47250e]/60 flex flex-col gap-2">
             {zone === 'farm' ? (
               <>
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-bold text-[#fde68a]">🧰 Công cụ (1–6)</div>
+                  <div className="text-[10px] uppercase tracking-wider font-bold text-[#fde68a]/80">
+                    🧰 Công cụ (1–6)
+                  </div>
                   <div className="grid grid-cols-3 landscape:grid-cols-2 lg:grid-cols-2 gap-1.5">
                     {(
                       [
@@ -4056,14 +4047,14 @@ export const FarmView: React.FC = () => {
                             playFarmSfx('ui-click');
                             setTool(t.id);
                           }}
-                          className={`relative h-9 px-2 rounded-md inline-flex items-center gap-1.5 cursor-pointer transition-all text-xs font-bold text-[#361d0b] ${
+                          className={`relative h-8 px-1.5 rounded-md inline-flex items-center gap-1 cursor-pointer transition-all text-[11px] font-semibold text-[#361d0b] ${
                             active
                               ? 'sdv-slot-active'
                               : 'sdv-slot opacity-90 hover:opacity-100'
                           }`}
                         >
-                          <span className="text-[9px] font-mono opacity-65">{t.key}</span>
-                          <span className="text-sm leading-none">{t.icon}</span>
+                          <span className="text-[9px] font-mono opacity-55 shrink-0">{t.key}</span>
+                          <span className="w-4 text-center text-xs leading-none shrink-0">{t.icon}</span>
                           <span className="truncate">{t.label}</span>
                         </button>
                       );
@@ -4074,7 +4065,9 @@ export const FarmView: React.FC = () => {
                 <div className="pt-2 border-t border-[#47250e]/60 space-y-1.5">
                   {(tool === 'seed' || tool === 'hand') && (
                     <>
-                      <div className="text-[11px] font-bold text-[#fde68a]">🌱 Hạt giống</div>
+                      <div className="text-[10px] uppercase tracking-wider font-bold text-[#fde68a]/80">
+                        🌱 Hạt giống
+                      </div>
                       <div className="grid grid-cols-3 landscape:grid-cols-2 lg:grid-cols-2 gap-1.5">
                         {FARM_CROPS.map((c) => {
                           const count = farm.seeds[c.id] ?? 0;
@@ -4088,11 +4081,11 @@ export const FarmView: React.FC = () => {
                                 playFarmSfx('ui-click');
                                 setSelectedSeed(c.id);
                               }}
-                              className={`h-8 px-2 rounded-md inline-flex items-center justify-between gap-1 text-xs font-bold text-[#361d0b] cursor-pointer ${
+                              className={`h-7 px-1.5 rounded-md inline-flex items-center justify-between gap-1 text-[11px] font-semibold text-[#361d0b] cursor-pointer ${
                                 active ? 'sdv-slot-active' : 'sdv-slot opacity-85 hover:opacity-100'
                               }`}
                             >
-                              <ProduceIcon produceId={c.id} className="w-5 h-5 shrink-0" />
+                              <ProduceIcon produceId={c.id} className="w-4 h-4 shrink-0" />
                               <span className="font-mono">x{count}</span>
                             </button>
                           );
@@ -4223,9 +4216,8 @@ export const FarmView: React.FC = () => {
             )}
           </div>
 
-          {/* Block 3: Compact Keybind Footer */}
-          <div className="mt-auto pt-2 border-t border-[#47250e]/60 text-[10px] text-[#fde68a]/80 leading-relaxed">
-            <div><b>WASD / Click đất:</b> Di chuyển</div>
+          {/* Block 3: Compact Keybind Footer (desktop only) */}
+          <div className="hidden lg:block mt-auto pt-2 border-t border-[#47250e]/60 text-[10px] text-[#fde68a]/75 leading-relaxed">
             <div><b>Phím E:</b> Tương tác · <b>1–6:</b> Đổi công cụ</div>
           </div>
         </aside>

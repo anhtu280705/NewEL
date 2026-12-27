@@ -158,11 +158,11 @@ export const Sidebar: React.FC = () => {
         <div className="flex items-center justify-between gap-2 px-2 pt-1">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-sm shrink-0">
-              N
+              A
             </div>
             <div className="min-w-0">
-              <div className="font-semibold text-[var(--text-primary)] leading-tight text-base">
-                NewEL
+              <div className="font-semibold tracking-tight text-[var(--text-primary)] leading-tight text-base">
+                ATUS
               </div>
               <div className="text-[11px] text-[var(--text-muted)] leading-tight">
                 Từ vựng &amp; Đọc hiểu
@@ -333,10 +333,10 @@ export const Sidebar: React.FC = () => {
         </button>
 
         <div
-          title={`NewEL — ${todayCardsReviewed}/${goal} từ hôm nay (${goalPct}%)`}
+          title={`ATUS — ${todayCardsReviewed}/${goal} từ hôm nay (${goalPct}%)`}
           className="w-10 h-10 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex flex-col items-center justify-center leading-none shrink-0"
         >
-          <span className="font-semibold text-xs">N</span>
+          <span className="font-semibold text-xs">A</span>
           <span className="text-[9px] font-mono opacity-90 mt-0.5">{goalPct}%</span>
         </div>
 
@@ -434,10 +434,10 @@ export const Sidebar: React.FC = () => {
         >
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-xs">
-            N
+            A
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[var(--text-primary)] text-sm">NewEL</span>
+            <span className="font-semibold tracking-tight text-[var(--text-primary)] text-sm">ATUS</span>
             <span className="ui-chip hue-blue font-mono tabular-nums">
               {todayCardsReviewed}/{goal} từ
             </span>

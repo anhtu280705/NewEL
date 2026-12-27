@@ -231,7 +231,7 @@ export const VocabView: React.FC = () => {
       <header className="pb-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-[28px] leading-tight font-semibold text-[var(--text-primary)]">
-            Kho từ vựng NewEL ({allWords.length} từ)
+            Kho từ vựng ATUS ({allWords.length} từ)
           </h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1">
             {allTopics.filter((t) => !t.isCustom).length} chủ đề Cuộc sống &amp; Công việc · Tự động ôn tập sau mỗi chặng 10 từ

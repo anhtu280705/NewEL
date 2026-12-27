@@ -21,7 +21,7 @@ export const FocusTimerWatcher: React.FC = () => {
     getFocusTimerSnapshot
   );
   const originalTitleRef = useRef<string>(
-    typeof document !== 'undefined' ? document.title : 'NewEL'
+    typeof document !== 'undefined' ? document.title : 'ATUS'
   );
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export const FocusTimerWatcher: React.FC = () => {
       if (timerState.finishedAt !== null) {
         const elapsed = Date.now() - timerState.finishedAt;
         if (elapsed < FINISH_TITLE_MS) {
-          document.title = '✅ Hết giờ · NewEL';
+          document.title = '✅ Hết giờ · ATUS';
           const restoreId = window.setTimeout(() => {
             if (!getFocusTimerSnapshot().running) {
               document.title = originalTitleRef.current;
@@ -69,7 +69,7 @@ export const FocusTimerWatcher: React.FC = () => {
             'Notification' in window &&
             Notification.permission === 'granted'
           ) {
-            new Notification('NewEL', {
+            new Notification('ATUS', {
               body: 'Hết giờ tập trung! Nghỉ ngơi một chút nhé.',
             });
           }
@@ -78,7 +78,7 @@ export const FocusTimerWatcher: React.FC = () => {
         }
         return;
       }
-      document.title = `⏱ ${formatFocusClock(Math.ceil(rem / 1000))} · NewEL`;
+      document.title = `⏱ ${formatFocusClock(Math.ceil(rem / 1000))} · ATUS`;
     };
 
     checkTick();
