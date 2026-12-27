@@ -406,7 +406,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
       </div>
 
       {/* Question Card */}
-      <div className="ui-card rounded-2xl p-6 space-y-5">
+      <div className="ui-card rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
           <span className="ui-chip hue-blue">
             {kindBadge.icon}
@@ -428,7 +428,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
           </button>
         </div>
 
-        <div className="text-center py-2 space-y-2">
+        <div className="text-center py-1 space-y-1">
           {currentQ.kind === 'listen' && (
             <button
               type="button"
@@ -438,15 +438,15 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                   rate: state.settings.ttsRate,
                 })
               }
-              className="ui-btn-primary w-14 h-14 mx-auto rounded-full flex items-center justify-center cursor-pointer mb-2"
+              className="ui-btn-primary w-12 h-12 mx-auto rounded-full flex items-center justify-center cursor-pointer mb-1.5"
             >
-              <Volume2 className="w-6 h-6" />
+              <Volume2 className="w-5 h-5" />
             </button>
           )}
-          <h3 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] leading-snug">
+          <h3 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-snug">
             {currentQ.promptTitle}
           </h3>
-          <p className="text-sm text-[var(--text-secondary)]">{currentQ.promptSub}</p>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">{currentQ.promptSub}</p>
         </div>
 
         {/* TYPING MODE */}
@@ -541,7 +541,7 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
           </form>
         ) : (
           /* MULTIPLE CHOICE MODES */
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 landscape:grid-cols-2 gap-2">
             {currentQ.options.map((opt, i) => {
               const isPicked = selectedWordId === opt.wordId;
               const isCorrectOpt = opt.wordId === currentQ.correctWordId;
@@ -566,12 +566,12 @@ export const PostStudyQuiz: React.FC<PostStudyQuizProps> = ({
                   key={opt.wordId + '-' + i}
                   disabled={selectedWordId !== null}
                   onClick={() => handleSelectOption(opt.wordId)}
-                  className={`w-full text-left px-4 py-3 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default ${btnStyle}`}
+                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${btnStyle}`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
                     <kbd className="ui-keycap shrink-0">{i + 1}</kbd>
-                    <div>
-                      <div className="font-medium text-sm">{opt.label}</div>
+                    <div className="min-w-0">
+                      <div className="font-medium text-xs sm:text-sm leading-snug">{opt.label}</div>
                       {opt.sub && (
                         <div className="text-xs text-[var(--text-muted)] font-mono">
                           {opt.sub}
