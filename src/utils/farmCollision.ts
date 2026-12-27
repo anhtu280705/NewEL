@@ -92,7 +92,7 @@ export const ZONE_COLLIDERS: Record<FarmZoneId, ColliderRect[]> = {
     { x1: 46.8, y1: 18, x2: 53.2, y2: 28.0 },
 
     // Lake water surrounding walkable wooden Fishing Pier (45.5..69.5, 54.2..67.6 stays open!)
-    { x1: 47.8, y1: 32.8, x2: 92, y2: 54.2 },
+    { x1: 47.8, y1: 35.0, x2: 92, y2: 54.2 },
     { x1: 69.5, y1: 53.8, x2: 92, y2: 90.0 },
     { x1: 47.8, y1: 67.6, x2: 92, y2: 90.0 },
   ],

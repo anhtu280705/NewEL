@@ -184,7 +184,7 @@ const ZONE_META: Record<
     name: 'Hang mỏ Pha Lê',
     icon: '⛏️',
     bg: minesMapBg,
-    clamp: [6, 90, 21, 88],
+    clamp: [4, 90, 21, 88],
   },
 };
 
@@ -240,24 +240,24 @@ const ZONE_PORTALS: Record<FarmZoneId, PortalZone[]> = {
   farm: [
     {
       id: 'farm-to-town',
-      x: 50.2,
-      y: 7.5,
-      radius: 7.5,
+      x: 50.5,
+      y: 6.5,
+      radius: 4.5,
       label: 'Lên Thị trấn',
       targetZone: 'town',
       spawnX: 50,
-      spawnY: 78,
+      spawnY: 76,
       arrow: '▲',
     },
     {
       id: 'farm-to-woods',
       x: 94.5,
-      y: 37,
-      radius: 7.2,
+      y: 37.5,
+      radius: 4.5,
       label: 'Sang Rừng & Hồ',
       targetZone: 'woods',
-      spawnX: 14,
-      spawnY: 50,
+      spawnX: 19,
+      spawnY: 51,
       arrow: '▶',
     },
   ],
@@ -266,34 +266,34 @@ const ZONE_PORTALS: Record<FarmZoneId, PortalZone[]> = {
       id: 'town-to-farm',
       x: 50,
       y: 92,
-      radius: 8,
+      radius: 4.6,
       label: 'Về Nông trại',
       targetZone: 'farm',
-      spawnX: 50.2,
-      spawnY: 16,
+      spawnX: 50.5,
+      spawnY: 22,
       arrow: '▼',
     },
   ],
   woods: [
     {
       id: 'woods-to-farm',
-      x: 6.5,
-      y: 50,
-      radius: 7.5,
+      x: 6,
+      y: 51,
+      radius: 4.5,
       label: 'Về Nông trại',
       targetZone: 'farm',
-      spawnX: 84,
-      spawnY: 37,
+      spawnX: 83,
+      spawnY: 38,
       arrow: '◀',
     },
     {
       id: 'woods-to-mines',
-      x: 83,
-      y: 29,
-      radius: 7.5,
+      x: 82,
+      y: 28,
+      radius: 4.5,
       label: 'Vào Hang Mỏ',
       targetZone: 'mines',
-      spawnX: 16,
+      spawnX: 22,
       spawnY: 78,
       arrow: '⛏️',
     },
@@ -301,13 +301,13 @@ const ZONE_PORTALS: Record<FarmZoneId, PortalZone[]> = {
   mines: [
     {
       id: 'mines-to-woods',
-      x: 9,
+      x: 7,
       y: 78,
-      radius: 7.5,
+      radius: 4.5,
       label: 'Ra Rừng',
       targetZone: 'woods',
-      spawnX: 76,
-      spawnY: 32,
+      spawnX: 66,
+      spawnY: 29,
       arrow: '◀',
     },
   ],
@@ -736,15 +736,15 @@ export const FarmView: React.FC = () => {
       if (target === zone && spawnX === undefined) return;
       const defaultSpawn: Record<FarmZoneId, [number, number]> = {
         farm: [50, 41],
-        town: [50, 78],
-        woods: [14, 50],
-        mines: [16, 78],
+        town: [50, 76],
+        woods: [19, 51],
+        mines: [22, 78],
       };
       const [sx, sy] =
         spawnX !== undefined && spawnY !== undefined ? [spawnX, spawnY] : defaultSpawn[target];
 
       if (playSound) playFarmSfx('portal');
-      portalLockRef.current = Date.now() + 450;
+      portalLockRef.current = Date.now() + 700;
       waypointsRef.current = [];
       pendingActionRef.current = null;
       velRef.current = { x: 0, y: 0 };
@@ -2135,7 +2135,7 @@ export const FarmView: React.FC = () => {
       id: p.id,
       x: p.x,
       y: p.y,
-      radius: p.radius + 5,
+      radius: p.radius + 4,
       label: `[E] ${p.label}`,
       run: () => travelToZone(p.targetZone, p.spawnX, p.spawnY),
     }));
@@ -2487,7 +2487,7 @@ export const FarmView: React.FC = () => {
           arrivingNow.onArrive();
         }
 
-        if (Date.now() > portalLockRef.current && !pendingActionRef.current) {
+        if (actualMoving && Date.now() > portalLockRef.current && !pendingActionRef.current) {
           for (const portal of ZONE_PORTALS[zone]) {
             const d = Math.hypot(
               playerPosRef.current.x - portal.x,
