@@ -1,0 +1,26 @@
+{
+  "name": "NewEL — Học Từ Vựng & Nông Trại",
+  "short_name": "NewEL",
+  "description": "Học từ vựng tiếng Anh theo chủ đề, luyện đọc hiểu và chơi game Nông trại từ vựng.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141415",
+  "theme_color": "#1d4ed8",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -745,3 +745,16 @@
   -webkit-touch-callout: none;
   overscroll-behavior: none;
 }
+
+.farm-safe-pad {
+  padding-top: max(6px, env(safe-area-inset-top));
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  padding-left: max(6px, env(safe-area-inset-left));
+  padding-right: max(6px, env(safe-area-inset-right));
+}
+
+@media (min-width: 1024px) {
+  .farm-safe-pad:not(.farm-is-fullscreen) {
+    padding: 0;
+  }
+}

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Cloud,
+  Download,
   Flame,
   Layers,
   LayoutDashboard,
@@ -20,6 +21,12 @@ import { useAuth } from '../../context/AuthContext';
 import { TabId } from '../../types';
 import { FocusMusicControl } from './FocusMusicControl';
 import { CompanionControl } from './CompanionControl';
+import { PwaInstallModal } from './PwaInstallModal';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
@@ -66,6 +73,46 @@ export const Sidebar: React.FC = () => {
   } = useApp();
   const { user, syncStatus, setAuthModalOpen } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const nav = navigator as Navigator & { standalone?: boolean };
+    return (
+      window.matchMedia('(display-mode: standalone)').matches || nav.standalone === true
+    );
+  });
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setIsStandalone(true);
+      setDeferredPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    setMobileOpen(false);
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const res = await deferredPrompt.userChoice;
+      if (res.outcome === 'accepted') {
+        setIsStandalone(true);
+      }
+      setDeferredPrompt(null);
+      return;
+    }
+    setInstallModalOpen(true);
+  };
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -238,6 +285,20 @@ export const Sidebar: React.FC = () => {
 
         <FocusMusicControl />
 
+        {!isStandalone && (
+          <button
+            type="button"
+            onClick={handleInstallClick}
+            className="w-full h-9 flex items-center justify-between px-3 rounded-lg text-sm text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer font-medium"
+          >
+            <span className="flex items-center gap-2.5">
+              <Download className="w-4 h-4 shrink-0" />
+              <span>Cài lên điện thoại</span>
+            </span>
+            <span className="text-xs font-mono">App</span>
+          </button>
+        )}
+
         <button
           onClick={toggleTheme}
           className="w-full h-9 flex items-center justify-between px-3 rounded-lg text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
@@ -367,7 +428,10 @@ export const Sidebar: React.FC = () => {
 
       {/* Mobile Top Header (hidden on Farm tab for full-screen game app mode) */}
       {activeTab !== 'farm' && (
-        <header className="lg:hidden sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border-hairline)] px-4 py-3 flex items-center justify-between">
+        <header
+          style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
+          className="lg:hidden sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border-hairline)] px-4 pb-3 flex items-center justify-between"
+        >
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-xs">
             N
@@ -380,6 +444,17 @@ export const Sidebar: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-1">
+          {!isStandalone && (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              aria-label="Cài app lên điện thoại"
+              title="Cài app lên điện thoại"
+              className="p-2 rounded-lg text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+            </button>
+          )}
           <button
             onClick={() => setAuthModalOpen(true)}
             aria-label="Tài khoản và đồng bộ"
@@ -424,7 +499,10 @@ export const Sidebar: React.FC = () => {
 
       {/* Mobile Bottom Nav (hidden on Farm tab for full-screen game app mode) */}
       {activeTab !== 'farm' && (
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-sidebar)] border-t border-[var(--border-hairline)] grid grid-cols-5 px-1 py-1.5">
+        <nav
+          style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-sidebar)] border-t border-[var(--border-hairline)] grid grid-cols-5 px-1 pt-1.5"
+        >
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -447,6 +525,10 @@ export const Sidebar: React.FC = () => {
             );
           })}
         </nav>
+      )}
+
+      {installModalOpen && (
+        <PwaInstallModal onClose={() => setInstallModalOpen(false)} />
       )}
     </>
   );

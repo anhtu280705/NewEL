@@ -2898,20 +2898,10 @@ export const FarmView: React.FC = () => {
   return (
     <div
       ref={farmShellRef}
-      style={
-        isFullscreen
-          ? {
-              paddingTop: 'max(6px, env(safe-area-inset-top))',
-              paddingBottom: 'max(6px, env(safe-area-inset-bottom))',
-              paddingLeft: 'max(6px, env(safe-area-inset-left))',
-              paddingRight: 'max(6px, env(safe-area-inset-right))',
-            }
-          : undefined
-      }
       className={
         isFullscreen
-          ? 'farm-game-shell fixed inset-0 z-[120] h-[100dvh] w-screen bg-[#1a0f07] flex flex-col gap-1.5 overflow-hidden'
-          : 'farm-game-shell fixed inset-0 z-40 h-[100dvh] w-screen bg-[#1a0f07] p-1.5 flex flex-col gap-1.5 overflow-hidden lg:static lg:z-auto lg:w-full lg:bg-transparent lg:p-0 lg:h-[calc(100dvh-16px)]'
+          ? 'farm-game-shell farm-safe-pad farm-is-fullscreen fixed inset-0 z-[120] h-[100dvh] w-screen bg-[#1a0f07] flex flex-col gap-1.5 overflow-hidden'
+          : 'farm-game-shell farm-safe-pad fixed inset-0 z-40 h-[100dvh] w-screen bg-[#1a0f07] flex flex-col gap-1.5 overflow-hidden lg:static lg:z-auto lg:w-full lg:bg-transparent lg:h-[calc(100dvh-16px)]'
       }
       onPointerDown={ensureBgmStarted}
     >
