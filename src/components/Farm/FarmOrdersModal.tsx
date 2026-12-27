@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { PRODUCE_MAP } from '../../data/farmData';
+import { SEASON_MAP, getSeasonalBonusPct, getSeasonalPrice } from '../../data/farmExpansionData';
 import { FarmOrder, FarmState, ProduceId } from '../../types';
 import { ProduceIcon } from './pixelSprites';
 import { playFarmSfx } from '../../utils/farmAudio';
@@ -158,6 +159,14 @@ export const FarmOrdersModal: React.FC<{
               {ownedProduceEntries.map(([id, qty]) => {
                 const def = PRODUCE_MAP[id];
                 if (!def) return null;
+                const bonusPct = getSeasonalBonusPct(id, farm.season, farm.greenhouseUnlocked);
+                const unitPrice = getSeasonalPrice(
+                  id,
+                  def.sellPrice,
+                  farm.season,
+                  farm.greenhouseUnlocked
+                );
+                const seasonMeta = SEASON_MAP[farm.season];
                 return (
                   <div
                     key={id}
@@ -166,9 +175,16 @@ export const FarmOrdersModal: React.FC<{
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProduceIcon produceId={id} className="w-8 h-8 shrink-0" />
                       <div>
-                        <div className="font-semibold text-sm">{def.name}</div>
+                        <div className="font-semibold text-sm flex items-center gap-1.5 flex-wrap">
+                          <span>{def.name}</span>
+                          {bonusPct > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#fef08a] border border-[#b45309]/40 text-[10px] font-mono font-bold text-[#92400e]">
+                              {seasonMeta.icon} +{bonusPct}%
+                            </span>
+                          )}
+                        </div>
                         <div className="text-xs font-mono text-[#7c5c36]">
-                          Số lượng: {qty} · Giá: {def.sellPrice}g / cái
+                          Số lượng: {qty} · Giá: <b>{unitPrice}g</b> / cái
                         </div>
                       </div>
                     </div>
@@ -186,7 +202,7 @@ export const FarmOrdersModal: React.FC<{
                           onClick={() => onSellProduce(id, qty)}
                           className="h-7 px-2.5 rounded border-2 border-[#14532d] bg-[#22c55e] hover:bg-[#16a34a] text-white text-xs font-semibold cursor-pointer"
                         >
-                          Bán hết ({qty * def.sellPrice}g)
+                          Bán hết ({qty * unitPrice}g)
                         </button>
                       )}
                     </div>

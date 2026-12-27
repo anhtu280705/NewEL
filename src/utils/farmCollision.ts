@@ -96,6 +96,17 @@ export const ZONE_COLLIDERS: Record<FarmZoneId, ColliderRect[]> = {
     { x1: 69.5, y1: 53.8, x2: 92, y2: 90.0 },
     { x1: 47.8, y1: 67.6, x2: 92, y2: 90.0 },
   ],
+
+  mines: [
+    // Cavern perimeter rock walls (minecart exit y: 68..87 stays open!)
+    { x1: 0, y1: 0, x2: 100, y2: 20 },
+    { x1: 0, y1: 19, x2: 10, y2: 68 },
+    { x1: 0, y1: 87, x2: 14, y2: 100 },
+    { x1: 12, y1: 89, x2: 100, y2: 100 },
+    { x1: 91, y1: 19, x2: 100, y2: 100 },
+    // Blacksmith Forge & Anvil footprint
+    { x1: 13.5, y1: 18, x2: 31.5, y2: 34.5 },
+  ],
 };
 
 function overlapsAny(zone: FarmZoneId, x: number, y: number): boolean {

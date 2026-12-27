@@ -702,3 +702,33 @@
 .farm-sparkle-pop {
   animation: farm-sparkle-pop 0.72s ease-out forwards;
 }
+
+@keyframes farm-petal-fall {
+  0% { transform: translate(0, -10%) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.85; }
+  100% { transform: translate(65px, 110vh) rotate(260deg); opacity: 0; }
+}
+.farm-petal-fall {
+  animation: farm-petal-fall var(--fall-dur, 7s) linear infinite;
+}
+
+@keyframes farm-snow-fall {
+  0% { transform: translate(0, -10%); opacity: 0; }
+  10% { opacity: 0.92; }
+  90% { opacity: 0.85; }
+  100% { transform: translate(-25px, 105vh); opacity: 0; }
+}
+.farm-snow-fall {
+  animation: farm-snow-fall var(--fall-dur, 8s) linear infinite;
+}
+
+@keyframes farm-slime-bounce {
+  0%, 100% { transform: translateY(0px) scale(1.06, 0.94); }
+  45% { transform: translateY(-9px) scale(0.92, 1.08); }
+  75% { transform: translateY(0px) scale(1.08, 0.9); }
+}
+.farm-slime-bounce {
+  transform-origin: bottom center;
+  animation: farm-slime-bounce 1.25s ease-in-out infinite;
+}

@@ -3,13 +3,16 @@ import {
   CropId,
   DecorId,
   FarmAnimal,
+  FarmBuffType,
   FarmOrder,
   FarmPlot,
   FarmState,
   ProduceId,
+  SeasonType,
   WeatherType,
 } from '../types';
 import { getTodayStr } from '../utils/date';
+import { pickInitialSeason } from './farmExpansionData';
 
 export interface CropDef {
   id: CropId;
@@ -259,6 +262,17 @@ export const PRODUCE_MAP: Record<ProduceId, ProduceDef> = {
   fish: { id: 'fish', name: 'Cá vàng sông', sellPrice: 68 },
   mushroom: { id: 'mushroom', name: 'Nấm rừng đỏ', sellPrice: 42 },
   berry: { id: 'berry', name: 'Quả mọng rừng', sellPrice: 36 },
+  koi_gold: { id: 'koi_gold', name: 'Cá Koi Hoàng Kim', sellPrice: 135 },
+  rain_catfish: { id: 'rain_catfish', name: 'Cá Trê Mưa Quý', sellPrice: 195 },
+  copper_ore: { id: 'copper_ore', name: 'Quặng Đồng thô', sellPrice: 38 },
+  gold_ore: { id: 'gold_ore', name: 'Quặng Vàng ròng', sellPrice: 95 },
+  crystal_gem: { id: 'crystal_gem', name: 'Pha Lê Lam', sellPrice: 185 },
+  ancient_relic: { id: 'ancient_relic', name: 'Cổ Vật Thung Lũng', sellPrice: 260 },
+  cheese: { id: 'cheese', name: 'Phô mai Ủ Vàng', sellPrice: 165 },
+  flower_tea: { id: 'flower_tea', name: 'Trà Thảo Mộc Rừng', sellPrice: 145 },
+  herb_fish_soup: { id: 'herb_fish_soup', name: 'Súp Cá Thảo Mộc', sellPrice: 210 },
+  strawberry_cake: { id: 'strawberry_cake', name: 'Bánh Kem Dâu Tây', sellPrice: 295 },
+  star_jam: { id: 'star_jam', name: 'Mứt Khế Sao Hoàng Gia', sellPrice: 490 },
 };
 
 export const DECOR_SLOTS = [
@@ -471,6 +485,17 @@ export function buildDefaultFarmState(): FarmState {
     dailyOrdersDate: today,
     dailyOrders: generateDailyOrders(today, 1),
     totalHarvested: 0,
+    season: pickInitialSeason(today),
+    wateringCanTier: 1,
+    sprinklerCount: 0,
+    junimoActive: true,
+    petFollowing: true,
+    donatedItems: [],
+    claimedBundles: [],
+    greenhouseUnlocked: false,
+    fineRodUnlocked: false,
+    activeBuff: null,
+    mineFloor: 1,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -523,6 +548,28 @@ export function normalizeFarmState(raw: unknown): FarmState {
     dailyOrdersDate: today,
     dailyOrders: ordersValid ? r.dailyOrders! : generateDailyOrders(today, level),
     totalHarvested: typeof r.totalHarvested === 'number' ? Math.max(0, Math.floor(r.totalHarvested)) : 0,
+    season:
+      r.season === 'spring' || r.season === 'summer' || r.season === 'autumn' || r.season === 'winter'
+        ? r.season
+        : (pickInitialSeason(today) as SeasonType),
+    wateringCanTier:
+      r.wateringCanTier === 2 || r.wateringCanTier === 3 ? r.wateringCanTier : 1,
+    sprinklerCount:
+      typeof r.sprinklerCount === 'number' ? Math.max(0, Math.min(4, Math.floor(r.sprinklerCount))) : 0,
+    junimoActive: typeof r.junimoActive === 'boolean' ? r.junimoActive : true,
+    petFollowing: typeof r.petFollowing === 'boolean' ? r.petFollowing : true,
+    donatedItems: Array.isArray(r.donatedItems) ? (Array.from(new Set(r.donatedItems)) as ProduceId[]) : [],
+    claimedBundles: Array.isArray(r.claimedBundles) ? Array.from(new Set(r.claimedBundles)) : [],
+    greenhouseUnlocked: Boolean(r.greenhouseUnlocked),
+    fineRodUnlocked: Boolean(r.fineRodUnlocked),
+    activeBuff:
+      r.activeBuff &&
+      typeof r.activeBuff === 'object' &&
+      (r.activeBuff.type === 'double_yield' || r.activeBuff.type === 'lucky_star') &&
+      typeof r.activeBuff.expiresAt === 'number'
+        ? { type: r.activeBuff.type as FarmBuffType, expiresAt: r.activeBuff.expiresAt }
+        : null,
+    mineFloor: typeof r.mineFloor === 'number' && r.mineFloor >= 1 ? Math.floor(r.mineFloor) : 1,
     updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : base.updatedAt,
   };
 }

@@ -25,7 +25,11 @@ export type FarmSfxType =
   | 'forage'
   | 'shrine'
   | 'quiz-correct'
-  | 'quiz-wrong';
+  | 'quiz-wrong'
+  | 'pickaxe'
+  | 'slime-hit'
+  | 'cook'
+  | 'magic-buff';
 
 export interface FarmAudioPrefs {
   sfxEnabled: boolean;
@@ -162,6 +166,35 @@ const ZONE_SONGS: Record<FarmZoneId, BgmSongDef> = {
       45, null, null, null, 45, null, null, null,
     ],
     birdChance: 0.12,
+  },
+  // Mysterious crystal-echo Dorian cavern melody (~96 BPM eighth notes ~310ms)
+  mines: {
+    tempoMs: 310,
+    leadType: 'sine',
+    bassType: 'triangle',
+    leadGain: 0.11,
+    bassGain: 0.075,
+    melody: [
+      69, null, 72, null, 76, 79, null, 76,
+      74, null, 72, 69, null, 64, null, null,
+      67, null, 71, 74, 79, null, 76, null,
+      74, null, 72, 71, 69, null, null, null,
+      76, null, 79, 81, 83, null, 79, null,
+      81, null, 76, 74, 72, null, null, null,
+      69, null, 74, 72, 71, null, 67, null,
+      69, null, 64, null, 69, null, null, null,
+    ],
+    bass: [
+      45, null, null, null, 45, null, null, null,
+      41, null, null, null, 41, null, null, null,
+      43, null, null, null, 43, null, null, null,
+      45, null, null, null, 40, null, null, null,
+      45, null, null, null, 43, null, null, null,
+      41, null, null, null, 40, null, null, null,
+      45, null, null, null, 43, null, null, null,
+      45, null, null, null, 45, null, null, null,
+    ],
+    birdChance: 0,
   },
 };
 
@@ -521,6 +554,34 @@ class FarmAudioEngine {
       case 'quiz-wrong': {
         this.playTone(ctx, out, 329.63, 290, 0, 0.12, 'triangle', 0.13, 0.006);
         this.playTone(ctx, out, 261.63, 220, 0.11, 0.18, 'triangle', 0.12, 0.006);
+        break;
+      }
+      case 'pickaxe': {
+        // Metallic clink on ore rock + low cavern thud
+        this.playTone(ctx, out, 1680, 920, 0, 0.09, 'triangle', 0.14, 0.002);
+        this.playTone(ctx, out, 2460, 1480, 0.008, 0.065, 'sine', 0.08, 0.002);
+        this.playNoise(ctx, out, 0.01, 0.11, 'bandpass', 950, 1.3, 0.16);
+        break;
+      }
+      case 'slime-hit': {
+        // Squishy bouncy pop impact
+        this.playTone(ctx, out, 240, 560, 0, 0.09, 'sine', 0.16, 0.003);
+        this.playTone(ctx, out, 460, 180, 0.075, 0.12, 'triangle', 0.14, 0.004);
+        break;
+      }
+      case 'cook': {
+        // Cozy sizzle + happy bell ping
+        this.playNoise(ctx, out, 0, 0.24, 'bandpass', 2600, 0.7, 0.085);
+        [523.25, 659.25, 783.99].forEach((n, i) => {
+          this.playTone(ctx, out, n, null, 0.12 + i * 0.06, 0.22, 'sine', 0.12, 0.005);
+        });
+        break;
+      }
+      case 'magic-buff': {
+        // Shimmering ascending chime chord
+        [659.25, 783.99, 1046.5, 1318.5, 1568].forEach((n, i) => {
+          this.playTone(ctx, out, n, null, i * 0.06, 0.36, 'sine', 0.11, 0.01);
+        });
         break;
       }
     }

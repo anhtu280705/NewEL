@@ -38,6 +38,16 @@ function mergeFarmStates(localRaw: FarmState | undefined, cloudRaw: FarmState | 
   return {
     ...chosen,
     plots: mergedPlots,
+    maxWater: Math.max(local.maxWater, cloud.maxWater),
+    wateringCanTier: Math.max(local.wateringCanTier, cloud.wateringCanTier) as 1 | 2 | 3,
+    sprinklerCount: Math.max(local.sprinklerCount, cloud.sprinklerCount),
+    mineFloor: Math.max(local.mineFloor, cloud.mineFloor),
+    donatedItems: Array.from(new Set([...(local.donatedItems ?? []), ...(cloud.donatedItems ?? [])])),
+    claimedBundles: Array.from(
+      new Set([...(local.claimedBundles ?? []), ...(cloud.claimedBundles ?? [])])
+    ),
+    greenhouseUnlocked: Boolean(local.greenhouseUnlocked || cloud.greenhouseUnlocked),
+    fineRodUnlocked: Boolean(local.fineRodUnlocked || cloud.fineRodUnlocked),
   };
 }
 

@@ -200,7 +200,7 @@ export const PestSprite: React.FC<{ className?: string }> = ({ className = 'w-6 
   </svg>
 );
 
-export type NpcId = 'baker' | 'merchant';
+export type NpcId = 'baker' | 'merchant' | 'traveler';
 export type FarmerDirection = 'down' | 'up' | 'left' | 'right';
 export type FarmerActionKind =
   | 'plant'
@@ -208,6 +208,7 @@ export type FarmerActionKind =
   | 'harvest'
   | 'forage'
   | 'dig'
+  | 'mine'
   | 'pest'
   | 'fertilize'
   | 'fish'
@@ -226,7 +227,7 @@ export const FARMER_SPRITE_URLS: string[] = [
   charFarmerAction,
 ];
 
-const NPC_IMAGES: Record<NpcId, string> = {
+const NPC_IMAGES: Partial<Record<NpcId, string>> = {
   baker: npcBaker,
   merchant: npcMerchant,
 };
@@ -301,6 +302,7 @@ export const FarmerSprite: React.FC<{
     action === 'plant' ||
     action === 'water' ||
     action === 'dig' ||
+    action === 'mine' ||
     action === 'pet'
   ) {
     motionCls = 'farm-action-stoop';
@@ -409,6 +411,23 @@ export const FarmerSprite: React.FC<{
         </svg>
       )}
 
+      {action === 'mine' && (
+        <svg
+          viewBox="0 0 16 16"
+          shapeRendering="crispEdges"
+          className={`pointer-events-none absolute bottom-3 ${toolSideCls} w-9 h-9 pixel-art farm-hoe-swing z-20 drop-shadow`}
+        >
+          <rect x="3" y="11" width="2" height="3" fill="#5c3114" />
+          <rect x="5" y="9" width="2" height="3" fill="#8b4d23" />
+          <rect x="7" y="7" width="2" height="3" fill="#a86432" />
+          <rect x="9" y="5" width="2" height="2" fill="#5c3114" />
+          <rect x="6" y="2" width="8" height="2" fill="#334155" />
+          <rect x="7" y="3" width="6" height="2" fill="#7dd3fc" />
+          <rect x="12" y="4" width="2" height="4" fill="#cbd5e1" />
+          <rect x="5" y="3" width="2" height="3" fill="#94a3b8" />
+        </svg>
+      )}
+
       {(action === 'plant' || action === 'fertilize') && (
         <div
           className={`pointer-events-none absolute bottom-2 ${toolSideCls} z-20 flex items-center gap-0.5 text-sm`}
@@ -420,24 +439,301 @@ export const FarmerSprite: React.FC<{
   );
 };
 
-/** Town NPC character sprites */
+/** Town & Night Market NPC character sprites */
 export const NpcSprite: React.FC<{
   npcId: NpcId;
   className?: string;
-}> = ({ npcId, className = 'w-12 h-12' }) => (
-  <img
-    src={NPC_IMAGES[npcId]}
-    alt={npcId}
-    draggable={false}
-    className={`pixel-art object-contain drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
-  />
+}> = ({ npcId, className = 'w-12 h-12' }) => {
+  if (npcId === 'traveler') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        shapeRendering="crispEdges"
+        className={`pixel-art drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
+      >
+        {/* Starry indigo hood & cloak */}
+        <rect x="7" y="2" width="10" height="3" fill="#1e1b4b" />
+        <rect x="5" y="4" width="14" height="6" fill="#312e81" />
+        <rect x="6" y="3" width="2" height="1" fill="#fde047" />
+        <rect x="15" y="5" width="1" height="1" fill="#fef08a" />
+        {/* Face inside hood */}
+        <rect x="8" y="6" width="8" height="5" fill="#1e1b4b" />
+        <rect x="9" y="7" width="6" height="4" fill="#f7c8a0" />
+        <rect x="10" y="8" width="1" height="2" fill="#3b2314" />
+        <rect x="13" y="8" width="1" height="2" fill="#3b2314" />
+        <rect x="11" y="10" width="2" height="1" fill="#b45309" />
+        {/* Gold scarf & starry robe */}
+        <rect x="6" y="11" width="12" height="2" fill="#f59e0b" />
+        <rect x="5" y="13" width="14" height="8" fill="#1e1b4b" />
+        <rect x="6" y="13" width="12" height="7" fill="#3730a3" />
+        <rect x="10" y="13" width="4" height="7" fill="#4f46e5" />
+        <rect x="8" y="16" width="1" height="1" fill="#fde047" />
+        <rect x="14" y="18" width="1" height="1" fill="#fde047" />
+        {/* Golden lantern */}
+        <rect x="18" y="12" width="4" height="6" fill="#451a03" />
+        <rect x="19" y="13" width="2" height="4" fill="#facc15" />
+        <rect x="19" y="14" width="2" height="2" fill="#fef9c3" />
+        {/* Boots */}
+        <rect x="7" y="21" width="4" height="2" fill="#451a03" />
+        <rect x="13" y="21" width="4" height="2" fill="#451a03" />
+      </svg>
+    );
+  }
+  return (
+    <img
+      src={NPC_IMAGES[npcId]}
+      alt={npcId}
+      draggable={false}
+      className={`pixel-art object-contain drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
+    />
+  );
+};
+
+/** Translucent Cyan Crystal Slime Boss */
+export const SlimeSprite: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    shapeRendering="crispEdges"
+    className={`pixel-art drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
+  >
+    {/* Tiny golden crown */}
+    <rect x="9" y="2" width="6" height="3" fill="#ca8a04" />
+    <rect x="9" y="1" width="1" height="2" fill="#fde047" />
+    <rect x="12" y="1" width="1" height="2" fill="#fde047" />
+    <rect x="14" y="1" width="1" height="2" fill="#fde047" />
+    <rect x="10" y="3" width="4" height="1" fill="#fef08a" />
+    {/* Slime dome body */}
+    <rect x="6" y="7" width="12" height="12" fill="#083344" />
+    <rect x="4" y="10" width="16" height="9" fill="#083344" />
+    <rect x="3" y="13" width="18" height="6" fill="#083344" />
+    <rect x="7" y="8" width="10" height="10" fill="#06b6d4" />
+    <rect x="5" y="11" width="14" height="7" fill="#06b6d4" />
+    <rect x="4" y="14" width="16" height="4" fill="#0891b2" />
+    <rect x="7" y="9" width="6" height="3" fill="#67e8f9" />
+    <rect x="8" y="9" width="3" height="2" fill="#ecfeff" />
+    {/* Cute pixel eyes */}
+    <rect x="8" y="13" width="2" height="3" fill="#082f49" />
+    <rect x="14" y="13" width="2" height="3" fill="#082f49" />
+    <rect x="8" y="13" width="1" height="1" fill="#ffffff" />
+    <rect x="14" y="13" width="1" height="1" fill="#ffffff" />
+    <rect x="11" y="16" width="2" height="1" fill="#082f49" />
+  </svg>
 );
 
-/** Icon for any ProduceId (crops + egg + milk + wool + fish + mushroom + berry) */
+/** Craggy cavern Ore Rock node */
+export const OreRockSprite: React.FC<{
+  variant?: 'copper' | 'gold' | 'crystal';
+  className?: string;
+}> = ({ variant = 'copper', className = 'w-12 h-12' }) => {
+  const veinMain =
+    variant === 'gold' ? '#facc15' : variant === 'crystal' ? '#22d3ee' : '#fb923c';
+  const veinHi =
+    variant === 'gold' ? '#fef9c3' : variant === 'crystal' ? '#cffafe' : '#fed7aa';
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      shapeRendering="crispEdges"
+      className={`pixel-art drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)] ${className}`}
+    >
+      <rect x="5" y="6" width="14" height="14" fill="#1e1b24" />
+      <rect x="3" y="10" width="18" height="10" fill="#1e1b24" />
+      <rect x="6" y="7" width="12" height="12" fill="#57534e" />
+      <rect x="4" y="11" width="16" height="8" fill="#57534e" />
+      <rect x="6" y="7" width="10" height="4" fill="#78716c" />
+      <rect x="4" y="16" width="16" height="3" fill="#44403c" />
+      {/* Ore veins */}
+      <rect x="8" y="9" width="3" height="3" fill={veinMain} />
+      <rect x="8" y="9" width="1" height="1" fill={veinHi} />
+      <rect x="14" y="12" width="4" height="3" fill={veinMain} />
+      <rect x="15" y="12" width="1" height="1" fill={veinHi} />
+      <rect x="7" y="14" width="3" height="2" fill={veinMain} />
+    </svg>
+  );
+};
+
+/** Adorable Emerald-Green Junimo Forest Spirit */
+export const JunimoSprite: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+  <svg
+    viewBox="0 0 20 20"
+    shapeRendering="crispEdges"
+    className={`pixel-art drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)] ${className}`}
+  >
+    {/* Tiny stem & leaf */}
+    <rect x="9" y="2" width="2" height="3" fill="#5c3114" />
+    <rect x="11" y="2" width="4" height="2" fill="#22c55e" />
+    <rect x="12" y="1" width="2" height="1" fill="#86efac" />
+    {/* Round apple body */}
+    <rect x="5" y="5" width="10" height="10" fill="#14532d" />
+    <rect x="4" y="7" width="12" height="6" fill="#14532d" />
+    <rect x="6" y="6" width="8" height="8" fill="#4ade80" />
+    <rect x="5" y="8" width="10" height="4" fill="#4ade80" />
+    <rect x="6" y="6" width="4" height="2" fill="#bbf7d0" />
+    {/* Eyes & blush */}
+    <rect x="7" y="9" width="2" height="2" fill="#052e16" />
+    <rect x="11" y="9" width="2" height="2" fill="#052e16" />
+    <rect x="6" y="11" width="1" height="1" fill="#fca5a5" />
+    <rect x="13" y="11" width="1" height="1" fill="#fca5a5" />
+    {/* Little legs */}
+    <rect x="7" y="15" width="2" height="3" fill="#14532d" />
+    <rect x="11" y="15" width="2" height="3" fill="#14532d" />
+  </svg>
+);
+
+/** Quadrant Sprinkler sprite */
+export const SprinklerSprite: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg
+    viewBox="0 0 20 20"
+    shapeRendering="crispEdges"
+    className={`pixel-art drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)] ${className}`}
+  >
+    <rect x="7" y="7" width="6" height="6" fill="#1e293b" />
+    <rect x="8" y="8" width="4" height="4" fill="#94a3b8" />
+    <rect x="9" y="3" width="2" height="14" fill="#475569" />
+    <rect x="3" y="9" width="14" height="2" fill="#475569" />
+    <rect x="9" y="9" width="2" height="2" fill="#38bdf8" />
+    <rect x="8" y="2" width="4" height="2" fill="#bae6fd" />
+    <rect x="8" y="16" width="4" height="2" fill="#bae6fd" />
+    <rect x="2" y="8" width="2" height="4" fill="#bae6fd" />
+    <rect x="16" y="8" width="2" height="4" fill="#bae6fd" />
+  </svg>
+);
+
+/** Icon for any ProduceId (crops + animal + woods + mines + kitchen dishes) */
 export const ProduceIcon: React.FC<{
   produceId: ProduceId;
   className?: string;
 }> = ({ produceId, className = 'w-6 h-6' }) => {
+  if (produceId === 'koi_gold') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="2" y="6" width="12" height="5" fill={OUTLINE} />
+        <rect x="3" y="7" width="10" height="3" fill="#facc15" />
+        <rect x="6" y="7" width="2" height="2" fill="#ef4444" />
+        <rect x="10" y="7" width="2" height="2" fill="#f97316" />
+        <rect x="1" y="5" width="2" height="6" fill="#fef08a" />
+        <rect x="12" y="7" width="1" height="1" fill="#0f172a" />
+        <rect x="7" y="4" width="4" height="2" fill="#fde047" />
+      </svg>
+    );
+  }
+  if (produceId === 'rain_catfish') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="2" y="6" width="12" height="5" fill={OUTLINE} />
+        <rect x="3" y="7" width="10" height="3" fill="#38bdf8" />
+        <rect x="4" y="7" width="8" height="1" fill="#bae6fd" />
+        <rect x="1" y="6" width="2" height="5" fill="#0284c7" />
+        <rect x="12" y="7" width="1" height="1" fill="#082f49" />
+        <rect x="14" y="6" width="1" height="1" fill="#e0f2fe" />
+        <rect x="14" y="9" width="1" height="1" fill="#e0f2fe" />
+      </svg>
+    );
+  }
+  if (produceId === 'copper_ore') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="3" y="6" width="10" height="7" fill={OUTLINE} />
+        <rect x="4" y="5" width="6" height="4" fill="#ea580c" />
+        <rect x="7" y="7" width="5" height="5" fill="#f97316" />
+        <rect x="5" y="6" width="2" height="2" fill="#fed7aa" />
+        <rect x="8" y="8" width="2" height="2" fill="#fdba74" />
+      </svg>
+    );
+  }
+  if (produceId === 'gold_ore') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="3" y="6" width="10" height="7" fill="#451a03" />
+        <rect x="4" y="5" width="6" height="4" fill="#eab308" />
+        <rect x="7" y="7" width="5" height="5" fill="#facc15" />
+        <rect x="5" y="6" width="2" height="2" fill="#fef9c3" />
+        <rect x="9" y="8" width="2" height="2" fill="#fef08a" />
+      </svg>
+    );
+  }
+  if (produceId === 'crystal_gem') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="6" y="2" width="4" height="12" fill="#083344" />
+        <rect x="3" y="6" width="10" height="6" fill="#083344" />
+        <rect x="7" y="3" width="2" height="10" fill="#22d3ee" />
+        <rect x="4" y="7" width="8" height="4" fill="#06b6d4" />
+        <rect x="6" y="4" width="2" height="3" fill="#cffafe" />
+        <rect x="10" y="6" width="1" height="2" fill="#67e8f9" />
+      </svg>
+    );
+  }
+  if (produceId === 'ancient_relic') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="4" y="3" width="8" height="5" fill="#713f12" />
+        <rect x="5" y="4" width="6" height="3" fill="#facc15" />
+        <rect x="7" y="4" width="2" height="2" fill="#22c55e" />
+        <rect x="7" y="8" width="2" height="4" fill="#eab308" />
+        <rect x="5" y="12" width="6" height="2" fill="#ca8a04" />
+        <rect x="5" y="3" width="2" height="1" fill="#fef9c3" />
+      </svg>
+    );
+  }
+  if (produceId === 'cheese') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="2" y="6" width="12" height="7" fill="#713f12" />
+        <rect x="3" y="7" width="10" height="5" fill="#facc15" />
+        <rect x="3" y="6" width="8" height="2" fill="#fef08a" />
+        <rect x="5" y="9" width="2" height="2" fill="#d97706" />
+        <rect x="10" y="8" width="2" height="1" fill="#d97706" />
+      </svg>
+    );
+  }
+  if (produceId === 'flower_tea') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="4" y="6" width="8" height="7" fill="#451a03" />
+        <rect x="5" y="7" width="6" height="5" fill="#f5f5f4" />
+        <rect x="5" y="7" width="6" height="2" fill="#22c55e" />
+        <rect x="12" y="8" width="2" height="3" fill="#a8a29e" />
+        <rect x="6" y="3" width="1" height="2" fill="#e2e8f0" />
+        <rect x="9" y="2" width="1" height="3" fill="#e2e8f0" />
+      </svg>
+    );
+  }
+  if (produceId === 'herb_fish_soup') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="2" y="7" width="12" height="6" fill="#451a03" />
+        <rect x="3" y="8" width="10" height="4" fill="#9a5b25" />
+        <rect x="3" y="6" width="10" height="3" fill="#f59e0b" />
+        <rect x="5" y="7" width="2" height="1" fill="#22c55e" />
+        <rect x="9" y="7" width="2" height="1" fill="#fef08a" />
+        <rect x="6" y="3" width="1" height="2" fill="#f8fafc" />
+        <rect x="9" y="2" width="1" height="3" fill="#f8fafc" />
+      </svg>
+    );
+  }
+  if (produceId === 'strawberry_cake') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="2" y="6" width="12" height="7" fill="#7c2d12" />
+        <rect x="3" y="7" width="10" height="5" fill="#fde68a" />
+        <rect x="3" y="6" width="10" height="3" fill="#ffffff" />
+        <rect x="3" y="9" width="10" height="1" fill="#f43f5e" />
+        <rect x="6" y="3" width="4" height="3" fill="#e11d48" />
+        <rect x="7" y="2" width="2" height="1" fill="#22c55e" />
+      </svg>
+    );
+  }
+  if (produceId === 'star_jam') {
+    return (
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className={`pixel-art ${className}`}>
+        <rect x="5" y="2" width="6" height="2" fill="#ca8a04" />
+        <rect x="4" y="4" width="8" height="10" fill={OUTLINE} />
+        <rect x="5" y="5" width="6" height="8" fill="#eab308" />
+        <rect x="5" y="5" width="6" height="2" fill="#fef08a" />
+        <rect x="6" y="8" width="4" height="3" fill="#a855f7" />
+      </svg>
+    );
+  }
   if (produceId === 'fish') {
     return (
       <img

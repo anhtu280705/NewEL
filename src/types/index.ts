@@ -110,8 +110,35 @@ export type DecorId =
   | 'gazebo'
   | 'lantern'
   | 'apple_tree';
-export type FarmZoneId = 'farm' | 'town' | 'woods';
-export type ProduceId = CropId | 'egg' | 'milk' | 'wool' | 'fish' | 'mushroom' | 'berry';
+export type FarmZoneId = 'farm' | 'town' | 'woods' | 'mines';
+export type SeasonType = 'spring' | 'summer' | 'autumn' | 'winter';
+export type QuizMiniGameMode =
+  | 'standard'
+  | 'fishing'
+  | 'pest-spell'
+  | 'fill-sentence'
+  | 'collocation'
+  | 'mine-battle';
+export type FarmBuffType = 'double_yield' | 'lucky_star';
+export type ProduceId =
+  | CropId
+  | 'egg'
+  | 'milk'
+  | 'wool'
+  | 'fish'
+  | 'mushroom'
+  | 'berry'
+  | 'koi_gold'
+  | 'rain_catfish'
+  | 'copper_ore'
+  | 'gold_ore'
+  | 'crystal_gem'
+  | 'ancient_relic'
+  | 'cheese'
+  | 'strawberry_cake'
+  | 'herb_fish_soup'
+  | 'star_jam'
+  | 'flower_tea';
 export type WeatherType = 'sunny' | 'rainy' | 'sunset';
 
 export interface FarmPlot {
@@ -171,6 +198,17 @@ export interface FarmState {
   dailyOrdersDate: string;
   dailyOrders: FarmOrder[];
   totalHarvested: number;
+  season: SeasonType;
+  wateringCanTier: 1 | 2 | 3;
+  sprinklerCount: number;
+  junimoActive: boolean;
+  petFollowing: boolean;
+  donatedItems: ProduceId[];
+  claimedBundles: string[];
+  greenhouseUnlocked: boolean;
+  fineRodUnlocked: boolean;
+  activeBuff: { type: FarmBuffType; expiresAt: number } | null;
+  mineFloor: number;
   updatedAt: string;
 }
 
