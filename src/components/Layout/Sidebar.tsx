@@ -365,8 +365,9 @@ export const Sidebar: React.FC = () => {
         {collapsed ? renderCollapsedRail() : renderSidebarBody()}
       </aside>
 
-      {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border-hairline)] px-4 py-3 flex items-center justify-between">
+      {/* Mobile Top Header (hidden on Farm tab for full-screen game app mode) */}
+      {activeTab !== 'farm' && (
+        <header className="lg:hidden sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border-hairline)] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-semibold text-xs">
             N
@@ -406,9 +407,10 @@ export const Sidebar: React.FC = () => {
           </button>
         </div>
       </header>
+      )}
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
+      {activeTab !== 'farm' && mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
           <div
@@ -420,30 +422,32 @@ export const Sidebar: React.FC = () => {
         </div>
       )}
 
-      {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-sidebar)] border-t border-[var(--border-hairline)] grid grid-cols-5 px-1 py-1.5">
-        {NAV_ITEMS.map((item) => {
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => handleSelect(item.id)}
-              className={`relative flex flex-col items-center justify-center py-1 rounded-lg text-xs font-medium cursor-pointer ${
-                active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
-              }`}
-            >
-              {item.icon}
-              <span className="mt-0.5 truncate max-w-full px-1">{item.shortLabel}</span>
-              {item.id === 'vocab' && dueWordsToday.length > 0 && (
-                <span className="absolute top-1 right-4 w-1.5 h-1.5 rounded-full bg-[var(--hue-pink)]" />
-              )}
-              {item.id === 'farm' && ripeOrPestCount > 0 && (
-                <span className="absolute top-1 right-4 w-1.5 h-1.5 rounded-full bg-[var(--positive)]" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
+      {/* Mobile Bottom Nav (hidden on Farm tab for full-screen game app mode) */}
+      {activeTab !== 'farm' && (
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-sidebar)] border-t border-[var(--border-hairline)] grid grid-cols-5 px-1 py-1.5">
+          {NAV_ITEMS.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleSelect(item.id)}
+                className={`relative flex flex-col items-center justify-center py-1 rounded-lg text-xs font-medium cursor-pointer ${
+                  active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                }`}
+              >
+                {item.icon}
+                <span className="mt-0.5 truncate max-w-full px-1">{item.shortLabel}</span>
+                {item.id === 'vocab' && dueWordsToday.length > 0 && (
+                  <span className="absolute top-1 right-4 w-1.5 h-1.5 rounded-full bg-[var(--hue-pink)]" />
+                )}
+                {item.id === 'farm' && ripeOrPestCount > 0 && (
+                  <span className="absolute top-1 right-4 w-1.5 h-1.5 rounded-full bg-[var(--positive)]" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </>
   );
 };

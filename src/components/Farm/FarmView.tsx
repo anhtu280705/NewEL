@@ -408,10 +408,16 @@ export const FarmView: React.FC = () => {
     bookmarkedWords,
     masteredWordsCount,
     updateFarm,
+    setActiveTab,
   } = useApp();
   const farm = state.farm;
 
   // Ephemeral RPG exploration & animation state (never spams Supabase!)
+  const farmShellRef = useRef<HTMLDivElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showTouchPad, setShowTouchPad] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+  );
   const [zone, setZone] = useState<FarmZoneId>('farm');
   const [zoneFading, setZoneFading] = useState(false);
   const [playerWalking, setPlayerWalking] = useState(false);
@@ -482,6 +488,86 @@ export const FarmView: React.FC = () => {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const toastIdRef = useRef(0);
+
+  // Sync fullscreen state when user exits via Esc or browser UI
+  useEffect(() => {
+    const onFsChange = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      const fsEl = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+      setIsFullscreen(Boolean(fsEl));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    playFarmSfx('ui-click');
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const currentlyFs = Boolean(doc.fullscreenElement ?? doc.webkitFullscreenElement) || isFullscreen;
+    const orientation = screen.orientation as
+      | (ScreenOrientation & {
+          lock?: (o: string) => Promise<void>;
+          unlock?: () => void;
+        })
+      | undefined;
+
+    if (!currentlyFs) {
+      setIsFullscreen(true);
+      try {
+        const el = farmShellRef.current as
+          | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+          | null;
+        if (el?.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el?.webkitRequestFullscreen) {
+          await el.webkitRequestFullscreen();
+        }
+      } catch {
+        // Fallback CSS fixed fullscreen still stays active!
+      }
+      if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
+        orientation?.lock?.('landscape')?.catch?.(() => {});
+      }
+    } else {
+      setIsFullscreen(false);
+      try {
+        if (doc.fullscreenElement && doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } catch {
+        // Ignore exit errors
+      }
+      try {
+        orientation?.unlock?.();
+      } catch {
+        // Ignore unlock errors
+      }
+    }
+  }, [isFullscreen]);
+
+  const handleExitFarm = useCallback(() => {
+    playFarmSfx('ui-click');
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    if (doc.fullscreenElement && doc.exitFullscreen) {
+      doc.exitFullscreen().catch(() => {});
+    } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
+      doc.webkitExitFullscreen();
+    }
+    setIsFullscreen(false);
+    setActiveTab('dashboard');
+  }, [setActiveTab]);
 
   const [animalCoords, setAnimalCoords] = useState<
     Record<string, { x: number; y: number; flip: boolean }>
@@ -721,6 +807,31 @@ export const FarmView: React.FC = () => {
     audioUnlockedRef.current = true;
     if (bgmEnabled) startFarmBgm(zone, farm.weather);
   }, [bgmEnabled, zone, farm.weather]);
+
+  const bindDpadKey = useCallback(
+    (key: 'w' | 'a' | 's' | 'd') => ({
+      onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+        e.stopPropagation();
+        e.preventDefault();
+        ensureBgmStarted();
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        waypointsRef.current = [];
+        pendingActionRef.current = null;
+        keysRef.current.add(key);
+      },
+      onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
+        e.stopPropagation();
+        keysRef.current.delete(key);
+      },
+      onPointerCancel: () => {
+        keysRef.current.delete(key);
+      },
+      onLostPointerCapture: () => {
+        keysRef.current.delete(key);
+      },
+    }),
+    [ensureBgmStarted]
+  );
 
   useEffect(() => {
     if (audioUnlockedRef.current && bgmEnabled) {
@@ -2814,14 +2925,40 @@ export const FarmView: React.FC = () => {
 
   return (
     <div
-      className="w-full flex flex-col gap-1.5 lg:h-[calc(100dvh-16px)] lg:overflow-hidden"
+      ref={farmShellRef}
+      style={
+        isFullscreen
+          ? {
+              paddingTop: 'max(6px, env(safe-area-inset-top))',
+              paddingBottom: 'max(6px, env(safe-area-inset-bottom))',
+              paddingLeft: 'max(6px, env(safe-area-inset-left))',
+              paddingRight: 'max(6px, env(safe-area-inset-right))',
+            }
+          : undefined
+      }
+      className={
+        isFullscreen
+          ? 'farm-game-shell fixed inset-0 z-[120] h-[100dvh] w-screen bg-[#1a0f07] flex flex-col gap-1.5 overflow-hidden'
+          : 'farm-game-shell fixed inset-0 z-40 h-[100dvh] w-screen bg-[#1a0f07] p-1.5 flex flex-col gap-1.5 overflow-hidden lg:static lg:z-auto lg:w-full lg:bg-transparent lg:p-0 lg:h-[calc(100dvh-16px)]'
+      }
       onPointerDown={ensureBgmStarted}
     >
-      {/* Slim Single-Row Stardew Valley Wooden Top HUD */}
-      <div className="shrink-0 sdv-wood-panel rounded-xl px-2 py-1.5 text-[#fef3c7]">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          {/* Left: Compact Level + 4 Zone Tabs */}
-          <div className="flex flex-wrap items-center gap-1">
+      {/* Slim Single-Row Stardew Valley Wooden Top HUD (never wraps on mobile!) */}
+      <div className="shrink-0 sdv-wood-panel rounded-xl px-2 py-1 text-[#fef3c7]">
+        <div className="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
+          {/* Left: Exit + Compact Level + 4 Zone Tabs */}
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={handleExitFarm}
+              title="Quay lại NewEL"
+              className={`${
+                isFullscreen ? 'inline-flex' : 'inline-flex lg:hidden'
+              } h-7 px-2 rounded-md bg-[#3f200b] hover:bg-[#562c0f] border border-[#facc15]/45 text-[#fde68a] items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0`}
+            >
+              <span>←</span>
+              <span className="hidden sm:inline">Thoát</span>
+            </button>
             <div
               title={`${getFarmerTitle(farm.level)} · ${farm.xp}/${xpNeed} XP`}
               className="h-7 px-1.5 rounded bg-[#47250e] border border-[#facc15] inline-flex items-center gap-1.5 shrink-0"
@@ -2901,7 +3038,7 @@ export const FarmView: React.FC = () => {
           </div>
 
           {/* Middle: Resources, Season, Weather & Audio */}
-          <div className="flex flex-wrap items-center gap-1 text-[11px] font-mono font-bold">
+          <div className="flex items-center gap-1 text-[11px] font-mono font-bold shrink-0">
             <span className="h-7 px-1.5 inline-flex items-center rounded bg-[#3f200b] border border-[#facc15]/70 text-[#fde047]">
               🪙{farm.gold}g
             </span>
@@ -2962,8 +3099,8 @@ export const FarmView: React.FC = () => {
             </button>
           </div>
 
-          {/* Right: Modals */}
-          <div className="flex flex-wrap items-center gap-1">
+          {/* Right: Modals + Touchpad & Fullscreen toggles */}
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={openShop}
@@ -3005,25 +3142,50 @@ export const FarmView: React.FC = () => {
             >
               🎒 Kho
             </button>
+            <button
+              type="button"
+              onClick={() => setShowTouchPad((v) => !v)}
+              title="Bật/tắt phím di chuyển cảm ứng"
+              aria-label="Bật/tắt phím di chuyển cảm ứng"
+              className={`h-7 px-1.5 rounded-md border text-[11px] font-bold cursor-pointer transition-colors ${
+                showTouchPad
+                  ? 'bg-[#b45309] border-[#fde047] text-[#fef3c7]'
+                  : 'bg-[#3f200b] hover:bg-[#562c0f] border-[#fef3c7]/30 text-[#fef3c7]/75'
+              }`}
+            >
+              🕹️
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
+              aria-label={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
+              className={`h-7 px-2 rounded-md border text-[11px] font-bold cursor-pointer transition-colors ${
+                isFullscreen
+                  ? 'bg-[#dc2626] hover:bg-[#b91c1c] border-[#fecaca] text-white'
+                  : 'bg-[#22c55e] hover:bg-[#16a34a] border-[#bbf7d0] text-[#052e16]'
+              }`}
+            >
+              {isFullscreen ? '✕' : '⛶'}
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Main Horizontal Workspace: Expanded 16:9 Map (Left) + Vertical Wooden Dock (Right) */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row items-stretch gap-2">
-        <div className="flex-1 min-w-0 min-h-0 flex items-center justify-center">
+      {/* Main Workspace: Mobile Portrait (Stack) / Landscape & Desktop (Map Left + Dock Right) */}
+      <div className="flex-1 min-h-0 flex flex-col landscape:flex-row lg:flex-row items-stretch gap-1.5 lg:gap-2">
+        <div className="shrink-0 landscape:flex-1 lg:flex-1 min-w-0 min-h-0 flex items-center justify-center">
           {/* Playable 4-Zone Top-Down Stardew Valley RPG Canvas (strict stacking isolation!) */}
           <div
             className="sdv-wood-frame relative isolate w-full rounded-xl overflow-hidden bg-[#2b4d1b] select-none"
-            style={{ maxWidth: 'min(100%, calc((100dvh - 82px) * 16 / 9))' }}
+            style={{ maxWidth: 'min(100%, calc((100dvh - 76px) * 16 / 9))' }}
           >
-            <div className="overflow-x-auto">
-              <div
-                ref={mapStageRef}
-                onClick={handleStageClick}
-                data-walkable="true"
-                className="relative w-full min-w-[480px] sm:min-w-0 aspect-[16/9] cursor-pointer"
-              >
+            <div
+              ref={mapStageRef}
+              onClick={handleStageClick}
+              data-walkable="true"
+              className="relative w-full aspect-[16/9] cursor-pointer"
+            >
             {/* All 4 zone backgrounds stay pre-mounted for 0ms instant switching! */}
             {(['farm', 'town', 'woods', 'mines'] as FarmZoneId[]).map((zId) => (
               <img
@@ -3847,25 +4009,97 @@ export const FarmView: React.FC = () => {
               }`}
             />
           </div>
+
+          {/* On-Screen Touch Gamepad (D-Pad + Interact Button for mobile/touch) */}
+          {showTouchPad && !modalOpen && !dialogueState && (
+            <>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="absolute bottom-2.5 left-2.5 z-[250] grid grid-cols-3 grid-rows-3 gap-1 w-[108px] h-[108px] touch-none select-none opacity-85"
+              >
+                <span />
+                <button
+                  type="button"
+                  aria-label="Đi lên"
+                  {...bindDpadKey('w')}
+                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
+                >
+                  ▲
+                </button>
+                <span />
+                <button
+                  type="button"
+                  aria-label="Đi trái"
+                  {...bindDpadKey('a')}
+                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
+                >
+                  ◀
+                </button>
+                <span className="rounded-full bg-[#2d1607]/45 border border-[#facc15]/25" />
+                <button
+                  type="button"
+                  aria-label="Đi phải"
+                  {...bindDpadKey('d')}
+                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
+                >
+                  ▶
+                </button>
+                <span />
+                <button
+                  type="button"
+                  aria-label="Đi xuống"
+                  {...bindDpadKey('s')}
+                  className="rounded-lg bg-[#2d1607]/80 active:bg-[#b45309] border border-[#facc15]/60 text-[#fef08a] text-sm font-bold flex items-center justify-center touch-none select-none cursor-pointer shadow"
+                >
+                  ▼
+                </button>
+                <span />
+              </div>
+
+              <button
+                type="button"
+                aria-label="Tương tác"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  ensureBgmStarted();
+                  nearestInteractRef.current?.run();
+                }}
+                className={`absolute bottom-3.5 right-3.5 z-[250] h-14 min-w-[56px] px-2.5 rounded-full flex flex-col items-center justify-center touch-none select-none cursor-pointer shadow-lg transition-all ${
+                  nearbyPrompt
+                    ? 'bg-[#eab308]/95 border-2 border-[#fef9c3] text-[#451a03] scale-105'
+                    : 'bg-[#2d1607]/75 border-2 border-[#facc15]/45 text-[#fde68a]/85'
+                }`}
+              >
+                <span className="text-lg leading-none">✋</span>
+                <span className="text-[9px] font-bold leading-tight mt-0.5 max-w-[68px] truncate">
+                  {nearbyPrompt ? nearbyPrompt.replace(/^\[E\]\s*/i, '') : 'Dùng'}
+                </span>
+              </button>
+            </>
+          )}
+
+          {/* Sleek Bottom Control Hint Pill (hidden when touch pad is visible) */}
+          {!dialogueState && !showTouchPad && (
+            <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-[240] hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
+              <span>
+                Di chuyển: <b>WASD / Mũi tên</b> hoặc <b>bấm lên đất</b>
+              </span>
+              <span className="opacity-50">•</span>
+              <span>
+                Tương tác: <b>Click / Phím E</b>
+              </span>
+            </div>
+          )}
+        </div>
         </div>
 
-        {/* Sleek Bottom Control Hint Pill */}
-        {!dialogueState && (
-          <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-[240] hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#2d1607]/85 border border-[#facc15]/40 text-[10px] font-mono text-[#fef3c7]/95 whitespace-nowrap shadow">
-            <span>
-              Di chuyển: <b>WASD / Mũi tên</b> hoặc <b>bấm lên đất</b>
-            </span>
-            <span className="opacity-50">•</span>
-            <span>
-              Tương tác: <b>Click / Phím E</b>
-            </span>
+        {/* Right Vertical Wooden Control Panel (3-col in mobile portrait, 2-col in landscape & desktop) */}
+        <aside className="w-full flex-1 min-h-0 landscape:flex-none landscape:w-[184px] md:landscape:w-[208px] lg:flex-none lg:w-[228px] xl:w-[244px] shrink-0 sdv-wood-panel rounded-xl p-2 lg:p-2.5 flex flex-col gap-2 overflow-y-auto text-[#fef3c7]">
+          {/* Rotate/Fullscreen tip on mobile portrait only */}
+          <div className="landscape:hidden lg:hidden rounded-lg bg-[#3f200b]/85 border border-[#facc15]/40 px-2.5 py-1.5 text-[11px] text-[#fde68a] text-center shrink-0">
+            📱 Xoay ngang hoặc bấm <b>⛶ Toàn màn hình</b> để chơi rộng nhất!
           </div>
-        )}
-          </div>
-        </div>
 
-        {/* Right Vertical Wooden Control Panel (replaces bottom bar completely!) */}
-        <aside className="w-full lg:w-[228px] xl:w-[244px] shrink-0 sdv-wood-panel rounded-xl p-2.5 flex flex-col gap-2.5 lg:overflow-y-auto text-[#fef3c7]">
           {/* Block 1: Topic Selector & Quick Water Refill */}
           <div className="space-y-1.5">
             <label className="block text-[11px] font-bold text-[#fde68a]">
@@ -3899,7 +4133,7 @@ export const FarmView: React.FC = () => {
               <>
                 <div className="space-y-1.5">
                   <div className="text-[11px] font-bold text-[#fde68a]">🧰 Công cụ (1–6)</div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-3 landscape:grid-cols-2 lg:grid-cols-2 gap-1.5">
                     {(
                       [
                         { id: 'hand', key: '1', label: 'Tay', tip: 'Tay tự động (1)', icon: '✋' },
@@ -3945,7 +4179,7 @@ export const FarmView: React.FC = () => {
                   {(tool === 'seed' || tool === 'hand') && (
                     <>
                       <div className="text-[11px] font-bold text-[#fde68a]">🌱 Hạt giống</div>
-                      <div className="grid grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-3 landscape:grid-cols-2 lg:grid-cols-2 gap-1.5">
                         {FARM_CROPS.map((c) => {
                           const count = farm.seeds[c.id] ?? 0;
                           const active = selectedSeed === c.id;

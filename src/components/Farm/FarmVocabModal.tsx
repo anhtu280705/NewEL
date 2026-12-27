@@ -308,10 +308,10 @@ export const FarmVocabModal: React.FC<{
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="sdv-parchment w-full max-w-md rounded-xl overflow-hidden"
+        className="sdv-parchment w-full max-w-md rounded-xl overflow-hidden max-h-[92dvh] flex flex-col"
       >
         {/* Pixel Wooden Header */}
-        <div className="sdv-wood-panel rounded-none border-x-0 border-t-0 flex items-center justify-between px-4 py-3 text-[#fef3c7]">
+        <div className="sdv-wood-panel rounded-none border-x-0 border-t-0 flex items-center justify-between px-4 py-3 text-[#fef3c7] shrink-0">
           <div>
             <div className="font-semibold text-sm flex items-center gap-1.5">
               <span>{session.actionLabel}</span>
@@ -344,7 +344,7 @@ export const FarmVocabModal: React.FC<{
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-5 space-y-3.5">
+        <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
           {/* Specialized Mini-Game Visual Header */}
           {mode === 'fishing' && (
             <div className="relative h-10 rounded-lg bg-gradient-to-r from-[#0369a1] via-[#0284c7] to-[#0ea5e9] border-2 border-[#082f49] overflow-hidden flex items-center px-3 justify-between">
