@@ -69,7 +69,7 @@ const AppContent: React.FC = () => {
       <main
         className={`relative z-10 flex-1 min-w-0 ${
           activeTab === 'farm'
-            ? 'px-3 sm:px-5 lg:px-6 py-2.5 pb-20 lg:py-2.5 lg:pb-3'
+            ? 'px-2.5 sm:px-4 lg:px-5 py-2 pb-20 lg:py-2 lg:pb-2'
             : 'px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10'
         }`}
       >
