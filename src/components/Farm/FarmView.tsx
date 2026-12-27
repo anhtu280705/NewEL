@@ -2812,33 +2812,13 @@ export const FarmView: React.FC = () => {
   const seasonMeta = SEASON_MAP[farm.season];
   const isOutdoor = zone !== 'mines';
 
-  const topicSelectorNode = (
-    <div className="flex items-center gap-1 text-[11px] text-[#fde68a] font-semibold">
-      <span className="hidden lg:inline">Chủ đề:</span>
-      <select
-        value={selectedTopicId}
-        onChange={(e) => handleChangeTopic(e.target.value)}
-        aria-label="Chủ đề ôn từ vựng toàn bản đồ"
-        className="h-7 px-1.5 rounded-md bg-[#3f200b] border border-[#facc15]/60 text-[#fef3c7] text-[11px] max-w-[185px] outline-none cursor-pointer"
-      >
-        <option value={RANDOM_TOPIC_ID}>🎲 Ngẫu nhiên (Toàn map)</option>
-        {topicOptions.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.titleVi}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-
   return (
     <div
-      className="mx-auto w-full space-y-1.5"
-      style={{ maxWidth: 'min(100%, max(640px, calc((100dvh - 134px) * 16 / 9)))' }}
+      className="w-full flex flex-col gap-1.5 lg:h-[calc(100dvh-16px)] lg:overflow-hidden"
       onPointerDown={ensureBgmStarted}
     >
       {/* Slim Single-Row Stardew Valley Wooden Top HUD */}
-      <div className="sdv-wood-panel rounded-xl px-2 py-1.5 text-[#fef3c7]">
+      <div className="shrink-0 sdv-wood-panel rounded-xl px-2 py-1.5 text-[#fef3c7]">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
           {/* Left: Compact Level + 4 Zone Tabs */}
           <div className="flex flex-wrap items-center gap-1">
@@ -2982,16 +2962,8 @@ export const FarmView: React.FC = () => {
             </button>
           </div>
 
-          {/* Right: Quick Refill & Modals */}
+          {/* Right: Modals */}
           <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onClick={handleQuickRefillQuiz}
-              title="Ôn 3 từ (+4 Nước)"
-              className="h-7 px-1.5 rounded-md bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#082f49] border border-[#0369a1] text-[11px] font-bold cursor-pointer"
-            >
-              💦 +4
-            </button>
             <button
               type="button"
               onClick={openShop}
@@ -3037,15 +3009,21 @@ export const FarmView: React.FC = () => {
         </div>
       </div>
 
-      {/* Playable 4-Zone Top-Down Stardew Valley RPG Canvas (strict stacking isolation!) */}
-      <div className="sdv-wood-frame relative isolate w-full rounded-xl overflow-hidden bg-[#2b4d1b] select-none">
-        <div className="overflow-x-auto">
+      {/* Main Horizontal Workspace: Expanded 16:9 Map (Left) + Vertical Wooden Dock (Right) */}
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row items-stretch gap-2">
+        <div className="flex-1 min-w-0 min-h-0 flex items-center justify-center">
+          {/* Playable 4-Zone Top-Down Stardew Valley RPG Canvas (strict stacking isolation!) */}
           <div
-            ref={mapStageRef}
-            onClick={handleStageClick}
-            data-walkable="true"
-            className="relative w-full min-w-[540px] sm:min-w-0 aspect-[16/9] cursor-pointer"
+            className="sdv-wood-frame relative isolate w-full rounded-xl overflow-hidden bg-[#2b4d1b] select-none"
+            style={{ maxWidth: 'min(100%, calc((100dvh - 82px) * 16 / 9))' }}
           >
+            <div className="overflow-x-auto">
+              <div
+                ref={mapStageRef}
+                onClick={handleStageClick}
+                data-walkable="true"
+                className="relative w-full min-w-[480px] sm:min-w-0 aspect-[16/9] cursor-pointer"
+              >
             {/* All 4 zone backgrounds stay pre-mounted for 0ms instant switching! */}
             {(['farm', 'town', 'woods', 'mines'] as FarmZoneId[]).map((zId) => (
               <img
@@ -3883,200 +3861,244 @@ export const FarmView: React.FC = () => {
             </span>
           </div>
         )}
-      </div>
-
-      {/* Slim Single-Row Stardew Valley Wooden Hotbar */}
-      <div className="sdv-wood-panel rounded-xl px-2 py-1.5">
-        {zone === 'farm' ? (
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            {/* Left: 6 Compact Horizontal Tools */}
-            <div className="flex flex-wrap items-center gap-1">
-              {(
-                [
-                  { id: 'hand', key: '1', label: 'Tay', tip: 'Tay tự động (1)', icon: '✋' },
-                  { id: 'seed', key: '2', label: 'Gieo', tip: 'Gieo hạt (2)', icon: '🌱' },
-                  {
-                    id: 'water',
-                    key: '3',
-                    label: 'Tưới',
-                    tip: `Tưới (${WATERING_CAN_TIERS[farm.wateringCanTier - 1].rangeLabel}) (3)`,
-                    icon: '💧',
-                  },
-                  { id: 'pest', key: '4', label: 'Sâu', tip: 'Bắt sâu (4)', icon: '🐛' },
-                  { id: 'fertilize', key: '5', label: 'Phân', tip: 'Bón phân (5)', icon: '✨' },
-                  { id: 'decor', key: '6', label: 'Đồ', tip: 'Trang trí (6)', icon: '🏡' },
-                ] as const
-              ).map((t) => {
-                const active = tool === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    title={t.tip}
-                    onClick={() => {
-                      playFarmSfx('ui-click');
-                      setTool(t.id);
-                    }}
-                    className={`h-8 px-2 rounded-md inline-flex items-center gap-1 cursor-pointer transition-all text-[11px] font-bold text-[#361d0b] ${
-                      active
-                        ? 'sdv-slot-active'
-                        : 'sdv-slot opacity-90 hover:opacity-100'
-                    }`}
-                  >
-                    <span className="text-[9px] font-mono opacity-65">{t.key}</span>
-                    <span className="text-xs leading-none">{t.icon}</span>
-                    <span>{t.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Middle: Active Sub-Tray (Seeds / Tool Hint / Decors) */}
-            <div className="flex flex-wrap items-center gap-1 lg:border-l lg:border-[#47250e]/60 lg:pl-2">
-              {(tool === 'seed' || tool === 'hand') &&
-                FARM_CROPS.map((c) => {
-                  const count = farm.seeds[c.id] ?? 0;
-                  const active = selectedSeed === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => {
-                        playFarmSfx('ui-click');
-                        setSelectedSeed(c.id);
-                      }}
-                      className={`h-7 px-1.5 rounded-md inline-flex items-center gap-0.5 text-[11px] font-bold text-[#361d0b] cursor-pointer ${
-                        active ? 'sdv-slot-active' : 'sdv-slot opacity-85 hover:opacity-100'
-                      }`}
-                    >
-                      <ProduceIcon produceId={c.id} className="w-4 h-4" />
-                      <span className="font-mono">x{count}</span>
-                    </button>
-                  );
-                })}
-
-              {(tool === 'water' || tool === 'pest' || tool === 'fertilize') && (
-                <span className="text-[11px] text-[#fde68a]">
-                  {tool === 'water'
-                    ? `💧 Bấm ô cây để tưới (${WATERING_CAN_TIERS[farm.wateringCanTier - 1].rangeLabel})`
-                    : tool === 'pest'
-                      ? '🐛 Bấm ô có sâu để bắt & ôn từ'
-                      : '✨ Bấm ô cây để bón phân'}
-                </span>
-              )}
-
-              {tool === 'decor' &&
-                (ownedDecorList.length === 0 ? (
-                  <span className="text-[11px] text-[#fde68a]">
-                    Chưa có đồ — ghé <b>Shop → Trang trí</b>!
-                  </span>
-                ) : (
-                  ownedDecorList.map((d) => {
-                    const qty = farm.ownedDecors[d.id] ?? 0;
-                    const active = selectedDecor === d.id;
-                    return (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => {
-                          playFarmSfx('ui-click');
-                          setSelectedDecor(d.id);
-                        }}
-                        className={`h-7 px-2 rounded-md inline-flex items-center gap-1 text-[11px] font-bold text-[#361d0b] cursor-pointer ${
-                          active ? 'sdv-slot-active' : 'sdv-slot opacity-90 hover:opacity-100'
-                        }`}
-                      >
-                        <DecorSprite decorId={d.id} className="w-5 h-5" />
-                        <span>{d.name}</span>
-                        <span className="font-mono opacity-80">x{qty}</span>
-                      </button>
-                    );
-                  })
-                ))}
-            </div>
-
-            {/* Right: Topic Selector */}
-            {topicSelectorNode}
           </div>
-        ) : zone === 'town' ? (
-          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#fef3c7]">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-bold text-[#fde047]">🏘️ Thị trấn:</span>
-              <span>
-                Nói chuyện <b>Cô Lan / Anh Minh</b> · Đổi sang <b>Chiều</b> để gặp <b>Chợ Đêm</b>!
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {topicSelectorNode}
-              <button
-                type="button"
-                onClick={() => openMuseum('night-market')}
-                className="h-7 px-2.5 rounded-md bg-[#7c3aed] hover:bg-[#6d28d9] border border-[#ddd6fe] text-white text-[11px] font-bold cursor-pointer"
-              >
-                🌙 Chợ Đêm
-              </button>
-            </div>
+        </div>
+
+        {/* Right Vertical Wooden Control Panel (replaces bottom bar completely!) */}
+        <aside className="w-full lg:w-[228px] xl:w-[244px] shrink-0 sdv-wood-panel rounded-xl p-2.5 flex flex-col gap-2.5 lg:overflow-y-auto text-[#fef3c7]">
+          {/* Block 1: Topic Selector & Quick Water Refill */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-bold text-[#fde68a]">
+              📚 Chủ đề ôn (Toàn map)
+            </label>
+            <select
+              value={selectedTopicId}
+              onChange={(e) => handleChangeTopic(e.target.value)}
+              aria-label="Chủ đề ôn từ vựng toàn bản đồ"
+              className="w-full h-8 px-2 rounded-md bg-[#3f200b] border border-[#facc15]/60 text-[#fef3c7] text-xs outline-none cursor-pointer"
+            >
+              <option value={RANDOM_TOPIC_ID}>🎲 Ngẫu nhiên (Toàn map)</option>
+              {topicOptions.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.titleVi}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleQuickRefillQuiz}
+              className="w-full h-8 rounded-md bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#082f49] border border-[#0369a1] text-xs font-bold cursor-pointer"
+            >
+              💦 Ôn 3 từ (+4 Nước)
+            </button>
           </div>
-        ) : zone === 'woods' ? (
-          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#fef3c7]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-[#7dd3fc]">🌲 Rừng &amp; Hồ:</span>
-              <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="fish" className="w-4 h-4" /> x{farm.produce.fish ?? 0}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="koi_gold" className="w-4 h-4" /> x
-                {farm.produce.koi_gold ?? 0}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="rain_catfish" className="w-4 h-4" /> x
-                {farm.produce.rain_catfish ?? 0}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {topicSelectorNode}
-              <button
-                type="button"
-                onClick={() => travelToZone('mines')}
-                className="h-7 px-2.5 rounded-md sdv-slot-active text-[#361d0b] text-[11px] font-bold cursor-pointer"
-              >
-                ⛏️ Vào Hang Mỏ
-              </button>
-            </div>
+
+          {/* Block 2: Zone-Specific Controls */}
+          <div className="pt-2 border-t border-[#47250e]/60 flex flex-col gap-2.5">
+            {zone === 'farm' ? (
+              <>
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-bold text-[#fde68a]">🧰 Công cụ (1–6)</div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        { id: 'hand', key: '1', label: 'Tay', tip: 'Tay tự động (1)', icon: '✋' },
+                        { id: 'seed', key: '2', label: 'Gieo', tip: 'Gieo hạt (2)', icon: '🌱' },
+                        {
+                          id: 'water',
+                          key: '3',
+                          label: 'Tưới',
+                          tip: `Tưới (${WATERING_CAN_TIERS[farm.wateringCanTier - 1].rangeLabel}) (3)`,
+                          icon: '💧',
+                        },
+                        { id: 'pest', key: '4', label: 'Sâu', tip: 'Bắt sâu (4)', icon: '🐛' },
+                        { id: 'fertilize', key: '5', label: 'Phân', tip: 'Bón phân (5)', icon: '✨' },
+                        { id: 'decor', key: '6', label: 'Đồ', tip: 'Trang trí (6)', icon: '🏡' },
+                      ] as const
+                    ).map((t) => {
+                      const active = tool === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          title={t.tip}
+                          onClick={() => {
+                            playFarmSfx('ui-click');
+                            setTool(t.id);
+                          }}
+                          className={`relative h-9 px-2 rounded-md inline-flex items-center gap-1.5 cursor-pointer transition-all text-xs font-bold text-[#361d0b] ${
+                            active
+                              ? 'sdv-slot-active'
+                              : 'sdv-slot opacity-90 hover:opacity-100'
+                          }`}
+                        >
+                          <span className="text-[9px] font-mono opacity-65">{t.key}</span>
+                          <span className="text-sm leading-none">{t.icon}</span>
+                          <span className="truncate">{t.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-[#47250e]/60 space-y-1.5">
+                  {(tool === 'seed' || tool === 'hand') && (
+                    <>
+                      <div className="text-[11px] font-bold text-[#fde68a]">🌱 Hạt giống</div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {FARM_CROPS.map((c) => {
+                          const count = farm.seeds[c.id] ?? 0;
+                          const active = selectedSeed === c.id;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              title={c.name}
+                              onClick={() => {
+                                playFarmSfx('ui-click');
+                                setSelectedSeed(c.id);
+                              }}
+                              className={`h-8 px-2 rounded-md inline-flex items-center justify-between gap-1 text-xs font-bold text-[#361d0b] cursor-pointer ${
+                                active ? 'sdv-slot-active' : 'sdv-slot opacity-85 hover:opacity-100'
+                              }`}
+                            >
+                              <ProduceIcon produceId={c.id} className="w-5 h-5 shrink-0" />
+                              <span className="font-mono">x{count}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {(tool === 'water' || tool === 'pest' || tool === 'fertilize') && (
+                    <div className="rounded-lg bg-[#3f200b]/80 border border-[#facc15]/30 p-2 text-[11px] text-[#fde68a] leading-relaxed">
+                      {tool === 'water'
+                        ? `💧 Bấm vào ô cây để tưới lan (${WATERING_CAN_TIERS[farm.wateringCanTier - 1].rangeLabel}) chỉ tốn 1 Nước.`
+                        : tool === 'pest'
+                          ? '🐛 Bấm vào ô cây có sâu để bắt sâu & ôn từ nhanh.'
+                          : '✨ Bấm vào ô cây để bón phân giúp cây lớn nhanh hơn.'}
+                    </div>
+                  )}
+
+                  {tool === 'decor' && (
+                    <>
+                      <div className="text-[11px] font-bold text-[#fde68a]">🏡 Đồ trang trí</div>
+                      {ownedDecorList.length === 0 ? (
+                        <div className="rounded-lg bg-[#3f200b]/80 border border-[#facc15]/30 p-2 text-[11px] text-[#fde68a] leading-relaxed">
+                          Chưa có đồ — ghé <b>Shop → Trang trí</b> để mua thêm!
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {ownedDecorList.map((d) => {
+                            const qty = farm.ownedDecors[d.id] ?? 0;
+                            const active = selectedDecor === d.id;
+                            return (
+                              <button
+                                key={d.id}
+                                type="button"
+                                title={d.name}
+                                onClick={() => {
+                                  playFarmSfx('ui-click');
+                                  setSelectedDecor(d.id);
+                                }}
+                                className={`h-8 px-2 rounded-md inline-flex items-center justify-between gap-1 text-[11px] font-bold text-[#361d0b] cursor-pointer ${
+                                  active ? 'sdv-slot-active' : 'sdv-slot opacity-90 hover:opacity-100'
+                                }`}
+                              >
+                                <DecorSprite decorId={d.id} className="w-5 h-5 shrink-0" />
+                                <span className="font-mono">x{qty}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </>
+            ) : zone === 'town' ? (
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold text-[#fde047]">🏘️ Thị trấn</div>
+                <div className="rounded-lg bg-[#3f200b]/80 border border-[#facc15]/30 p-2 text-[11px] text-[#fef3c7] leading-relaxed">
+                  Nói chuyện <b>Cô Lan / Anh Minh</b> để điền câu nhận thưởng · Đổi sang <b>Chiều</b> để gặp <b>Chợ Đêm</b>!
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openMuseum('night-market')}
+                  className="w-full h-8 rounded-md bg-[#7c3aed] hover:bg-[#6d28d9] border border-[#ddd6fe] text-white text-xs font-bold cursor-pointer"
+                >
+                  🌙 Mở Chợ Đêm
+                </button>
+              </div>
+            ) : zone === 'woods' ? (
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold text-[#7dd3fc]">🌲 Kho Rừng &amp; Hồ</div>
+                <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+                  <div className="h-8 px-2 rounded-md bg-[#3f200b]/80 border border-[#facc15]/25 inline-flex items-center justify-between">
+                    <ProduceIcon produceId="fish" className="w-4 h-4" />
+                    <span>x{farm.produce.fish ?? 0}</span>
+                  </div>
+                  <div className="h-8 px-2 rounded-md bg-[#3f200b]/80 border border-[#facc15]/25 inline-flex items-center justify-between">
+                    <ProduceIcon produceId="koi_gold" className="w-4 h-4" />
+                    <span>x{farm.produce.koi_gold ?? 0}</span>
+                  </div>
+                  <div className="h-8 px-2 rounded-md bg-[#3f200b]/80 border border-[#facc15]/25 inline-flex items-center justify-between col-span-2">
+                    <span className="inline-flex items-center gap-1 font-sans">
+                      <ProduceIcon produceId="rain_catfish" className="w-4 h-4" />
+                      Cá trê mưa
+                    </span>
+                    <span>x{farm.produce.rain_catfish ?? 0}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => travelToZone('mines')}
+                  className="w-full h-8 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
+                >
+                  ⛏️ Vào Hang Mỏ
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold text-[#c4b5fd]">
+                  ⛏️ Hang mỏ Tầng {farm.mineFloor}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+                  <div className="h-8 px-2 rounded-md bg-[#3f200b]/80 border border-[#facc15]/25 inline-flex items-center justify-between">
+                    <ProduceIcon produceId="copper_ore" className="w-4 h-4" />
+                    <span>x{farm.produce.copper_ore ?? 0}</span>
+                  </div>
+                  <div className="h-8 px-2 rounded-md bg-[#3f200b]/80 border border-[#facc15]/25 inline-flex items-center justify-between">
+                    <ProduceIcon produceId="gold_ore" className="w-4 h-4" />
+                    <span>x{farm.produce.gold_ore ?? 0}</span>
+                  </div>
+                  <div className="h-8 px-2 rounded-md bg-[#3f200b]/80 border border-[#facc15]/25 inline-flex items-center justify-between">
+                    <ProduceIcon produceId="crystal_gem" className="w-4 h-4" />
+                    <span>x{farm.produce.crystal_gem ?? 0}</span>
+                  </div>
+                  <div className="h-8 px-2 rounded-md bg-[#3f200b]/80 border border-[#facc15]/25 inline-flex items-center justify-between">
+                    <ProduceIcon produceId="ancient_relic" className="w-4 h-4" />
+                    <span>x{farm.produce.ancient_relic ?? 0}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openKitchen('forge')}
+                  className="w-full h-8 rounded-md sdv-slot-active text-[#361d0b] text-xs font-bold cursor-pointer"
+                >
+                  🔥 Mở Lò Rèn
+                </button>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#fef3c7]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-[#c4b5fd]">⛏️ Hang mỏ T{farm.mineFloor}:</span>
-              <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="copper_ore" className="w-4 h-4" /> x
-                {farm.produce.copper_ore ?? 0}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="gold_ore" className="w-4 h-4" /> x
-                {farm.produce.gold_ore ?? 0}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="crystal_gem" className="w-4 h-4" /> x
-                {farm.produce.crystal_gem ?? 0}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <ProduceIcon produceId="ancient_relic" className="w-4 h-4" /> x
-                {farm.produce.ancient_relic ?? 0}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {topicSelectorNode}
-              <button
-                type="button"
-                onClick={() => openKitchen('forge')}
-                className="h-7 px-2.5 rounded-md sdv-slot-active text-[#361d0b] text-[11px] font-bold cursor-pointer"
-              >
-                🔥 Lò Rèn
-              </button>
-            </div>
+
+          {/* Block 3: Compact Keybind Footer */}
+          <div className="mt-auto pt-2 border-t border-[#47250e]/60 text-[10px] text-[#fde68a]/80 leading-relaxed">
+            <div><b>WASD / Click đất:</b> Di chuyển</div>
+            <div><b>Phím E:</b> Tương tác · <b>1–6:</b> Đổi công cụ</div>
           </div>
-        )}
+        </aside>
       </div>
 
       {/* Modals */}

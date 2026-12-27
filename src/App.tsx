@@ -69,13 +69,13 @@ const AppContent: React.FC = () => {
       <main
         className={`relative z-10 flex-1 min-w-0 ${
           activeTab === 'farm'
-            ? 'px-2.5 sm:px-4 lg:px-5 py-2 pb-20 lg:py-2 lg:pb-2'
+            ? 'px-2.5 sm:px-4 lg:px-4 py-2 pb-20 lg:py-2 lg:pb-2'
             : 'px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10'
         }`}
       >
         <div
           key={`${activeTab}-${revealKey}`}
-          className="max-w-[1440px] mx-auto ui-fade-in"
+          className={`${activeTab === 'farm' ? 'max-w-[1680px]' : 'max-w-[1440px]'} mx-auto ui-fade-in`}
         >
           {activeTab === 'dashboard' && <DashboardView />}
           {activeTab !== 'dashboard' && (
