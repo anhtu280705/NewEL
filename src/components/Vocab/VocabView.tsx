@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarCheck,
   Check,
+  ChevronDown,
   Compass,
   Cpu,
   Dumbbell,
@@ -51,7 +52,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { READING_PASSAGES } from '../../data/readingData';
-import { TopicGroup, VocabWord } from '../../types';
+import { VocabTopic, VocabWord } from '../../types';
 import { speakText } from '../../utils/tts';
 import { highlightTerm } from '../../utils/highlight';
 import {
@@ -109,6 +110,76 @@ const TOPIC_ICONS: Record<string, React.ReactNode> = {
 
 const CHECKPOINT_SIZE = 10;
 
+type CourseGroupId = 'life' | 'work' | 'b1-life' | 'b1-study' | 'custom';
+
+const B1_LIFE_IDS = new Set([
+  'b1-city',
+  'b1-countryside',
+  'b1-environment',
+  'b1-food',
+  'b1-health',
+  'b1-house',
+  'b1-travel',
+]);
+
+interface CourseGroupDef {
+  id: CourseGroupId;
+  title: string;
+  shortLabel: string;
+  subtitle: string;
+  hue: string;
+  icon: React.ReactNode;
+  match: (t: VocabTopic) => boolean;
+}
+
+const COURSE_GROUPS: CourseGroupDef[] = [
+  {
+    id: 'life',
+    title: 'Cuộc sống hằng ngày',
+    shortLabel: 'Cuộc sống',
+    subtitle: 'Giao tiếp, sinh hoạt, ăn uống, sức khỏe & đi lại',
+    hue: 'hue-blue',
+    icon: <Home className="w-4 h-4" />,
+    match: (t) => !t.isCustom && t.group === 'life',
+  },
+  {
+    id: 'work',
+    title: 'Công việc & Đời sống số',
+    shortLabel: 'Công việc',
+    subtitle: 'Văn phòng, tài chính cá nhân & công nghệ cơ bản',
+    hue: 'hue-cyan',
+    icon: <Briefcase className="w-4 h-4" />,
+    match: (t) => !t.isCustom && t.group === 'work',
+  },
+  {
+    id: 'b1-life',
+    title: 'B1 Đời sống & Thế giới',
+    shortLabel: 'B1 Đời sống',
+    subtitle: 'Đô thị, thiên nhiên, môi trường, ẩm thực, y tế & du lịch',
+    hue: 'hue-green',
+    icon: <Globe className="w-4 h-4" />,
+    match: (t) => !t.isCustom && t.group === 'b1-core' && B1_LIFE_IDS.has(t.id),
+  },
+  {
+    id: 'b1-study',
+    title: 'B1 Học tập, Sự nghiệp & Giải trí',
+    shortLabel: 'B1 Học tập',
+    subtitle: 'Giáo dục, ngoại ngữ, nghề nghiệp, thể thao & công nghệ',
+    hue: 'hue-orange',
+    icon: <GraduationCap className="w-4 h-4" />,
+    match: (t) => !t.isCustom && t.group === 'b1-core' && !B1_LIFE_IDS.has(t.id),
+  },
+  {
+    id: 'custom',
+    title: 'Từ vựng tự thêm',
+    shortLabel: 'Tự thêm',
+    subtitle: 'Các chủ đề và từ vựng riêng bạn đã lưu',
+    hue: 'hue-pink',
+    icon: <Sparkles className="w-4 h-4" />,
+    match: (t) => Boolean(t.isCustom),
+  },
+];
+
 export const VocabView: React.FC = () => {
   const {
     state,
@@ -128,7 +199,13 @@ export const VocabView: React.FC = () => {
 
   const [mode, setMode] = useState<VocabViewMode>({ type: 'home' });
   const [filterTab, setFilterTab] = useState<'topics' | 'bookmarked' | 'all'>('topics');
-  const [groupFilter, setGroupFilter] = useState<'all' | TopicGroup>('all');
+  const [groupFilter, setGroupFilter] = useState<'all' | 'life' | 'work' | 'b1-life' | 'b1-study'>('all');
+  const [expandedGroups, setExpandedGroups] = useState<Record<CourseGroupId, boolean>>(() => {
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768;
+    return isDesktop
+      ? { life: true, work: true, 'b1-life': true, 'b1-study': false, custom: true }
+      : { life: true, work: false, 'b1-life': false, 'b1-study': false, custom: true };
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(60);
   const [modalOpen, setModalOpen] = useState(false);
@@ -225,36 +302,73 @@ export const VocabView: React.FC = () => {
     return <span className="ui-chip hue-amber">Đang ôn</span>;
   };
 
+  const courseSections = useMemo(() => {
+    return COURSE_GROUPS.map((group) => {
+      const topics = allTopics.filter(group.match);
+      const wordList = topics.flatMap((t) => allWords.filter((w) => w.topicId === t.id));
+      const mastered = wordList.filter(
+        (w) => state.vocabProgress[w.id]?.status === 'mastered'
+      ).length;
+      return {
+        ...group,
+        topics,
+        totalWords: wordList.length,
+        masteredWords: mastered,
+        pct: wordList.length > 0 ? Math.round((mastered / wordList.length) * 100) : 0,
+      };
+    }).filter((sec) => {
+      if (sec.topics.length === 0) return false;
+      if (groupFilter !== 'all' && sec.id !== groupFilter && sec.id !== 'custom') return false;
+      return true;
+    });
+  }, [allTopics, allWords, state.vocabProgress, groupFilter]);
+
+  const allExpanded =
+    courseSections.length > 0 && courseSections.every((s) => expandedGroups[s.id]);
+
+  const toggleGroupExpand = (id: CourseGroupId) => {
+    setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleExpandAll = () => {
+    const next = !allExpanded;
+    setExpandedGroups((prev) => {
+      const updated = { ...prev };
+      for (const sec of courseSections) updated[sec.id] = next;
+      return updated;
+    });
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <header className="pb-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <header className="pb-4 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-[28px] leading-tight font-semibold text-[var(--text-primary)]">
+          <h1 className="text-xl sm:text-2xl leading-tight font-semibold text-[var(--text-primary)]">
             Kho từ vựng ATUS ({allWords.length} từ)
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">
-            {allTopics.filter((t) => !t.isCustom).length} chủ đề Cuộc sống &amp; Công việc · Tự động ôn tập sau mỗi chặng 10 từ
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+            {allTopics.filter((t) => !t.isCustom).length} chủ đề gom theo nhóm lộ trình · Tự động ôn sau mỗi chặng 10 từ
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setBulkModalOpen(true)}
-            className="ui-btn-secondary h-9 inline-flex items-center gap-2 px-3.5 rounded-lg text-sm font-medium cursor-pointer"
+            className="ui-btn-secondary h-8 sm:h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
           >
-            <Upload className="w-4 h-4 text-[var(--text-muted)]" />
-            Nhập hàng loạt
+            <Upload className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+            Nhập loạt
           </button>
           <button
             onClick={() => {
               setEditingWord(null);
               setModalOpen(true);
             }}
-            className="ui-btn-primary h-9 inline-flex items-center gap-2 px-4 rounded-lg text-sm font-medium cursor-pointer"
+            className="ui-btn-primary h-8 sm:h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
-            Thêm từ mới
+            <Plus className="w-3.5 h-3.5" />
+            Thêm từ
           </button>
         </div>
       </header>
@@ -263,16 +377,16 @@ export const VocabView: React.FC = () => {
       <div
         className={`ui-hero ${
           dueWordsToday.length > 0 ? 'hue-pink' : 'hue-green'
-        } rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+        } rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
       >
-        <div className="flex items-start gap-3.5">
+        <div className="flex items-start gap-3">
           <div className="ui-tile">
             <RotateCcw className="w-4 h-4" />
           </div>
           <div>
             {dueWordsToday.length > 0 ? (
               <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-3xl font-semibold font-mono tabular-nums hue-text leading-none">
+                <span className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums hue-text leading-none">
                   {dueWordsToday.length}
                 </span>
                 <span className="font-semibold text-sm sm:text-base text-[var(--text-primary)]">
@@ -284,10 +398,10 @@ export const VocabView: React.FC = () => {
                 Sạch thẻ đến hạn hôm nay
               </h2>
             )}
-            <p className="text-xs text-[var(--text-secondary)] mt-1">
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               {dueWordsToday.length > 0
                 ? 'Lịch lặp lại ngắt quãng chọn các từ sắp quên để ôn lại đúng thời điểm.'
-                : 'Chọn một chủ đề bên dưới để học từng chặng 10 từ mới và làm Mini-Quiz.'}
+                : 'Chọn một nhóm bên dưới để học từng chặng 10 từ mới và làm Mini-Quiz.'}
             </p>
           </div>
         </div>
@@ -304,10 +418,10 @@ export const VocabView: React.FC = () => {
                 words: speedWords,
               });
             }}
-            className="ui-btn-primary h-9 inline-flex items-center gap-2 px-4 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
+            className="ui-btn-primary h-8 sm:h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
           >
-            <Zap className="w-4 h-4" />
-            Ôn nhanh 30 từ ngẫu nhiên
+            <Zap className="w-3.5 h-3.5" />
+            Ôn nhanh 30 từ
           </button>
           {dueWordsToday.length > 0 && (
             <>
@@ -319,9 +433,9 @@ export const VocabView: React.FC = () => {
                     words: dueWordsToday,
                   })
                 }
-                className="ui-btn-secondary h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
+                className="ui-btn-secondary h-8 sm:h-9 px-3 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
-                Ôn Flashcard SRS
+                Flashcard SRS
               </button>
               <button
                 onClick={() =>
@@ -331,64 +445,83 @@ export const VocabView: React.FC = () => {
                     words: dueWordsToday,
                   })
                 }
-                className="ui-btn-secondary h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
+                className="ui-btn-secondary h-8 sm:h-9 px-3 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
-                Kiểm tra SRS
+                Quiz SRS
               </button>
             </>
           )}
         </div>
       </div>
 
-      {/* Sub-tabs & Search */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-1 rounded-lg gap-1">
-          {(
-            [
-              { id: 'topics', label: `Chủ đề (${allTopics.length})` },
-              { id: 'bookmarked', label: `Hay quên (${bookmarkedWords.length})` },
-              { id: 'all', label: `Tất cả từ (${allWords.length})` },
-            ] as const
-          ).map((t) => {
-            const active = filterTab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => {
-                  setFilterTab(t.id);
-                  setVisibleCount(60);
-                }}
-                className={`h-8 px-3 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
+      {/* Sub-tabs & Scrollable Course Filter Pills */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-1 rounded-lg gap-1 overflow-x-auto no-scrollbar whitespace-nowrap">
+            {(
+              [
+                { id: 'topics', label: `Nhóm chủ đề (${allTopics.length})` },
+                { id: 'bookmarked', label: `Hay quên (${bookmarkedWords.length})` },
+                { id: 'all', label: `Tất cả (${allWords.length})` },
+              ] as const
+            ).map((t) => {
+              const active = filterTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setFilterTab(t.id);
+                    setVisibleCount(60);
+                  }}
+                  className={`h-7 sm:h-8 px-2.5 sm:px-3 rounded-md text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+                    active
+                      ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {filterTab === 'topics' && groupFilter === 'all' && (
+            <button
+              type="button"
+              onClick={toggleExpandAll}
+              className="text-xs font-medium text-[var(--accent)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {allExpanded ? 'Thu gọn' : 'Mở tất cả'}
+            </button>
+          )}
         </div>
 
         {filterTab === 'topics' ? (
-          <div className="inline-flex flex-wrap bg-[var(--bg-raised)] border border-[var(--border-hairline)] p-1 rounded-lg gap-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 whitespace-nowrap">
             {(
               [
-                { id: 'all', label: 'Tất cả' },
+                { id: 'all', label: 'Tất cả nhóm' },
                 { id: 'life', label: 'Cuộc sống' },
                 { id: 'work', label: 'Công việc' },
-                { id: 'b1-core', label: 'B1 Trọng tâm' },
+                { id: 'b1-life', label: 'B1 Đời sống' },
+                { id: 'b1-study', label: 'B1 Học tập & Khác' },
               ] as const
             ).map((g) => {
               const active = groupFilter === g.id;
               return (
                 <button
                   key={g.id}
-                  onClick={() => setGroupFilter(g.id)}
-                  className={`h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  type="button"
+                  onClick={() => {
+                    setGroupFilter(g.id);
+                    if (g.id !== 'all') {
+                      setExpandedGroups((prev) => ({ ...prev, [g.id]: true }));
+                    }
+                  }}
+                  className={`h-7 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
                     active
-                      ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                      ? 'bg-[var(--accent)] text-[var(--accent-text)] border-transparent'
+                      : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {g.label}
@@ -397,7 +530,7 @@ export const VocabView: React.FC = () => {
             })}
           </div>
         ) : (
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-72">
             <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -413,189 +546,225 @@ export const VocabView: React.FC = () => {
         )}
       </div>
 
-      {/* Topic Grid OR Word Table */}
+      {/* Collapsible Course Groups OR Word Table */}
       {filterTab === 'topics' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {allTopics
-            .filter((t) => groupFilter === 'all' || t.group === groupFilter || t.isCustom)
-            .map((topic) => {
-            const topicWords = allWords.filter((w) => w.topicId === topic.id);
-            const mastered = topicWords.filter(
-              (w) => state.vocabProgress[w.id]?.status === 'mastered'
-            ).length;
-            const learning = topicWords.filter(
-              (w) => state.vocabProgress[w.id]?.status === 'learning'
-            ).length;
-            const remaining = topicWords.length - mastered;
-            const pct =
-              topicWords.length > 0
-                ? Math.round((mastered / topicWords.length) * 100)
-                : 0;
-            const isDone = topicWords.length > 0 && mastered === topicWords.length;
-            const studyList = getUnmasteredOrAll(topicWords);
-            const hasReading = READING_PASSAGES.some((p) => p.topicId === topic.id);
-            const quizWords = studyList.length > 20 ? studyList.slice(0, 20) : studyList;
-
+        <div className="space-y-3">
+          {courseSections.map((section) => {
+            const isOpen = groupFilter !== 'all' || expandedGroups[section.id];
             return (
-              <div
-                key={topic.id}
-                className={
-                  isDone
-                    ? 'bg-[var(--bg-page)] border border-[var(--border-hairline)] rounded-xl p-5 flex flex-col justify-between space-y-4 opacity-70 hover:opacity-100 hover:border-[var(--border-strong)] transition-all'
-                    : 'hue-accent ui-hero rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-[var(--accent)] transition-colors'
-                }
+              <section
+                key={section.id}
+                className={`${section.hue} ui-card rounded-2xl overflow-hidden`}
               >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={
-                          isDone
-                            ? 'w-9 h-9 rounded-[10px] inline-flex items-center justify-center shrink-0 bg-[var(--bg-raised)] text-[var(--text-muted)]'
-                            : 'ui-tile'
-                        }
-                      >
-                        {TOPIC_ICONS[topic.iconName] ?? <Layers className="w-4 h-4" />}
-                      </div>
-                      <div className="min-w-0">
-                        <h3
-                          className={`font-semibold text-base truncate ${
-                            isDone
-                              ? 'text-[var(--text-secondary)]'
-                              : 'text-[var(--text-primary)]'
-                          }`}
-                        >
-                          {topic.title}
-                        </h3>
-                        <p
-                          className={`text-xs font-medium ${
-                            isDone ? 'text-[var(--text-muted)]' : 'hue-text'
-                          }`}
-                        >
-                          {topic.titleVi}
-                        </p>
-                      </div>
+                <button
+                  type="button"
+                  onClick={() => toggleGroupExpand(section.id)}
+                  className="w-full px-3.5 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-raised)]/60 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`ui-tile ${section.hue} !w-9 !h-9 shrink-0`}>
+                      {section.icon}
                     </div>
-                    <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
-                      {topic.isCore && (
-                        <span className="ui-chip hue-pink">Trọng tâm</span>
-                      )}
-                      {isDone ? (
-                        <span className="inline-flex items-center gap-1 h-6 px-2 rounded-md text-xs font-medium bg-[var(--positive-soft)] text-[var(--positive)]/80">
-                          <Check className="w-3.5 h-3.5" />
-                          Đã thuộc hết
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h2 className="font-semibold text-sm sm:text-base text-[var(--text-primary)] truncate">
+                          {section.title}
+                        </h2>
+                        <span className="ui-chip font-mono tabular-nums hidden sm:inline-flex">
+                          {section.topics.length} chủ đề
                         </span>
-                      ) : learning > 0 ? (
-                        <span className="ui-chip hue-amber font-mono tabular-nums">
-                          Đang ôn {learning}
-                        </span>
-                      ) : (
-                        <span className="ui-chip hue-accent font-mono tabular-nums">
-                          {mastered === 0 ? 'Chưa học' : `Còn ${remaining}`}
-                        </span>
-                      )}
-                      <span className="ui-chip font-mono tabular-nums">
-                        {topicWords.length} từ
-                      </span>
+                      </div>
+                      <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate mt-0.5">
+                        {section.topics.length} chủ đề · {section.totalWords} từ
+                        <span className="hidden md:inline"> · {section.subtitle}</span>
+                      </p>
                     </div>
                   </div>
 
-                  <p
-                    className={`text-xs leading-relaxed ${
-                      isDone
-                        ? 'text-[var(--text-muted)]'
-                        : 'text-[var(--text-secondary)]'
-                    }`}
-                  >
-                    {topic.description}
-                  </p>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-[var(--text-muted)] font-mono tabular-nums">
-                        Đã thuộc {mastered}/{topicWords.length}
-                      </span>
-                      <span
-                        className={`font-mono font-semibold tabular-nums ${
-                          isDone ? 'text-[var(--text-muted)]' : 'hue-text'
-                        }`}
-                      >
-                        {pct}%
-                      </span>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="text-right">
+                      <div className="text-xs font-mono font-semibold tabular-nums hue-text">
+                        {section.pct}%
+                      </div>
+                      <div className="text-[10px] font-mono text-[var(--text-muted)] tabular-nums">
+                        {section.masteredWords}/{section.totalWords}
+                      </div>
                     </div>
-                    <div
-                      className={`w-full rounded-full bg-[var(--bg-raised)] overflow-hidden ${
-                        isDone ? 'h-1' : 'h-1.5'
+                    <ChevronDown
+                      className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
                       }`}
-                    >
-                      <div
-                        className={`h-full w-full transition-transform duration-300 ease-[var(--ease-out)] origin-left ${
-                          isDone ? 'bg-[var(--positive)]/45' : 'hue-fill'
-                        }`}
-                        style={{ transform: `scaleX(${pct / 100})` }}
-                      />
-                    </div>
+                    />
                   </div>
+                </button>
+
+                {/* Thin group progress track */}
+                <div className="w-full h-1 bg-[var(--bg-raised)] overflow-hidden">
+                  <div
+                    className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                    style={{ transform: `scaleX(${section.pct / 100})` }}
+                  />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    disabled={topicWords.length === 0}
-                    onClick={() =>
-                      setMode({
-                        type: 'flashcard',
-                        title: `${topic.title} (${studyList.length} từ)`,
-                        words: studyList,
-                      })
-                    }
-                    className={`${
-                      isDone ? 'ui-btn-secondary' : 'ui-btn-primary'
-                    } flex-1 h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50`}
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    {remaining > 0
-                      ? `Học ${studyList.length} từ (chặng 10)`
-                      : `Ôn lại ${topicWords.length} từ`}
-                  </button>
-                  {remaining > 0 && remaining < topicWords.length && (
-                    <button
-                      onClick={() =>
-                        setMode({
-                          type: 'flashcard',
-                          title: `${topic.title} (Cả ${topicWords.length} từ)`,
-                          words: topicWords,
-                        })
-                      }
-                      className="ui-btn-secondary h-9 px-3 rounded-lg text-xs font-medium cursor-pointer"
-                    >
-                      Học hết ({topicWords.length})
-                    </button>
-                  )}
-                  <button
-                    disabled={topicWords.length === 0}
-                    onClick={() =>
-                      setMode({
-                        type: 'quiz',
-                        title: `${topic.title} (${quizWords.length} câu)`,
-                        words: quizWords,
-                      })
-                    }
-                    className="ui-btn-secondary h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
-                  >
-                    Quiz
-                  </button>
-                  {hasReading && (
-                    <button
-                      onClick={() => navigateTo({ tab: 'reading', itemId: topic.id })}
-                      className="ui-btn-secondary h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
-                      title="Đọc bài thực tế chủ đề này"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
-                      Đọc bài
-                    </button>
-                  )}
-                </div>
-              </div>
+                {isOpen && (
+                  <div className="p-2.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 bg-[var(--bg-page)]/40">
+                    {section.topics.map((topic) => {
+                      const topicWords = allWords.filter((w) => w.topicId === topic.id);
+                      const mastered = topicWords.filter(
+                        (w) => state.vocabProgress[w.id]?.status === 'mastered'
+                      ).length;
+                      const learning = topicWords.filter(
+                        (w) => state.vocabProgress[w.id]?.status === 'learning'
+                      ).length;
+                      const remaining = topicWords.length - mastered;
+                      const pct =
+                        topicWords.length > 0
+                          ? Math.round((mastered / topicWords.length) * 100)
+                          : 0;
+                      const isDone = topicWords.length > 0 && mastered === topicWords.length;
+                      const studyList = getUnmasteredOrAll(topicWords);
+                      const hasReading = READING_PASSAGES.some((p) => p.topicId === topic.id);
+                      const quizWords = studyList.length > 20 ? studyList.slice(0, 20) : studyList;
+
+                      return (
+                        <div
+                          key={topic.id}
+                          className={
+                            isDone
+                              ? 'bg-[var(--bg-page)] border border-[var(--border-hairline)] rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-2.5 opacity-75 hover:opacity-100 transition-all'
+                              : 'hue-accent bg-[var(--bg-card)] border border-[var(--border-hairline)] rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-2.5 hover:border-[var(--accent)] transition-colors'
+                          }
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div
+                                  className={
+                                    isDone
+                                      ? 'w-8 h-8 rounded-lg inline-flex items-center justify-center shrink-0 bg-[var(--bg-raised)] text-[var(--text-muted)]'
+                                      : 'ui-tile !w-8 !h-8 shrink-0'
+                                  }
+                                >
+                                  {TOPIC_ICONS[topic.iconName] ?? <Layers className="w-4 h-4" />}
+                                </div>
+                                <div className="min-w-0">
+                                  <h3
+                                    className={`font-semibold text-sm leading-tight truncate ${
+                                      isDone
+                                        ? 'text-[var(--text-secondary)]'
+                                        : 'text-[var(--text-primary)]'
+                                    }`}
+                                  >
+                                    {topic.titleVi}
+                                  </h3>
+                                  <p className="text-[11px] text-[var(--text-muted)] truncate">
+                                    {topic.title}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1 shrink-0">
+                                {topic.isCore && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[var(--hue-pink-soft)] text-[var(--hue-pink)]">
+                                    B1
+                                  </span>
+                                )}
+                                {isDone ? (
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--positive-soft)] text-[var(--positive)]">
+                                    <Check className="w-3 h-3" />
+                                    Xong
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold tabular-nums ${
+                                      learning > 0
+                                        ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                                        : 'bg-[var(--bg-raised)] text-[var(--text-secondary)]'
+                                    }`}
+                                  >
+                                    {mastered}/{topicWords.length}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <p className="hidden sm:block text-xs text-[var(--text-secondary)] line-clamp-1">
+                              {topic.description}
+                            </p>
+
+                            <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
+                              <div
+                                className={`h-full w-full transition-transform duration-300 ease-[var(--ease-out)] origin-left ${
+                                  isDone ? 'bg-[var(--positive)]/60' : 'hue-fill'
+                                }`}
+                                style={{ transform: `scaleX(${pct / 100})` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              disabled={topicWords.length === 0}
+                              onClick={() =>
+                                setMode({
+                                  type: 'flashcard',
+                                  title: `${topic.titleVi} (${studyList.length} từ)`,
+                                  words: studyList,
+                                })
+                              }
+                              className={`${
+                                isDone ? 'ui-btn-secondary' : 'ui-btn-primary'
+                              } flex-1 h-8 inline-flex items-center justify-center gap-1 px-2.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50`}
+                            >
+                              <Play className="w-3 h-3 shrink-0" />
+                              <span className="truncate">
+                                {remaining > 0 ? `Học (${studyList.length})` : 'Ôn lại'}
+                              </span>
+                            </button>
+                            {remaining > 0 && remaining < topicWords.length && (
+                              <button
+                                onClick={() =>
+                                  setMode({
+                                    type: 'flashcard',
+                                    title: `${topic.titleVi} (Cả ${topicWords.length} từ)`,
+                                    words: topicWords,
+                                  })
+                                }
+                                className="hidden sm:inline-flex ui-btn-secondary h-8 px-2.5 rounded-lg text-xs font-medium cursor-pointer items-center"
+                              >
+                                Cả bộ
+                              </button>
+                            )}
+                            <button
+                              disabled={topicWords.length === 0}
+                              onClick={() =>
+                                setMode({
+                                  type: 'quiz',
+                                  title: `${topic.titleVi} (${quizWords.length} câu)`,
+                                  words: quizWords,
+                                })
+                              }
+                              className="ui-btn-secondary h-8 px-2.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50"
+                            >
+                              Quiz
+                            </button>
+                            {hasReading && (
+                              <button
+                                onClick={() => navigateTo({ tab: 'reading', itemId: topic.id })}
+                                className="ui-btn-secondary h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                                title="Đọc bài thực tế chủ đề này"
+                              >
+                                <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+                                <span className="hidden sm:inline">Đọc</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
             );
           })}
         </div>

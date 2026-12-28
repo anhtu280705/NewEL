@@ -3,11 +3,14 @@ import {
   ArrowLeft,
   BookOpen,
   Bookmark,
+  Briefcase,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Clock,
   Eye,
   EyeOff,
+  Home,
   Languages,
   RotateCcw,
   Search,
@@ -38,9 +41,17 @@ export const ReadingView: React.FC = () => {
   } = useApp();
 
   const [groupFilter, setGroupFilter] = useState<'all' | TopicGroup>('all');
+  const [levelFilter, setLevelFilter] = useState<'all' | 'A2' | 'B1'>('all');
   const [topicFilter, setTopicFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPassageId, setSelectedPassageId] = useState<string | null>(null);
+  const [expandedCollections, setExpandedCollections] = useState<Record<'life' | 'work', boolean>>(
+    () => {
+      const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768;
+      return isDesktop ? { life: true, work: true } : { life: true, work: false };
+    }
+  );
+  const [mobileReaderTab, setMobileReaderTab] = useState<'read' | 'quiz'>('read');
 
   // Active reader states
   const [showTranslation, setShowTranslation] = useState(false);
@@ -59,6 +70,7 @@ export const ReadingView: React.FC = () => {
         setSubmitted(false);
         setShowTranslation(false);
         setActiveKeyword(null);
+        setMobileReaderTab('read');
       } else {
         // Maybe it's a topicId
         const topicMatch = allTopics.find((t) => t.id === deepLink.itemId);
@@ -89,6 +101,7 @@ export const ReadingView: React.FC = () => {
     return READING_PASSAGES.filter((p) => {
       const topic = topicMap.get(p.topicId);
       if (groupFilter !== 'all' && topic?.group !== groupFilter) return false;
+      if (levelFilter !== 'all' && p.level !== levelFilter) return false;
       if (topicFilter !== 'all' && p.topicId !== topicFilter) return false;
       if (q) {
         const hay = `${p.title} ${p.genre} ${topic?.title ?? ''} ${topic?.titleVi ?? ''}`.toLowerCase();
@@ -96,7 +109,7 @@ export const ReadingView: React.FC = () => {
       }
       return true;
     });
-  }, [groupFilter, topicFilter, searchQuery, topicMap]);
+  }, [groupFilter, levelFilter, topicFilter, searchQuery, topicMap]);
 
   const activePassage: ReadingPassage | undefined = useMemo(
     () => READING_PASSAGES.find((p) => p.id === selectedPassageId),
@@ -109,6 +122,7 @@ export const ReadingView: React.FC = () => {
     setSubmitted(false);
     setShowTranslation(false);
     setActiveKeyword(null);
+    setMobileReaderTab('read');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -248,9 +262,44 @@ export const ReadingView: React.FC = () => {
           </div>
         </div>
 
+        <div className="xl:hidden sticky top-14 z-20 p-1 rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] grid grid-cols-2 gap-1 shadow-xs">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileReaderTab('read');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mobileReaderTab === 'read'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            📖 Bài đọc
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileReaderTab('quiz');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mobileReaderTab === 'quiz'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            ✍️ Câu hỏi ({answeredCount}/{totalQ})
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* Left: Passage Text */}
-          <article className="xl:col-span-7 ui-card rounded-2xl p-5 sm:p-7 space-y-5">
+          <article
+            className={`${
+              mobileReaderTab === 'read' ? 'block' : 'hidden xl:block'
+            } xl:col-span-7 ui-card rounded-2xl p-4 sm:p-7 space-y-5`}
+          >
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 {topic && (
@@ -292,78 +341,6 @@ export const ReadingView: React.FC = () => {
               ))}
             </div>
 
-            {/* Active Keyword Inspector Card */}
-            {activeKeyword && (
-              <div className="ui-hero hue-accent rounded-xl p-4 space-y-2">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-lg font-semibold text-[var(--text-primary)]">
-                        {activeKeyword.word}
-                      </span>
-                      <span className="font-mono text-xs text-[var(--text-secondary)]">
-                        {activeKeyword.ipa}
-                      </span>
-                      <span className="ui-chip hue-blue">{activeKeyword.pos}</span>
-                      <span className="ui-chip hue-amber font-mono">{activeKeyword.level}</span>
-                    </div>
-                    <p className="text-sm font-medium text-[var(--accent)] mt-1">
-                      {activeKeyword.meaning}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        speakText(activeKeyword.word, {
-                          accent: state.settings.ttsAccent,
-                          rate: state.settings.ttsRate,
-                        })
-                      }
-                      aria-label="Phát âm"
-                      className="w-8 h-8 rounded-lg ui-btn-secondary inline-flex items-center justify-center cursor-pointer"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark(activeKeyword.id)}
-                      aria-label="Đánh dấu từ"
-                      className={`w-8 h-8 rounded-lg border inline-flex items-center justify-center cursor-pointer transition-colors ${
-                        state.vocabProgress[activeKeyword.id]?.bookmarked
-                          ? 'bg-[var(--warning-soft)] border-[var(--warning)] text-[var(--warning)]'
-                          : 'ui-btn-secondary text-[var(--text-muted)]'
-                      }`}
-                    >
-                      <Bookmark className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveKeyword(null)}
-                      aria-label="Đóng"
-                      className="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)] inline-flex items-center justify-center cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {activeKeyword.collocations.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {activeKeyword.collocations.map((col, i) => (
-                      <span
-                        key={i}
-                        className="px-2 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] font-mono"
-                      >
-                        {col}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Topic Vocabulary Pill List */}
             {passageKeywords.length > 0 && (
               <div className="pt-4 border-t border-[var(--border-hairline)] space-y-2.5">
@@ -378,7 +355,7 @@ export const ReadingView: React.FC = () => {
                       onClick={() => navigateTo({ tab: 'vocab', itemId: topic.id })}
                       className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer inline-flex items-center gap-1"
                     >
-                      Học Flashcard chủ đề này
+                      Học Flashcard
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -409,10 +386,29 @@ export const ReadingView: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {/* Mobile CTA to jump straight to comprehension quiz */}
+            <div className="xl:hidden pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileReaderTab('quiz');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="ui-btn-primary w-full h-10 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                Làm {totalQ} câu hỏi đọc hiểu
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </article>
 
           {/* Right: Comprehension Questions */}
-          <section className="xl:col-span-5 ui-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <section
+            className={`${
+              mobileReaderTab === 'quiz' ? 'block' : 'hidden xl:block'
+            } xl:col-span-5 ui-card rounded-2xl p-4 sm:p-6 space-y-4`}
+          >
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
               <div>
                 <h2 className="font-medium text-base text-[var(--text-primary)]">
@@ -527,31 +523,174 @@ export const ReadingView: React.FC = () => {
             </div>
           </section>
         </div>
+
+        {/* Floating 4English-Style Bottom-Sheet Keyword Inspector */}
+        {activeKeyword && (
+          <div
+            className="fixed bottom-[72px] lg:bottom-5 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-2xl bg-[var(--bg-card)] border border-[var(--accent)]/60 p-3.5 space-y-2 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-base font-semibold text-[var(--text-primary)]">
+                    {activeKeyword.word}
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                    {activeKeyword.ipa}
+                  </span>
+                  <span className="ui-chip hue-blue">{activeKeyword.pos}</span>
+                  <span className="ui-chip hue-amber font-mono">{activeKeyword.level}</span>
+                </div>
+                <p className="text-xs sm:text-sm font-medium text-[var(--accent)] mt-0.5">
+                  {activeKeyword.meaning}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakText(activeKeyword.word, {
+                      accent: state.settings.ttsAccent,
+                      rate: state.settings.ttsRate,
+                    })
+                  }
+                  aria-label="Phát âm"
+                  className="w-8 h-8 rounded-lg ui-btn-secondary inline-flex items-center justify-center cursor-pointer"
+                >
+                  <Volume2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleBookmark(activeKeyword.id)}
+                  aria-label="Đánh dấu từ"
+                  className={`w-8 h-8 rounded-lg border inline-flex items-center justify-center cursor-pointer transition-colors ${
+                    state.vocabProgress[activeKeyword.id]?.bookmarked
+                      ? 'bg-[var(--warning-soft)] border-[var(--warning)] text-[var(--warning)]'
+                      : 'ui-btn-secondary text-[var(--text-muted)]'
+                  }`}
+                >
+                  <Bookmark className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveKeyword(null)}
+                  aria-label="Đóng"
+                  className="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)] inline-flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {activeKeyword.collocations.length > 0 && (
+              <div className="flex flex-wrap gap-1 pt-0.5">
+                {activeKeyword.collocations.slice(0, 3).map((col, i) => (
+                  <span
+                    key={i}
+                    className="px-2 py-0.5 rounded bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[11px] text-[var(--text-secondary)] font-mono"
+                  >
+                    {col}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }
 
-  // Passage Directory View
-  const availableTopics = allTopics.filter(
-    (t) => !t.isCustom && READING_PASSAGES.some((p) => p.topicId === t.id)
-  );
+  // Grouped Passage Directory View
+  const totalPassages = READING_PASSAGES.length;
+  const totalCompleted = READING_PASSAGES.filter((p) => state.readingProgress[p.id]?.completed).length;
+  const totalPct = totalPassages > 0 ? Math.round((totalCompleted / totalPassages) * 100) : 0;
+  const autoExpand =
+    groupFilter !== 'all' || topicFilter !== 'all' || searchQuery.trim() !== '' || levelFilter !== 'all';
+
+  const collections = (
+    [
+      {
+        id: 'life' as const,
+        title: 'Cuộc sống hằng ngày',
+        subtitle: 'Thông báo nhà ở, tin nhắn, blog, review & hướng dẫn đi lại',
+        hue: 'hue-blue',
+        icon: <Home className="w-4 h-4" />,
+      },
+      {
+        id: 'work' as const,
+        title: 'Công việc & Đời sống số',
+        subtitle: 'Email công sở, hướng dẫn an toàn số & chi tiêu cá nhân',
+        hue: 'hue-cyan',
+        icon: <Briefcase className="w-4 h-4" />,
+      },
+    ] as const
+  )
+    .map((col) => {
+      const passages = filteredPassages.filter((p) => topicMap.get(p.topicId)?.group === col.id);
+      const topicOrder: string[] = [];
+      for (const p of passages) {
+        if (!topicOrder.includes(p.topicId)) topicOrder.push(p.topicId);
+      }
+      const packs = topicOrder.map((tId) => {
+        const items = passages
+          .filter((p) => p.topicId === tId)
+          .sort((a, b) => a.level.localeCompare(b.level));
+        const done = items.filter((p) => state.readingProgress[p.id]?.completed).length;
+        return {
+          topicId: tId,
+          topic: topicMap.get(tId),
+          items,
+          done,
+        };
+      });
+      const doneCount = passages.filter((p) => state.readingProgress[p.id]?.completed).length;
+      return {
+        ...col,
+        passages,
+        packs,
+        doneCount,
+        pct: passages.length > 0 ? Math.round((doneCount / passages.length) * 100) : 0,
+      };
+    })
+    .filter((col) => col.passages.length > 0);
+
+  const selectedTopicObj = topicFilter !== 'all' ? topicMap.get(topicFilter) : undefined;
 
   return (
-    <div className="space-y-6">
-      <header className="pb-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div className="space-y-4 sm:space-y-5">
+      <header className="pb-4 border-b border-[var(--border-hairline)] space-y-2.5">
         <div>
-          <h1 className="text-2xl sm:text-[28px] leading-tight font-medium text-[var(--text-primary)]">
-            Luyện Đọc hiểu theo chủ đề
+          <h1 className="text-xl sm:text-2xl leading-tight font-semibold text-[var(--text-primary)]">
+            Luyện Đọc hiểu theo nhóm
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">
-            {READING_PASSAGES.length} bài đọc thực tế (Email, Thông báo, Tin tức, Hợp đồng, Báo cáo) gắn trực tiếp với kho từ vựng
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+            {totalPassages} bài đọc thực tế gom theo chủ đề (A2 → B1), chạm từ sáng để tra ngay
           </p>
+        </div>
+
+        {/* Overall completion strip */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[var(--text-muted)]">
+              Tiến độ: <strong className="text-[var(--text-primary)] font-mono">{totalCompleted}/{totalPassages}</strong> bài đọc
+            </span>
+            <span className="font-mono font-semibold text-[var(--accent)] tabular-nums">
+              {totalPct}%
+            </span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-[var(--bg-raised)] overflow-hidden">
+            <div
+              className="h-full w-full bg-[var(--accent)] transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+              style={{ transform: `scaleX(${totalPct / 100})` }}
+            />
+          </div>
         </div>
       </header>
 
-      {/* Filter Bar */}
-      <div className="ui-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
-        <div className="inline-flex p-1 rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] self-start">
+      {/* Compact Mobile-Friendly Filter Bar */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
           {(
             [
               { id: 'all', label: 'Tất cả' },
@@ -566,46 +705,59 @@ export const ReadingView: React.FC = () => {
                 setGroupFilter(tab.id);
                 setTopicFilter('all');
               }}
-              className={`h-8 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+              className={`h-7 px-3 rounded-full text-xs font-medium border cursor-pointer transition-colors shrink-0 ${
                 groupFilter === tab.id
-                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--accent)] text-[var(--accent-text)] border-transparent'
+                  : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
               }`}
             >
               {tab.label}
             </button>
           ))}
+
+          <span className="h-4 w-px bg-[var(--border-strong)] mx-0.5 shrink-0" />
+
+          {(['all', 'A2', 'B1'] as const).map((lv) => (
+            <button
+              key={lv}
+              type="button"
+              onClick={() => setLevelFilter(lv)}
+              className={`h-7 px-2.5 rounded-full text-xs font-mono font-medium border cursor-pointer transition-colors shrink-0 ${
+                levelFilter === lv
+                  ? 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/60'
+                  : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              {lv === 'all' ? 'Mọi cấp' : lv}
+            </button>
+          ))}
+
+          {selectedTopicObj && (
+            <button
+              type="button"
+              onClick={() => setTopicFilter('all')}
+              className="h-7 px-2.5 rounded-full text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40 inline-flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <span>{selectedTopicObj.titleVi}</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
         </div>
 
-        <select
-          value={topicFilter}
-          onChange={(e) => setTopicFilter(e.target.value)}
-          className="ui-input h-9 px-3 text-xs sm:text-sm min-w-[200px]"
-        >
-          <option value="all">Tất cả chủ đề</option>
-          {availableTopics
-            .filter((t) => groupFilter === 'all' || t.group === groupFilter)
-            .map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.titleVi}
-              </option>
-            ))}
-        </select>
-
-        <div className="relative flex-1">
+        <div className="relative">
           <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tiêu đề, thể loại (Email, Notice, News...)..."
+            placeholder="Tìm bài đọc, chủ đề hoặc thể loại (Email, Notice...)"
             className="ui-input w-full h-9 pl-9 pr-3 text-xs sm:text-sm"
           />
         </div>
       </div>
 
-      {/* Passage Grid */}
-      {filteredPassages.length === 0 ? (
+      {/* Grouped Collapsible Reading Collections */}
+      {collections.length === 0 ? (
         <div className="ui-card rounded-2xl p-10 text-center space-y-2">
           <BookOpen className="w-8 h-8 text-[var(--text-muted)] mx-auto" />
           <p className="text-sm font-medium text-[var(--text-primary)]">
@@ -616,54 +768,117 @@ export const ReadingView: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredPassages.map((p) => {
-            const topic = topicMap.get(p.topicId);
-            const prog = state.readingProgress[p.id];
+        <div className="space-y-3">
+          {collections.map((col) => {
+            const isOpen = autoExpand || expandedCollections[col.id];
             return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => openPassage(p.id)}
-                className="ui-card rounded-2xl p-5 text-left hover:border-[var(--accent)] transition-colors flex flex-col justify-between gap-4 cursor-pointer group"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {topic && (
-                      <span className="ui-chip hue-accent">{topic.titleVi}</span>
-                    )}
-                    <span className="ui-chip hue-cyan">{p.genre}</span>
-                    <span className="ui-chip hue-amber font-mono">{p.level}</span>
+              <section key={col.id} className={`${col.hue} ui-card rounded-2xl overflow-hidden`}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpandedCollections((prev) => ({ ...prev, [col.id]: !prev[col.id] }))
+                  }
+                  className="w-full px-3.5 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-raised)]/60 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`ui-tile ${col.hue} !w-9 !h-9 shrink-0`}>{col.icon}</div>
+                    <div className="min-w-0">
+                      <h2 className="font-semibold text-sm sm:text-base text-[var(--text-primary)] truncate">
+                        {col.title}
+                      </h2>
+                      <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate mt-0.5">
+                        {col.packs.length} chủ đề · {col.passages.length} bài đọc
+                        <span className="hidden md:inline"> · {col.subtitle}</span>
+                      </p>
+                    </div>
                   </div>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="text-right">
+                      <div className="text-xs font-mono font-semibold tabular-nums hue-text">
+                        {col.doneCount}/{col.passages.length}
+                      </div>
+                      <div className="text-[10px] font-mono text-[var(--text-muted)] tabular-nums">
+                        {col.pct}%
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </div>
+                </button>
 
-                  <h3 className="font-medium text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug">
-                    {p.title}
-                  </h3>
-
-                  <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
-                    {p.paragraphs[0]}
-                  </p>
+                <div className="w-full h-1 bg-[var(--bg-raised)] overflow-hidden">
+                  <div
+                    className="h-full w-full hue-fill transition-transform duration-300 ease-[var(--ease-out)] origin-left"
+                    style={{ transform: `scaleX(${col.pct / 100})` }}
+                  />
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-[var(--border-hairline)] text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)] font-mono">
-                    <Clock className="w-3.5 h-3.5" />
-                    {p.minutes} phút · {p.keywordIds.length} từ khóa
-                  </span>
+                {isOpen && (
+                  <div className="p-2.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 bg-[var(--bg-page)]/40">
+                    {col.packs.map((pack) => (
+                      <div
+                        key={pack.topicId}
+                        className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] overflow-hidden"
+                      >
+                        <div className="px-3 py-2 border-b border-[var(--border-hairline)] bg-[var(--bg-raised)]/40 flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                            {pack.topic?.titleVi ?? pack.topicId}
+                          </span>
+                          <span className="text-[10px] font-mono text-[var(--text-muted)] shrink-0">
+                            {pack.done}/{pack.items.length} bài
+                          </span>
+                        </div>
 
-                  {prog?.completed ? (
-                    <span className="inline-flex items-center gap-1 font-medium text-[var(--positive)]">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      {prog.bestScore}%
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 font-medium text-[var(--accent)]">
-                      Đọc bài
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  )}
-                </div>
-              </button>
+                        <div className="divide-y divide-[var(--border-hairline)]">
+                          {pack.items.map((p) => {
+                            const prog = state.readingProgress[p.id];
+                            return (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => openPassage(p.id)}
+                                className="w-full px-3 py-2.5 text-left hover:bg-[var(--accent-soft)]/50 transition-colors flex items-center justify-between gap-2.5 cursor-pointer group"
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0">
+                                  <span
+                                    className={`mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold shrink-0 ${
+                                      p.level === 'A2'
+                                        ? 'bg-[var(--positive-soft)] text-[var(--positive)]'
+                                        : 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                                    }`}
+                                  >
+                                    {p.level}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="text-xs sm:text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
+                                      {p.title}
+                                    </div>
+                                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                                      {p.genre} · {p.minutes} phút · {p.keywordIds.length} từ
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {prog?.completed ? (
+                                  <span className="inline-flex items-center gap-0.5 text-[11px] font-mono font-semibold text-[var(--positive)] shrink-0">
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    {prog.bestScore}%
+                                  </span>
+                                ) : (
+                                  <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             );
           })}
         </div>
