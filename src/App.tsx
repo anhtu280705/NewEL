@@ -34,6 +34,49 @@ const TabFallback: React.FC = () => (
   </div>
 );
 
+interface ErrorBoundaryState {
+  hasError: boolean;
+  message: string;
+}
+
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  ErrorBoundaryState
+> {
+  state: ErrorBoundaryState = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, message: error?.message || 'Lỗi hiển thị không xác định' };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('ATUS render error:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="max-w-md mx-auto my-16 ui-card rounded-2xl p-6 text-center space-y-3">
+          <div className="text-base font-semibold text-[var(--text-primary)]">
+            Đã xảy ra lỗi hiển thị
+          </div>
+          <p className="text-xs text-[var(--text-secondary)] font-mono break-words">
+            {this.state.message}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="ui-btn-primary h-9 px-4 rounded-lg text-xs font-medium cursor-pointer"
+          >
+            Tải lại trang
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const AppContent: React.FC = () => {
   const { activeTab, state } = useApp();
   const { authModalOpen } = useAuth();
@@ -77,15 +120,17 @@ const AppContent: React.FC = () => {
           key={`${activeTab}-${revealKey}`}
           className={`${activeTab === 'farm' ? 'max-w-[1680px]' : 'max-w-[1440px]'} mx-auto ui-fade-in`}
         >
-          {activeTab === 'dashboard' && <DashboardView />}
-          {activeTab !== 'dashboard' && (
-            <Suspense fallback={<TabFallback />}>
-              {activeTab === 'vocab' && <VocabView />}
-              {activeTab === 'reading' && <ReadingView />}
-              {activeTab === 'farm' && <FarmView />}
-              {activeTab === 'settings' && <SettingsView />}
-            </Suspense>
-          )}
+          <AppErrorBoundary key={activeTab}>
+            {activeTab === 'dashboard' && <DashboardView />}
+            {activeTab !== 'dashboard' && (
+              <Suspense fallback={<TabFallback />}>
+                {activeTab === 'vocab' && <VocabView />}
+                {activeTab === 'reading' && <ReadingView />}
+                {activeTab === 'farm' && <FarmView />}
+                {activeTab === 'settings' && <SettingsView />}
+              </Suspense>
+            )}
+          </AppErrorBoundary>
         </div>
       </main>
     </div>

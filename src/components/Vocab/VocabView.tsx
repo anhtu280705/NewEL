@@ -270,6 +270,27 @@ export const VocabView: React.FC = () => {
     );
   }, [filterTab, bookmarkedWords, allWords, searchQuery]);
 
+  const courseSections = useMemo(() => {
+    return COURSE_GROUPS.map((group) => {
+      const topics = allTopics.filter(group.match);
+      const wordList = topics.flatMap((t) => allWords.filter((w) => w.topicId === t.id));
+      const mastered = wordList.filter(
+        (w) => state.vocabProgress[w.id]?.status === 'mastered'
+      ).length;
+      return {
+        ...group,
+        topics,
+        totalWords: wordList.length,
+        masteredWords: mastered,
+        pct: wordList.length > 0 ? Math.round((mastered / wordList.length) * 100) : 0,
+      };
+    }).filter((sec) => {
+      if (sec.topics.length === 0) return false;
+      if (groupFilter !== 'all' && sec.id !== groupFilter && sec.id !== 'custom') return false;
+      return true;
+    });
+  }, [allTopics, allWords, state.vocabProgress, groupFilter]);
+
   if (mode.type === 'flashcard') {
     return (
       <FlashcardSession
@@ -301,27 +322,6 @@ export const VocabView: React.FC = () => {
     }
     return <span className="ui-chip hue-amber">Đang ôn</span>;
   };
-
-  const courseSections = useMemo(() => {
-    return COURSE_GROUPS.map((group) => {
-      const topics = allTopics.filter(group.match);
-      const wordList = topics.flatMap((t) => allWords.filter((w) => w.topicId === t.id));
-      const mastered = wordList.filter(
-        (w) => state.vocabProgress[w.id]?.status === 'mastered'
-      ).length;
-      return {
-        ...group,
-        topics,
-        totalWords: wordList.length,
-        masteredWords: mastered,
-        pct: wordList.length > 0 ? Math.round((mastered / wordList.length) * 100) : 0,
-      };
-    }).filter((sec) => {
-      if (sec.topics.length === 0) return false;
-      if (groupFilter !== 'all' && sec.id !== groupFilter && sec.id !== 'custom') return false;
-      return true;
-    });
-  }, [allTopics, allWords, state.vocabProgress, groupFilter]);
 
   const allExpanded =
     courseSections.length > 0 && courseSections.every((s) => expandedGroups[s.id]);
